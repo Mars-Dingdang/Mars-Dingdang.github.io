@@ -94,9 +94,9 @@
           <div class="rail-username">Mars-Dingdang</div>
           <div class="rail-tagline">Learning in public. Notes on code, systems, and building.</div>
           <div class="rail-stats">
-            <a href="/archives/"><strong>26</strong><span>Posts</span></a>
-            <a href="/tags/"><strong>47</strong><span>Tags</span></a>
-            <a href="/categories/"><strong>6</strong><span>Categories</span></a>
+            <a href="/archives/"><strong>33</strong><span>Posts</span></a>
+            <a href="/tags/"><strong>68</strong><span>Tags</span></a>
+            <a href="/categories/"><strong>7</strong><span>Categories</span></a>
           </div>
           <div class="rail-profile" aria-label="Profile details">
             <div><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#school"></use></svg>
@@ -246,7 +246,7 @@
 <p>Take total expectations, sum over <span class="math-inline">\(T\)</span> steps, and apply Jensen’s inequality at <span class="math-inline">\(\bar w_T=T^{-1}\sum_{t=1}^T w_t\)</span>:</p>
 <div class="math-display">\[\mathbb E[f(\bar w_T)-f^\star]\le \frac{\|w_0-w^\star\|^2}{2\eta T}+\eta\sigma^2.\]</div>
 <p>A step proportional to <span class="math-inline">\(T^{-1/2}\)</span> balances the terms. A uniform random output iterate has the same objective bound. The proof does not imply a bound for the last iterate because stochastic losses need not decrease monotonically. An average of <span class="math-inline">\(b\)</span> conditionally independent sample gradients has variance <span class="math-inline">\(\sigma^2/b\)</span> when the individual variance is bounded by <span class="math-inline">\(\sigma^2\)</span>.</p>
-<h3 id="The-LANDSCAPE-MATH-TOKEN-35-stochastic-rate-under-strong-convexity"><a href="#The-LANDSCAPE-MATH-TOKEN-35-stochastic-rate-under-strong-convexity" class="headerlink" title="The <span class="math-inline">\(1/T\)</span> stochastic rate under strong convexity"></a>The <span class="math-inline">\(1/T\)</span> stochastic rate under strong convexity</h3><p>For a <span class="math-inline">\(\mu\)</span>-strongly convex and <span class="math-inline">\(L\)</span>-smooth <span class="math-inline">\(f\)</span> on a closed convex set containing an unconstrained minimizer <span class="math-inline">\(w^\star\)</span>, use the update with Euclidean projection and assume <span class="math-inline">\(\mathbb E_t\|G_t\|^2\le G^2\)</span> along the trajectory. Projection cannot increase the distance to a feasible comparator: the projection’s first-order condition makes the cross term in the squared-distance expansion nonnegative. Strong monotonicity gives <span class="math-inline">\(\langle\nabla f(w_t),w_t-w^\star\rangle\ge\mu\|w_t-w^\star\|^2\)</span>. Therefore for <span class="math-inline">\(\eta_t=1/(\mu(t+1))\)</span> and <span class="math-inline">\(t\ge1\)</span>,</p>
+<h3 id="The-LANDSCAPE-MATH-TOKEN-35-stochastic-rate-under-strong-convexity"><a href="#The-LANDSCAPE-MATH-TOKEN-35-stochastic-rate-under-strong-convexity" class="headerlink" title="The 1/T stochastic rate under strong convexity"></a>The <span class="math-inline">\(1/T\)</span> stochastic rate under strong convexity</h3><p>For a <span class="math-inline">\(\mu\)</span>-strongly convex and <span class="math-inline">\(L\)</span>-smooth <span class="math-inline">\(f\)</span> on a closed convex set containing an unconstrained minimizer <span class="math-inline">\(w^\star\)</span>, use the update with Euclidean projection and assume <span class="math-inline">\(\mathbb E_t\|G_t\|^2\le G^2\)</span> along the trajectory. Projection cannot increase the distance to a feasible comparator: the projection’s first-order condition makes the cross term in the squared-distance expansion nonnegative. Strong monotonicity gives <span class="math-inline">\(\langle\nabla f(w_t),w_t-w^\star\rangle\ge\mu\|w_t-w^\star\|^2\)</span>. Therefore for <span class="math-inline">\(\eta_t=1/(\mu(t+1))\)</span> and <span class="math-inline">\(t\ge1\)</span>,</p>
 <div class="math-display">\[\mathbb E\|w_{t+1}-w^\star\|^2
 \le\frac{t-1}{t+1}\mathbb E\|w_t-w^\star\|^2+\frac{G^2}{\mu^2(t+1)^2}.\]</div>
 <p>Let <span class="math-inline">\(C=\max\{\mathbb E\|w_1-w^\star\|^2,G^2/\mu^2\}\)</span>. If the distance bound is <span class="math-inline">\(C/t\)</span>, the right side is at most <span class="math-inline">\(C/(t+1)\)</span> because the remaining slack before the noise term is <span class="math-inline">\(C/(t(t+1))\)</span>. Induction gives squared distance <span class="math-inline">\(O(1/t)\)</span>. The smooth upper model at <span class="math-inline">\(w^\star\)</span> has zero linear term, so the expected last-iterate objective gap is at most <span class="math-inline">\(LC/(2t)\)</span>. This gives the stochastic rate contrasted with geometric decay for deterministic strongly convex GD in the 2026 slide 10 comparison.</p>
@@ -332,7 +332,7 @@ z_{k+1}=\arg\min_{z\in Q}\{a\langle g,z-z_k\rangle+D_\psi(z,z_k)\}.\]</div>
       
     </div>
     <footer class="article-footer">
-      <button type="button" data-url="https://mars-dingdang.github.io/notes/ml/03/" data-id="cuidKb5e3_aurzYespDuLzMlX" data-title="ML 03: SGD, SVRG, and Mirror Descent" class="article-share-link"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#arrow-up-right"></use></svg>
+      <button type="button" data-url="https://mars-dingdang.github.io/notes/ml/03/" data-id="cuidKZljxyUcBCfj5W3yvEfnO" data-title="ML 03: SGD, SVRG, and Mirror Descent" class="article-share-link"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#arrow-up-right"></use></svg>
 <span>Share</span></button>
       
       

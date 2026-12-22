@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>PHYS2 13: 谐振腔 (Cavity Resonators) | Mars Dingdang</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="剖析高频集总电路失效机理，逐步推导高频平行板电容器费曼迭代修正与贝塞尔函数解、圆柱形电磁谐振腔模式与品质因数 Q，含 HW13 完整解答。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="PHYS2 13: 谐振腔 (Cavity Resonators)">
+<meta property="og:url" content="https://mars-dingdang.github.io/notes/phys2/13/index.html">
+<meta property="og:site_name" content="Mars Dingdang">
+<meta property="og:description" content="剖析高频集总电路失效机理，逐步推导高频平行板电容器费曼迭代修正与贝塞尔函数解、圆柱形电磁谐振腔模式与品质因数 Q，含 HW13 完整解答。">
+<meta property="og:locale">
+<meta property="og:image" content="https://mars-dingdang.github.io/images/posts/phys2-13/figure.png">
+<meta property="og:image" content="https://mars-dingdang.github.io/images/posts/phys2-13/figure.png">
+<meta property="article:published_time" content="2026-12-22T18:13:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T18:09:34.905Z">
+<meta property="article:author" content="Mars Dingdang">
+<meta property="article:tag" content="Bessel Functions">
+<meta property="article:tag" content="Electromagnetism">
+<meta property="article:tag" content="Lecture Notes">
+<meta property="article:tag" content="Resonators">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://mars-dingdang.github.io/images/posts/phys2-13/figure.png">
+  
+  
+    <link rel="icon" href="data:,">
+  
+  <script>
+    (function(){
+      try {
+        var saved = localStorage.getItem('theme-mode');
+        var mode = saved || 'dark';
+        document.documentElement.setAttribute('data-theme', mode);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+    <script>
+      window.MathJax = {
+        loader: {
+          load: ['[tex]/ams']
+        },
+        tex: {
+          packages: {'[+]': ['ams']},
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          displayMath: [['$$', '$$'], ['\\[', '\\]']],
+          processEscapes: true,
+          processEnvironments: true,
+          tags: 'all'
+        },
+        options: {
+          skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+        },
+        svg: {
+          displayAlign: 'center',
+          fontCache: 'global'
+        }
+      };
+    </script>
+    <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+<body class="is-inner is-post">
+  
+  <div id="container">
+    <div id="wrap">
+      <button class="mobile-rail-toggle" type="button" aria-label="Open sidebar menu" aria-controls="site-rail" aria-expanded="false">
+        <span class="rail-open-icon"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#menu"></use></svg>
+</span>
+        <span class="rail-close-icon"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#close"></use></svg>
+</span>
+        <span class="mobile-rail-toggle-text">Menu</span>
+      </button>
+      <div class="mobile-rail-backdrop" hidden></div>
+      <div class="site-shell">
+        <aside id="site-rail" class="site-rail">
+          <a class="rail-avatar" href="/" aria-label="Mars Dingdang">
+            <img src="/images/avatar.jpg" alt="">
+          </a>
+          <div class="rail-username">Mars-Dingdang</div>
+          <div class="rail-tagline">Learning in public. Notes on code, systems, and building.</div>
+          <div class="rail-stats">
+            <a href="/archives/"><strong>33</strong><span>Posts</span></a>
+            <a href="/tags/"><strong>68</strong><span>Tags</span></a>
+            <a href="/categories/"><strong>7</strong><span>Categories</span></a>
+          </div>
+          <div class="rail-profile" aria-label="Profile details">
+            <div><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#school"></use></svg>
+<span>IIIS, Tsinghua University</span></div>
+            <div><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#clock"></use></svg>
+<span id="rail-time" data-timezone-label="UTC +8"></span></div>
+            <a href="mailto:dst25@mails.tsinghua.edu.cn"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#mail"></use></svg>
+<span>dst25@mails.tsinghua.edu.cn</span></a>
+          </div>
+          <nav class="rail-nav" aria-label="Primary">
+            
+            
+              
+              <a class="rail-nav-link" href="/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#home"></use></svg>
+
+                <span>Home</span>
+              </a>
+            
+              
+              <a class="rail-nav-link is-active" href="/notes/" aria-current="location">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#notes"></use></svg>
+
+                <span>Notes</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/research/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#research"></use></svg>
+
+                <span>Research</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/projects/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#code"></use></svg>
+
+                <span>Projects</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/archives/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#archive"></use></svg>
+
+                <span>Archives</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/tags/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#tag"></use></svg>
+
+                <span>Tags</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/categories/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#layers"></use></svg>
+
+                <span>Categories</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/friends/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#users"></use></svg>
+
+                <span>Friends</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/about/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#user"></use></svg>
+
+                <span>About</span>
+              </a>
+            
+          </nav>
+          <div class="rail-controls">
+            <a class="rail-github" target="_blank" rel="noopener" href="https://github.com/Mars-Dingdang"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#github"></use></svg>
+<span>GitHub</span></a>
+            <button class="theme-toggle" type="button" aria-label="Light mode" aria-pressed="false" title="Switch to light mode">
+              <span class="theme-icon-sun"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#sun"></use></svg>
+</span>
+              <span class="theme-icon-moon"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#moon"></use></svg>
+</span>
+            </button>
+          </div>
+          <div class="rail-search">
+            <form class="search-form" action="/search/" role="search">
+              <input class="search-form-input" type="search" name="q" placeholder="Search posts" aria-label="Search posts from sidebar" required>
+              <button class="search-form-submit" type="submit" aria-label="Search"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#search"></use></svg>
+</button>
+            </form>
+          </div>
+        </aside>
+        <main class="site-main">
+          <div class="outer">
+            <div id="main"><div class="article-reader" data-article-reader>
+  <div class="article-reader-body">
+    <article id="post-phys2-13" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  
+  
+    <nav class="course-breadcrumb" aria-label="Course">
+      <a href="/notes/#phys2">General Physics II</a>
+      <span aria-hidden="true">/</span><span>Lecture 13</span>
+    </nav>
+  
+  <div class="article-meta">
+    <a href="/notes/phys2/13/" class="article-date">
+  <time class="dt-published" datetime="2026-12-22T18:13:00.000Z" itemprop="datePublished">2026-12-23</time>
+</a>
+    
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/General-Physics-II/">General Physics II</a>
+  </div>
+
+
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header" lang="zh">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      PHYS2 13: 谐振腔 (Cavity Resonators)
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody" lang="zh">
+      
+        <p>本讲对应 General Physics II Week 13（参考 Feynman Lectures Vol. II Ch. 23）与 HW13，完整推导高频平行板电容器的逐级麦克斯韦迭代修正与零阶贝塞尔函数解、圆柱形电磁谐振腔本征模式与品质因数 Q，以及集肤效应、并联 RLC 与 BVD 谐振器习题。</p>
+<span id="more"></span>
+
+<p><img src="/images/posts/phys2-13/figure.png" alt="圆柱谐振腔 TM0n0 模贝塞尔函数分布与高频电容迭代修正"></p>
+<hr>
+<h2 id="1-集总电路回顾与高频元件的失效（Slides-p-2–5）"><a href="#1-集总电路回顾与高频元件的失效（Slides-p-2–5）" class="headerlink" title="1. 集总电路回顾与高频元件的失效（Slides p. 2–5）"></a>1. 集总电路回顾与高频元件的失效（Slides p. 2–5）</h2><h3 id="1-1-交流复阻抗、梯形网络与同轴传输线"><a href="#1-1-交流复阻抗、梯形网络与同轴传输线" class="headerlink" title="1.1 交流复阻抗、梯形网络与同轴传输线"></a>1.1 交流复阻抗、梯形网络与同轴传输线</h3><p>在低频准静态近似下（元件线度远小于波长 <span class="math-inline">\(\lambda = 2\pi c/\omega\)</span>），复阻抗定义为 <span class="math-inline">\(z(\omega) = V(\omega)/I(\omega)\)</span>，理想元件阻抗为：</p>
+<div class="math-display">\[z_L = i\omega L, \qquad z_C = \frac{1}{i\omega C}, \qquad z_R = R\]</div>
+<p>电路满足基尔霍夫定律 <span class="math-inline">\(\oint \mathbf{E}\cdot\mathrm{d}\mathbf{s} = \sum V_n = 0\)</span>、<span class="math-inline">\(\sum I_n = 0\)</span> 以及戴维南（Thévenin）与诺顿（Norton）等效定理。</p>
+<p>对于由串联阻抗 <span class="math-inline">\(z_1\)</span> 与并联阻抗 <span class="math-inline">\(z_2\)</span> 构成的无限长梯形网络（ladder network），由自相似性 <span class="math-inline">\(z_0 = z_1 + \frac{z_2 z_0}{z_2 + z_0}\)</span> 得特征阻抗：</p>
+<div class="math-display">\[z_0 = \frac{z_1}{2} + \sqrt{\frac{z_1^2}{4} + z_1 z_2}\]</div>
+<p>对 <span class="math-inline">\(LC\)</span> 低通滤波梯形网络（<span class="math-inline">\(z_1 = i\omega L,\; z_2 = 1/(i\omega C)\)</span>）：</p>
+<div class="math-display">\[z_0(\omega) = \frac{i\omega L}{2} + \sqrt{\frac{L}{C} - \frac{\omega^2 L^2}{4}}\]</div>
+<ul>
+<li>当 <span class="math-inline">\(\omega &lt; 2/\sqrt{LC}\)</span> 时，<span class="math-inline">\(z_0\)</span> 含非零实部，网络吸收并传播电磁能量；</li>
+<li>当 <span class="math-inline">\(\omega &gt; 2/\sqrt{LC}\)</span> 时，<span class="math-inline">\(z_0\)</span> 为纯虚数，无平均功率耗散，电磁波衰减不传播。</li>
+</ul>
+<p>取连续极限 <span class="math-inline">\(\Delta x \to 0\)</span>（<span class="math-inline">\(L = L_0\Delta x,\; C = C_0\Delta x\)</span>），即得真空同轴电缆（内半径 <span class="math-inline">\(a\)</span>、外半径 <span class="math-inline">\(b\)</span>）的分布参数：</p>
+<div class="math-display">\[\omega_c = \frac{2}{\Delta x\sqrt{L_0 C_0}} \to \infty, \qquad v = \frac{1}{\sqrt{L_0 C_0}} = c, \qquad z_0 = \sqrt{\frac{L_0}{C_0}}\]</div>
+<div class="math-display">\[L_0 = \frac{\ln(b/a)}{2\pi\varepsilon_0 c^2}, \qquad C_0 = \frac{2\pi\varepsilon_0}{\ln(b/a)}, \qquad z_0 = \frac{\ln(b/a)}{2\pi\varepsilon_0 c}\quad(\text{典型值 } 50\,\Omega,\; 75\,\Omega)\]</div>
+<h3 id="1-2-真实电路元件的高频寄生效应"><a href="#1-2-真实电路元件的高频寄生效应" class="headerlink" title="1.2 真实电路元件的高频寄生效应"></a>1.2 真实电路元件的高频寄生效应</h3><p>当信号频率升高至波长与元件物理尺寸可比拟时，元件的阻抗强烈依赖于频率：</p>
+<ul>
+<li><strong>真实电阻</strong>：除电阻 <span class="math-inline">\(R\)</span> 外，引线带来串联寄生电感 <span class="math-inline">\(L\)</span>，两极间存在并联杂散电容 <span class="math-inline">\(C\)</span>；</li>
+<li><strong>真实电感</strong>：低频时可视为电感与导线电阻串联，高频时相邻线圈匝间出现并联分布电容，导致自谐振甚至呈现容性；</li>
+<li><strong>物理本质</strong>：集总近似失效，位移电流与法拉第感应在元件内部强耦合，必须回到麦克斯韦方程组求解空间场分布。</li>
+</ul>
+<hr>
+<h2 id="2-高频圆形平行板电容器：费曼迭代求解（Slides-p-6–9）"><a href="#2-高频圆形平行板电容器：费曼迭代求解（Slides-p-6–9）" class="headerlink" title="2. 高频圆形平行板电容器：费曼迭代求解（Slides p. 6–9）"></a>2. 高频圆形平行板电容器：费曼迭代求解（Slides p. 6–9）</h2><p>考虑半径为 <span class="math-inline">\(a\)</span>、间距为 <span class="math-inline">\(h \ll a\)</span> 的圆形平行板电容器，外接简谐电压源 <span class="math-inline">\(\mathcal{E} = \mathcal{E}_0 e^{i\omega t}\)</span>。取柱坐标 <span class="math-inline">\((r,\phi,z)\)</span>，<span class="math-inline">\(z\)</span> 轴沿中心轴线向上。在无源真空极板间：</p>
+<div class="math-display">\[\oint \mathbf{B}\cdot\mathrm{d}\mathbf{s} = \frac{1}{c^2}\iint \frac{\partial\mathbf{E}}{\partial t}\cdot\mathrm{d}\mathbf{a}, \qquad \oint \mathbf{E}\cdot\mathrm{d}\mathbf{s} = -\iint \frac{\partial\mathbf{B}}{\partial t}\cdot\mathrm{d}\mathbf{a}\]</div>
+<p>由于轴线 <span class="math-inline">\(r=0\)</span> 处由对称性恒有 <span class="math-inline">\(B(0,t)=0\)</span>，固定中心轴线总电场为 <span class="math-inline">\(E(0,t) = E_0 e^{i\omega t}\)</span>，即所有高阶修正场满足 <span class="math-inline">\(E_n(0,t) = 0\)</span>（<span class="math-inline">\(n \ge 2\)</span>）。</p>
+<h3 id="2-1-逐级麦克斯韦迭代"><a href="#2-1-逐级麦克斯韦迭代" class="headerlink" title="2.1 逐级麦克斯韦迭代"></a>2.1 逐级麦克斯韦迭代</h3><ol>
+<li><strong>第 1 步（<span class="math-inline">\(E_1 \to B_1\)</span>）</strong>：取均匀准静态场 <span class="math-inline">\(\mathbf{E}_1 = E_0 e^{i\omega t}\hat{\mathbf{z}}\)</span>。对半径为 <span class="math-inline">\(r\)</span> 的水平圆回路 <span class="math-inline">\(\Gamma_1\)</span>（法向 <span class="math-inline">\(+\hat{\mathbf{z}}\)</span>，绕行方向 <span class="math-inline">\(+\hat{\mathbf{\phi}}\)</span>）应用安培–麦克斯韦定律：</li>
+</ol>
+<div class="math-display">\[2\pi r B_1 = \frac{\pi r^2}{c^2} i\omega E_0 e^{i\omega t} \implies B_1(r,t) = \frac{i\omega r}{2c^2} E_0 e^{i\omega t}\]</div>
+<ol start="2">
+<li><strong>第 2 步（<span class="math-inline">\(B_1 \to E_2\)</span>）</strong>：时变磁场 <span class="math-inline">\(B_1\)</span> 激发二级电场修正 <span class="math-inline">\(E_2(r,t)\hat{\mathbf{z}}\)</span>。在 <span class="math-inline">\(r\)</span>–<span class="math-inline">\(z\)</span> 纵截面取宽 <span class="math-inline">\(0\to r\)</span>、高 <span class="math-inline">\(h\)</span> 的矩形回路 <span class="math-inline">\(\Gamma_2\)</span>（在 <span class="math-inline">\(r'=0\)</span> 向下、在 <span class="math-inline">\(r'=r\)</span> 向上，法向为 <span class="math-inline">\(-\hat{\mathbf{\phi}}\)</span>；上下极板表面 <span class="math-inline">\(E_r = 0\)</span>）：</li>
+</ol>
+<div class="math-display">\[h E_2(r,t) - h E_2(0,t) = -\int_0^r \frac{\partial B_1(r',t)}{\partial t}(-h\,\mathrm{d}r') = \int_0^r \left(-\frac{\omega^2 r'}{2c^2} E_0 e^{i\omega t}\right) h\,\mathrm{d}r'\]</div>
+<p>消去 <span class="math-inline">\(h\)</span> 得：</p>
+<div class="math-display">\[E_2(r,t) = -\frac{\omega^2 r^2}{4c^2} E_0 e^{i\omega t}\]</div>
+<p>此时 <span class="math-inline">\(E_1 + E_2 = \left(1 - \frac{\omega^2 r^2}{4c^2}\right) E_0 e^{i\omega t}\)</span>，极板间电场已不再均匀，随 <span class="math-inline">\(r\)</span> 增大而减弱。</p>
+<ol start="3">
+<li><strong>第 3 步（<span class="math-inline">\(E_2 \to B_2 \to E_3\)</span>）</strong>：将 <span class="math-inline">\(E_2\)</span> 代回安培–麦克斯韦定律：</li>
+</ol>
+<div class="math-display">\[2\pi r B_2 = \frac{1}{c^2}\int_0^r \left(-\frac{i\omega^3 r'^2}{4c^2} E_0 e^{i\omega t}\right) 2\pi r'\,\mathrm{d}r' \implies B_2(r,t) = -\frac{i\omega^3 r^3}{16 c^4} E_0 e^{i\omega t}\]</div>
+<p>再将 <span class="math-inline">\(B_2\)</span> 代回法拉第定律：</p>
+<div class="math-display">\[E_3(r,t) = \int_0^r \frac{\partial B_2(r',t)}{\partial t}\,\mathrm{d}r' = \int_0^r \frac{\omega^4 r'^3}{16 c^4} E_0 e^{i\omega t}\,\mathrm{d}r' = +\frac{\omega^4 r^4}{64 c^4} E_0 e^{i\omega t} = \frac{1}{(2!)^2}\left(\frac{\omega r}{2c}\right)^4 E_0 e^{i\omega t}\]</div>
+<h3 id="2-2-归纳通项与第一类贝塞尔函数"><a href="#2-2-归纳通项与第一类贝塞尔函数" class="headerlink" title="2.2 归纳通项与第一类贝塞尔函数"></a>2.2 归纳通项与第一类贝塞尔函数</h3><p>用数学归纳法可得第 <span class="math-inline">\(m+1\)</span> 阶项（<span class="math-inline">\(m=0,1,2,\dots\)</span>）：</p>
+<div class="math-display">\[E_{m+1}(r,t) = \frac{(-1)^m}{(m!)^2}\left(\frac{\omega r}{2c}\right)^{2m} E_0 e^{i\omega t}, \qquad B_{m+1}(r,t) = \frac{i}{c}\frac{(-1)^m}{m!(m+1)!}\left(\frac{\omega r}{2c}\right)^{2m+1} E_0 e^{i\omega t}\]</div>
+<p>对所有阶次求和，级数一致收敛于<strong>第一类贝塞尔函数（Bessel function of the first kind）</strong>：</p>
+<div class="math-display">\[E_z(r,t) = E_0 e^{i\omega t}\sum_{m=0}^{\infty}\frac{(-1)^m}{(m!)^2}\left(\frac{\omega r}{2c}\right)^{2m} = E_0 e^{i\omega t} J_0\!\left(\frac{\omega r}{c}\right)\]</div>
+<div class="math-display">\[B_\phi(r,t) = \frac{i E_0}{c} e^{i\omega t} J_1\!\left(\frac{\omega r}{c}\right)\]</div>
+<p>也可以直接由总电场求磁场（Slides p. 9, 14）：</p>
+<div class="math-display">\[B_\phi = \frac{i E_0 e^{i\omega t}}{\omega r}\int_0^{\omega r/c} x J_0(x)\,\mathrm{d}x = \frac{1}{i\omega}\frac{\partial E_z}{\partial r} = \frac{i E_0}{c} e^{i\omega t} J_1\!\left(\frac{\omega r}{c}\right)\]</div>
+<p>（用到恒等式 <span class="math-inline">\(\frac{\mathrm{d}}{\mathrm{d}x}[x J_1(x)] = x J_0(x)\)</span> 与 <span class="math-inline">\(J_0'(x) = -J_1(x)\)</span>）。直接将 <span class="math-inline">\(E_z = E_0 e^{i\omega t} f(\omega r/c)\)</span> 代入柱坐标波动方程 <span class="math-inline">\(\frac{1}{r}\frac{\partial}{\partial r}(r\frac{\partial E_z}{\partial r}) - \frac{1}{c^2}\frac{\partial^2 E_z}{\partial t^2} = 0\)</span>，即得零阶贝塞尔微分方程 <span class="math-inline">\(x^2 f'' + x f' + x^2 f = 0\)</span>，验证迭代级数正是精确解。</p>
+<p><img src="/images/posts/phys2-13/figure.png" alt="圆柱谐振腔 TM0n0 模贝塞尔函数 J0、J1 分布与高频电容迭代修正收敛"></p>
+<hr>
+<h2 id="3-圆柱形谐振腔、壁面电流与品质因数（Slides-p-10–12）"><a href="#3-圆柱形谐振腔、壁面电流与品质因数（Slides-p-10–12）" class="headerlink" title="3. 圆柱形谐振腔、壁面电流与品质因数（Slides p. 10–12）"></a>3. 圆柱形谐振腔、壁面电流与品质因数（Slides p. 10–12）</h2><h3 id="3-1-封闭边界与本征谐振频率"><a href="#3-1-封闭边界与本征谐振频率" class="headerlink" title="3.1 封闭边界与本征谐振频率"></a>3.1 封闭边界与本征谐振频率</h3><p>零阶贝塞尔函数 <span class="math-inline">\(J_0(x)\)</span> 的前三个正零点为 <span class="math-inline">\(p_{01} \approx 2.405\)</span>、<span class="math-inline">\(p_{02} \approx 5.520\)</span>、<span class="math-inline">\(p_{03} \approx 8.654\)</span>。若在第一个零点 <span class="math-inline">\(r_0 = \frac{2.405 c}{\omega}\)</span> 处用理想导电圆柱壁将平行板电容器封闭起来，该处切向电场 <span class="math-inline">\(E_z(r_0,t) = 0\)</span> 自动满足理想导体边界条件，电磁场无需外源即可在腔内维持自洽振荡，构成<strong>圆柱形谐振腔（cylindrical cavity resonator）</strong>。其基模（<span class="math-inline">\(\mathrm{TM}_{010}\)</span>）谐振角频率为：</p>
+<div class="math-display">\[\omega_{010} = \frac{2.405\, c}{r_0}\]</div>
+<p>令人惊讶的是，该谐振频率<strong>仅取决于圆柱半径 <span class="math-inline">\(r_0\)</span>，与腔体高度 <span class="math-inline">\(h\)</span> 无关</strong>！一般轴对称高阶模式 <span class="math-inline">\(\mathrm{TM}_{0m0}\)</span> 的谐振频率为 <span class="math-inline">\(\omega_{0m0} = p_{0m} c / r_0\)</span>。</p>
+<h3 id="3-2-腔壁电荷电流、耗散与品质因数-Q"><a href="#3-2-腔壁电荷电流、耗散与品质因数-Q" class="headerlink" title="3.2 腔壁电荷电流、耗散与品质因数 Q"></a>3.2 腔壁电荷电流、耗散与品质因数 Q</h3><ul>
+<li><strong>上下端面（<span class="math-inline">\(z=0,h\)</span>）</strong>：电场垂直终止于极板，存在面电荷 <span class="math-inline">\(\sigma = \pm\varepsilon_0 E_z(r,t)\)</span> 与径向面电流；</li>
+<li><strong>圆柱侧壁（<span class="math-inline">\(r=r_0\)</span>）</strong>：<span class="math-inline">\(E_z(r_0)=0\)</span>，故侧壁<strong>无面电荷</strong>；但 <span class="math-inline">\(B_\phi(r_0,t) = \frac{i E_0}{c} J_1(2.405) e^{i\omega t} \neq 0\)</span>（<span class="math-inline">\(J_1(2.405)\approx 0.5191\)</span>），在侧壁产生轴向面电流，负责在上下极板间周期性搬运电荷；</li>
+<li><strong>相位关系</strong>：<span class="math-inline">\(B_\phi\)</span> 含因子 <span class="math-inline">\(i\)</span>，磁场&#x2F;电流与电场&#x2F;电荷相差 <span class="math-inline">\(\pi/2\)</span> 相位，电能与磁能交替转化；</li>
+<li><strong>品质因数 <span class="math-inline">\(Q\)</span></strong>：实际金属存在有限电阻，电流产生焦耳热耗散，共振输出峰具有半高宽 <span class="math-inline">\(\Delta\omega\)</span>：</li>
+</ul>
+<div class="math-display">\[Q = \frac{\omega_0}{\Delta\omega} = 2\pi\frac{\text{腔内最大储能}}{\text{单周期耗散能量}}\]</div>
+<hr>
+<h2 id="4-柱坐标系下的亥姆霍兹方程与一般模式（Slides-p-12–14）"><a href="#4-柱坐标系下的亥姆霍兹方程与一般模式（Slides-p-12–14）" class="headerlink" title="4. 柱坐标系下的亥姆霍兹方程与一般模式（Slides p. 12–14）"></a>4. 柱坐标系下的亥姆霍兹方程与一般模式（Slides p. 12–14）</h2><p>由无源麦克斯韦方程组取旋度并联合<strong>必须满足</strong>的 <span class="math-inline">\(\nabla\cdot\mathbf{E}=0\)</span>，简谐场 <span class="math-inline">\(\mathbf{E}(\mathbf{r},t) = \mathbf{E}(\mathbf{r}) e^{i\omega t}\)</span> 满足<strong>亥姆霍兹方程（Helmholtz equation）</strong>：</p>
+<div class="math-display">\[\nabla^2\mathbf{E} + k^2\mathbf{E} = \mathbf{0}, \qquad k = \frac{\omega}{c} = \frac{2\pi}{\lambda}, \qquad \nabla\cdot\mathbf{E} = 0\]</div>
+<p>在柱坐标 <span class="math-inline">\((\rho,\phi,z)\)</span> 中设 <span class="math-inline">\(E_z(\rho,\phi,z) = e_z(\rho,\phi) e^{-i\beta z}\)</span>，记 <span class="math-inline">\(k_c^2 = k^2 - \beta^2\)</span>，展开拉普拉斯算符并分离变量 <span class="math-inline">\(e_z(\rho,\phi) = R(\rho)P(\phi)\)</span>：</p>
+<div class="math-display">\[\frac{\rho^2 R''(\rho) + \rho R'(\rho) + k_c^2\rho^2 R(\rho)}{R(\rho)} = -\frac{P''(\phi)}{P(\phi)} = n^2\]</div>
+<ol>
+<li><strong>角向解</strong>：<span class="math-inline">\(P(\phi) = A\sin(n\phi) + B\cos(n\phi)\)</span>，由单值周期性 <span class="math-inline">\(P(\phi+2\pi)=P(\phi)\)</span> 要求 <span class="math-inline">\(n \in \{0,1,2,\dots\}\)</span>；</li>
+<li><strong>径向解</strong>：令 <span class="math-inline">\(x = k_c\rho\)</span>，得 <span class="math-inline">\(n\)</span> 阶贝塞尔方程 <span class="math-inline">\(x^2 y'' + x y' + (x^2 - n^2)y = 0\)</span>，通解为 <span class="math-inline">\(y(x) = C J_n(x) + D Y_n(x)\)</span>。因第二类贝塞尔函数 <span class="math-inline">\(Y_n(x)\)</span> 在 <span class="math-inline">\(\rho=0\)</span> 处发散，实心腔内必取 <span class="math-inline">\(D=0\)</span>。</li>
+</ol>
+<p>故一般解为 <span class="math-inline">\(E_z = (A\sin n\phi + B\cos n\phi) J_n(k_c\rho) e^{-i\beta z}\)</span>。由 <span class="math-inline">\(J_n(k_c r_0) = 0\)</span>，当 <span class="math-inline">\(\beta=0\)</span> 时得 <span class="math-inline">\(\omega_{nm0} = p_{nm} c / r_0\)</span>。课件第 14 页列出的常用零点如下：</p>
+<ul>
+<li><span class="math-inline">\(J_0(x)\)</span>：<span class="math-inline">\(2.405,\; 5.520,\; 8.654\)</span>；</li>
+<li><span class="math-inline">\(J_1(x)\)</span>：<span class="math-inline">\(3.832,\; 7.016\)</span>；</li>
+<li><span class="math-inline">\(J_2(x)\)</span>：<span class="math-inline">\(5.135,\; 8.417\)</span>。</li>
+</ul>
+<hr>
+<h2 id="5-第-13-周作业详解（HW13）"><a href="#5-第-13-周作业详解（HW13）" class="headerlink" title="5. 第 13 周作业详解（HW13）"></a>5. 第 13 周作业详解（HW13）</h2><h3 id="题目-1：圆柱导体中的集肤效应（Skin-Effect）"><a href="#题目-1：圆柱导体中的集肤效应（Skin-Effect）" class="headerlink" title="题目 1：圆柱导体中的集肤效应（Skin Effect）"></a>题目 1：圆柱导体中的集肤效应（Skin Effect）</h3><p>考虑半径为 <span class="math-inline">\(R\)</span>、均匀电导率为 <span class="math-inline">\(\sigma\)</span>（<span class="math-inline">\(\mathbf{j}=\sigma\mathbf{E}\)</span>）的无限长电中性圆柱导体（轴线为 <span class="math-inline">\(z\)</span> 轴，电磁常数取 <span class="math-inline">\(\varepsilon_0,\mu_0\)</span>）。<br>(1) 写出导体内麦克斯韦方程组；(2) 用迭代法由 <span class="math-inline">\(\mathbf{E}_1 = E_0 e^{i\omega t}\hat{\mathbf{z}}\)</span> 求 <span class="math-inline">\(\mathbf{B}_1\)</span>；(3) 求 <span class="math-inline">\(\mathbf{E}_2\)</span>；(4)–(5) 证明 <span class="math-inline">\(\mathbf{E}=E_z(r,t)\hat{\mathbf{z}}\)</span>、<span class="math-inline">\(\mathbf{B}=B_\theta(r,t)\hat{\boldsymbol{\theta}}\)</span>；(6) 推导 <span class="math-inline">\(E_z\)</span> 的修正波动方程；(7) 分离变量 <span class="math-inline">\(E_z = R(r)T(t)\)</span>；(8) 设 <span class="math-inline">\(T(t)=e^{i\omega t}\)</span> 求 <span class="math-inline">\(k^2(\omega)\)</span>；(9) 在良导体极限（<span class="math-inline">\(\sigma \gg \varepsilon_0\omega\)</span>）与短波长极限（<span class="math-inline">\(|\alpha|R \gg 1\)</span>）下用 <span class="math-inline">\(R(r)=e^{\alpha r}\)</span> 近似，证明近表面处电流幅值按 <span class="math-inline">\(I = I_0 e^{-d/d_0}\)</span> 衰减，其中穿透深度 <span class="math-inline">\(d_0 = \sqrt{\frac{2}{\mu_0\sigma\omega}}\)</span>。</p>
+<details>
+<summary>展开解答</summary>
+
+<p><strong>(1)</strong> 导体内 <span class="math-inline">\(\rho=0,\; \mathbf{j}=\sigma\mathbf{E}\)</span>，麦克斯韦方程组为：</p>
+<div class="math-display">\[\nabla\cdot\mathbf{E} = 0, \qquad \nabla\cdot\mathbf{B} = 0, \qquad \nabla\times\mathbf{E} = -\frac{\partial\mathbf{B}}{\partial t}, \qquad \nabla\times\mathbf{B} = \mu_0\sigma\mathbf{E} + \mu_0\varepsilon_0\frac{\partial\mathbf{E}}{\partial t}\]</div>
+<p><strong>(2)</strong> 对半径 <span class="math-inline">\(r\)</span> 的水平圆回路用安培–麦克斯韦定律：</p>
+<div class="math-display">\[2\pi r B_{1\theta} = \pi r^2 \mu_0(\sigma + i\omega\varepsilon_0) E_0 e^{i\omega t} \implies \mathbf{B}_1(r,\theta,z,t) = \frac{r}{2}\left(\mu_0\sigma + \frac{i\omega}{c^2}\right) E_0 e^{i\omega t}\hat{\boldsymbol{\theta}}\]</div>
+<p><strong>(3)</strong> 沿 <span class="math-inline">\(r\)</span>–<span class="math-inline">\(z\)</span> 平面矩形回路（<span class="math-inline">\(E_2(0,t)=0\)</span>）用法拉第定律：</p>
+<div class="math-display">\[\mathbf{E}_2(r,\theta,z,t) = \left(\int_0^r \frac{\partial B_{1\theta}(r',t)}{\partial t}\,\mathrm{d}r'\right)\hat{\mathbf{z}} = \frac{r^2}{4}\left(i\omega\mu_0\sigma - \frac{\omega^2}{c^2}\right) E_0 e^{i\omega t}\hat{\mathbf{z}}\]</div>
+<p>（当 <span class="math-inline">\(\sigma=0\)</span> 时退化为 <span class="math-inline">\(-\frac{\omega^2 r^2}{4c^2}E_0 e^{i\omega t}\hat{\mathbf{z}}\)</span>，与电容器完全一致。）</p>
+<p><strong>(4)–(5)</strong> 圆柱具有绕 <span class="math-inline">\(z\)</span> 轴旋转对称性与沿 <span class="math-inline">\(z\)</span> 轴平移对称性，且 <span class="math-inline">\(\mathbf{E}_1\)</span> 仅沿 <span class="math-inline">\(\hat{\mathbf{z}}\)</span> 且与 <span class="math-inline">\(\theta, z\)</span> 无关。由数学归纳法与 <span class="math-inline">\(\nabla\cdot\mathbf{E}_n = \nabla\cdot\mathbf{B}_n = 0\)</span>，每一步安培定律产生的 <span class="math-inline">\(\mathbf{B}_n\)</span> 仅有与 <span class="math-inline">\(\theta,z\)</span> 无关的 <span class="math-inline">\(\theta\)</span> 分量，每一步法拉第定律产生的 <span class="math-inline">\(\mathbf{E}_{n+1}\)</span> 仅有与 <span class="math-inline">\(\theta,z\)</span> 无关的 <span class="math-inline">\(z\)</span> 分量。故 <span class="math-inline">\(\mathbf{E} = E_z(r,t)\hat{\mathbf{z}}\)</span>、<span class="math-inline">\(\mathbf{B} = B_\theta(r,t)\hat{\boldsymbol{\theta}}\)</span>。</p>
+<p><strong>(6)</strong> 对法拉第定律取旋度，代入 <span class="math-inline">\(\nabla\cdot\mathbf{E}=0\)</span> 及安培–麦克斯韦定律：</p>
+<div class="math-display">\[-\nabla^2\mathbf{E} = -\mu_0\sigma\frac{\partial\mathbf{E}}{\partial t} - \frac{1}{c^2}\frac{\partial^2\mathbf{E}}{\partial t^2} \implies \nabla^2 E_z - \mu_0\sigma\frac{\partial E_z}{\partial t} - \frac{1}{c^2}\frac{\partial^2 E_z}{\partial t^2} = 0\]</div>
+<p><strong>(7)</strong> 由 <span class="math-inline">\(\nabla^2 E_z = \frac{1}{r}\frac{\partial}{\partial r}\left(r\frac{\partial E_z}{\partial r}\right)\)</span>，代入 <span class="math-inline">\(E_z = R(r)T(t)\)</span> 并除以 <span class="math-inline">\(RT\)</span>：</p>
+<div class="math-display">\[\frac{1}{R}\frac{1}{r}\frac{\mathrm{d}}{\mathrm{d}r}\left(r\frac{\mathrm{d}R}{\mathrm{d}r}\right) = \frac{1}{T}\left(\mu_0\sigma T' + \frac{1}{c^2}T''\right) = -k^2\]</div>
+<p>得：</p>
+<div class="math-display">\[\frac{1}{c^2}T'' + \mu_0\sigma T' + k^2 T = 0, \qquad \frac{1}{r}\frac{\mathrm{d}}{\mathrm{d}r}\left(r\frac{\mathrm{d}R}{\mathrm{d}r}\right) + k^2 R = 0\]</div>
+<p><strong>(8)</strong> 代入 <span class="math-inline">\(T(t)=e^{i\omega t}\)</span> 得：</p>
+<div class="math-display">\[-\frac{\omega^2}{c^2} + i\omega\mu_0\sigma + k^2 = 0 \implies k^2 = \frac{\omega^2}{c^2} - i\omega\mu_0\sigma\]</div>
+<p><strong>(9)</strong> 在良导体极限 <span class="math-inline">\(\sigma \gg \varepsilon_0\omega\)</span> 下，<span class="math-inline">\(k^2 \approx -i\omega\mu_0\sigma\)</span>。将 <span class="math-inline">\(R(r)=e^{\alpha r}\)</span> 代入径向方程得 <span class="math-inline">\(\alpha^2 + \frac{\alpha}{r} + k^2 = 0\)</span>。在近表面处 <span class="math-inline">\(r\approx R\)</span> 且 <span class="math-inline">\(|\alpha|R \gg 1\)</span>，略去 <span class="math-inline">\(\alpha/r\)</span> 项：</p>
+<div class="math-display">\[\alpha^2 \approx -k^2 \approx i\omega\mu_0\sigma = \omega\mu_0\sigma e^{i\pi/2} \implies \alpha = \pm\sqrt{\frac{\omega\mu_0\sigma}{2}}(1+i) = \pm\frac{1+i}{d_0}\]</div>
+<p>其中 <span class="math-inline">\(d_0 = \sqrt{\frac{2}{\mu_0\sigma\omega}}\)</span>。物理上场强应随进入导体内部的深度 <span class="math-inline">\(d = R - r \ge 0\)</span> 指数衰减，故取正号 <span class="math-inline">\(\alpha = +\frac{1+i}{d_0}\)</span>，得 <span class="math-inline">\(E_z(r,t) = E_{\text{surf}} e^{-d/d_0} e^{i(\omega t - d/d_0)}\)</span>，因此电流幅值满足 <span class="math-inline">\(I(d) = I_0 e^{-d/d_0}\)</span>。</p>
+</details>
+
+<h3 id="题目-2：并联-RLC-电路的品质因数"><a href="#题目-2：并联-RLC-电路的品质因数" class="headerlink" title="题目 2：并联 RLC 电路的品质因数"></a>题目 2：并联 RLC 电路的品质因数</h3><p>电压源 <span class="math-inline">\(E_s\)</span> 接于并联的 <span class="math-inline">\(R, L, C\)</span> 两端。(a) 分析 <span class="math-inline">\(|z(\omega)|\)</span> 曲线，求 <span class="math-inline">\(|z|_{\max}\)</span> 与谐振频率 <span class="math-inline">\(\omega_r\)</span>；(b) 求带宽 <span class="math-inline">\(\Delta\omega\)</span>（<span class="math-inline">\(|z(\omega)| &gt; |z|_{\max}/\sqrt{2}\)</span>）；(c) 求 <span class="math-inline">\(Q = \omega_r/\Delta\omega\)</span> 并证明其与最大储能和单周期耗散能量的关系。</p>
+<details>
+<summary>展开解答</summary>
+
+<p><strong>(a)</strong> 并联复导纳 <span class="math-inline">\(\frac{1}{z(\omega)} = \frac{1}{R} + i\left(\omega C - \frac{1}{\omega L}\right)\)</span>，故阻抗模为：</p>
+<div class="math-display">\[|z(\omega)| = \frac{1}{\sqrt{\dfrac{1}{R^2} + \left(\omega C - \dfrac{1}{\omega L}\right)^2}}\]</div>
+<p>当 <span class="math-inline">\(\omega\to 0\)</span> 或 <span class="math-inline">\(\omega\to\infty\)</span> 时 <span class="math-inline">\(|z|\to 0\)</span>；当 <span class="math-inline">\(\omega C = \frac{1}{\omega L}\)</span> 时取得唯一峰值：</p>
+<div class="math-display">\[\omega_r = \frac{1}{\sqrt{LC}}, \qquad |z|_{\max} = R\]</div>
+<p><strong>(b)</strong> 由 <span class="math-inline">\(|z(\omega)| = R/\sqrt{2}\)</span> 得 <span class="math-inline">\(\omega C - \frac{1}{\omega L} = \pm\frac{1}{R}\)</span>，解得两个正根：</p>
+<div class="math-display">\[\omega_{1,2} = \mp\frac{1}{2RC} + \sqrt{\frac{1}{4R^2 C^2} + \frac{1}{LC}} \implies \Delta\omega = \omega_2 - \omega_1 = \frac{1}{RC}\]</div>
+<p><strong>(c)</strong> 品质因数为：</p>
+<div class="math-display">\[Q = \frac{\omega_r}{\Delta\omega} = \omega_r R C = \frac{R}{\omega_r L} = R\sqrt{\frac{C}{L}}\]</div>
+<p>在谐振频率 <span class="math-inline">\(\omega_r\)</span> 下，设端电压 <span class="math-inline">\(v(t) = V_0\cos(\omega_r t)\)</span>，则电感电流 <span class="math-inline">\(i_L(t) = \frac{V_0}{\omega_r L}\sin(\omega_r t)\)</span>，电抗瞬时总储能恒定等于最大储能：</p>
+<div class="math-display">\[W_{\max} = \frac{1}{2}C V_0^2\cos^2(\omega_r t) + \frac{1}{2}L\left(\frac{V_0}{\omega_r L}\right)^2\sin^2(\omega_r t) = \frac{1}{2}C V_0^2\]</div>
+<p>单周期 <span class="math-inline">\(T = 2\pi/\omega_r\)</span> 内电阻耗散能量为 <span class="math-inline">\(W_{\text{diss}} = \int_0^T \frac{v(t)^2}{R}\,\mathrm{d}t = \frac{\pi V_0^2}{\omega_r R}\)</span>，故精确有：</p>
+<div class="math-display">\[2\pi\frac{W_{\max}}{W_{\text{diss}}} = 2\pi\cdot\frac{\frac{1}{2}C V_0^2}{\frac{\pi V_0^2}{\omega_r R}} = \omega_r R C = Q\]</div>
+</details>
+
+<h3 id="题目-3：Butterworth–Van-Dyke（BVD）等效电路模型"><a href="#题目-3：Butterworth–Van-Dyke（BVD）等效电路模型" class="headerlink" title="题目 3：Butterworth–Van Dyke（BVD）等效电路模型"></a>题目 3：Butterworth–Van Dyke（BVD）等效电路模型</h3><p>静态电容 <span class="math-inline">\(C_d\)</span> 与动态支路（<span class="math-inline">\(C_m, L_m, R_m\)</span> 串联）并联。求 <span class="math-inline">\(|z(\omega)|\)</span> 并讨论 <span class="math-inline">\(|z|-\omega\)</span> 曲线中波谷与波峰的物理意义。</p>
+<details>
+<summary>展开解答</summary>
+
+<p>动态支路阻抗 <span class="math-inline">\(z_m = R_m + i\left(\omega L_m - \frac{1}{\omega C_m}\right)\)</span>，静态支路 <span class="math-inline">\(z_d = \frac{1}{i\omega C_d}\)</span>，并联总阻抗为：</p>
+<div class="math-display">\[z(\omega) = \frac{z_m z_d}{z_m + z_d} = \frac{R_m + i\left(\omega L_m - \dfrac{1}{\omega C_m}\right)}{\left(1 + \dfrac{C_d}{C_m} - \omega^2 L_m C_d\right) + i\omega C_d R_m}\]</div>
+<p>取模得：</p>
+<div class="math-display">\[|z(\omega)| = \sqrt{\frac{R_m^2 + \left(\omega L_m - \dfrac{1}{\omega C_m}\right)^2}{\left(1 + \dfrac{C_d}{C_m} - \omega^2 L_m C_d\right)^2 + (\omega C_d R_m)^2}}\]</div>
+<p>定义串联谐振频率 <span class="math-inline">\(\omega_s = \frac{1}{\sqrt{L_m C_m}}\)</span> 与并联（反）谐振频率 <span class="math-inline">\(\omega_p = \omega_s\sqrt{1 + \frac{C_m}{C_d}} &gt; \omega_s\)</span>：</p>
+<ul>
+<li><strong>波谷（<span class="math-inline">\(\omega \approx \omega_s\)</span>，串联谐振）</strong>：动态支路 <span class="math-inline">\(L_m, C_m\)</span> 电抗抵消，仅剩微小电阻 <span class="math-inline">\(R_m\)</span>，总阻抗降至极小值 <span class="math-inline">\(|z(\omega_s)| \approx R_m\)</span>，对应晶体的强机械共振吸收；</li>
+<li><strong>波峰（<span class="math-inline">\(\omega \approx \omega_p\)</span>，并联谐振 &#x2F; 反谐振）</strong>：当 <span class="math-inline">\(\omega &gt; \omega_s\)</span> 时动态支路呈感性，在 <span class="math-inline">\(\omega_p\)</span> 处与静态电容 <span class="math-inline">\(C_d\)</span> 发生并联谐振，分母实部归零，总阻抗跃升至极大值 <span class="math-inline">\(|z(\omega_p)| \approx \frac{1}{\omega_p^2 C_d^2 R_m}\)</span>；</li>
+<li>在 <span class="math-inline">\((\omega_s, \omega_p)\)</span> 窄带内电路呈高 <span class="math-inline">\(Q\)</span> 感性，而在 <span class="math-inline">\(\omega &lt; \omega_s\)</span> 或 <span class="math-inline">\(\omega &gt; \omega_p\)</span> 时均呈容性（<span class="math-inline">\(\omega\to 0\)</span> 时 <span class="math-inline">\(|z|\sim \frac{1}{\omega(C_d+C_m)}\to\infty\)</span>，<span class="math-inline">\(\omega\to\infty\)</span> 时 <span class="math-inline">\(|z|\sim\frac{1}{\omega C_d}\to 0\)</span>）。</li>
+</ul>
+</details>
+
+<hr>
+<h2 id="6-常见解题技巧与易错点"><a href="#6-常见解题技巧与易错点" class="headerlink" title="6. 常见解题技巧与易错点"></a>6. 常见解题技巧与易错点</h2><ol>
+<li><strong>回路绕行方向与复数平方符号</strong>：迭代法中必须用右手定则严格对齐法拉第回路的法向与 <span class="math-inline">\(B_\phi\)</span> 方向，同时切记 <span class="math-inline">\((i\omega)^2 = -\omega^2\)</span>，确保二级电场修正为负。</li>
+<li><strong>串&#x2F;并联 <span class="math-inline">\(RLC\)</span> 品质因数对偶</strong>：串联 <span class="math-inline">\(Q = \frac{1}{R}\sqrt{\frac{L}{C}}\)</span>（<span class="math-inline">\(R\)</span> 越小越无耗），并联 <span class="math-inline">\(Q = R\sqrt{\frac{C}{L}}\)</span>（<span class="math-inline">\(R\)</span> 越大越无耗），切勿张冠李戴。</li>
+<li><strong>贝塞尔函数 <span class="math-inline">\(Y_n\)</span> 的取舍</strong>：实心圆柱包含 <span class="math-inline">\(\rho=0\)</span> 必须舍去发散解 <span class="math-inline">\(Y_n\)</span>；若是同轴环形区域 <span class="math-inline">\(a \le \rho \le b\)</span>，则必须同时保留 <span class="math-inline">\(J_n\)</span> 与 <span class="math-inline">\(Y_n\)</span>。</li>
+<li><strong>趋肤效应复数根取舍</strong>：<span class="math-inline">\(\alpha = \pm\frac{1+i}{d_0}\)</span> 的正负号须由“场强向导体内部衰减”这一物理边界条件唯一确定。</li>
+</ol>
+<hr>
+<h2 id="7-本讲核心公式速查"><a href="#7-本讲核心公式速查" class="headerlink" title="7. 本讲核心公式速查"></a>7. 本讲核心公式速查</h2><table>
+<thead>
+<tr>
+<th align="left">物理量 &#x2F; 方程</th>
+<th align="left">核心表达式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">高频圆形电容场</td>
+<td align="left"><span class="math-inline">\(E_z = E_0 e^{i\omega t} J_0(\omega r/c),\quad B_\phi = \frac{i E_0}{c} e^{i\omega t} J_1(\omega r/c)\)</span></td>
+</tr>
+<tr>
+<td align="left">零阶贝塞尔级数</td>
+<td align="left"><span class="math-inline">\(J_0(x) = \sum_{m=0}^{\infty}\frac{(-1)^m}{(m!)^2}(x/2)^{2m}\)</span></td>
+</tr>
+<tr>
+<td align="left">圆柱腔 <span class="math-inline">\(\mathrm{TM}_{0m0}\)</span> 频率</td>
+<td align="left"><span class="math-inline">\(\omega_{0m0} = p_{0m} c / r_0\)</span>（<span class="math-inline">\(p_{01}=2.405,\; p_{02}=5.520,\; p_{03}=8.654\)</span>）</td>
+</tr>
+<tr>
+<td align="left">亥姆霍兹方程</td>
+<td align="left"><span class="math-inline">\(\nabla^2\mathbf{E} + k^2\mathbf{E} = \mathbf{0},\quad \nabla\cdot\mathbf{E}=0,\quad k=\omega/c\)</span></td>
+</tr>
+<tr>
+<td align="left">良导体趋肤深度</td>
+<td align="left"><span class="math-inline">\(d_0 = \sqrt{2/(\mu_0\sigma\omega)},\quad I(d) = I_0 e^{-d/d_0}\)</span></td>
+</tr>
+<tr>
+<td align="left">并联 <span class="math-inline">\(RLC\)</span> 品质因数</td>
+<td align="left"><span class="math-inline">\(\omega_r = 1/\sqrt{LC},\quad \Delta\omega = 1/(RC),\quad Q = \omega_r RC\)</span></td>
+</tr>
+<tr>
+<td align="left">BVD 串&#x2F;并联谐振</td>
+<td align="left"><span class="math-inline">\(\omega_s = 1/\sqrt{L_m C_m},\quad \omega_p = \omega_s\sqrt{1+C_m/C_d}\)</span></td>
+</tr>
+</tbody></table>
+
+      
+    </div>
+    <footer class="article-footer">
+      <button type="button" data-url="https://mars-dingdang.github.io/notes/phys2/13/" data-id="cuidsMb2V-_5H42b5RRmh4fdh" data-title="PHYS2 13: 谐振腔 (Cavity Resonators)" class="article-share-link"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#arrow-up-right"></use></svg>
+<span>Share</span></button>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Bessel-Functions/" rel="tag">Bessel Functions</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Electromagnetism/" rel="tag">Electromagnetism</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Lecture-Notes/" rel="tag">Lecture Notes</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Resonators/" rel="tag">Resonators</a></li></ul>
+
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+    <a href="/notes/phys2/14/" id="article-nav-newer" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">Newer</strong>
+      <div class="article-nav-title">
+        
+          PHYS2 14: 电磁边界条件与矩形谐振腔 (Boundary Conditions &amp; Rectangular Cavity)
+        
+      </div>
+    </a>
+  
+  
+    <a href="/notes/phys2/12/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">Older</strong>
+      <div class="article-nav-title">PHYS2 12: 球面波与交流电路 (Spherical Waves &amp; AC Circuits)</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+
+
+<section id="comments" class="giscus-comments">
+  <div class="comments-heading">
+    <span>Discussion</span>
+    <h2>Comments</h2>
+    <p>Sign in with GitHub to join the conversation.</p>
+  </div>
+  
+    <script src="https://giscus.app/client.js"
+      data-repo="Mars-Dingdang/Mars-Dingdang.github.io"
+      data-repo-id="R_kgDOTJkbMw"
+      data-category="Announcements"
+      data-category-id="DIC_kwDOTJkbM84DAxF_"
+      data-mapping="pathname"
+      data-strict="0"
+      data-reactions-enabled="1"
+      data-emit-metadata="0"
+      data-input-position="bottom"
+      data-theme="preferred_color_scheme"
+      data-lang="en"
+      data-loading="lazy"
+      crossorigin="anonymous"
+      async>
+    </script>
+  
+</section>
+
+
+  </div>
+  <aside class="article-reader-side" aria-label="Article navigation" hidden>
+    <div class="article-outline tex2jax_ignore" id="article-outline">
+      <header>
+        <h2>On this page</h2>
+        <button type="button" class="outline-collapse" aria-label="Collapse article navigation" aria-controls="article-outline-content" aria-expanded="true">
+          <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#arrow-right"></use></svg>
+
+        </button>
+        <button type="button" class="outline-close" aria-label="Close contents">
+          <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#close"></use></svg>
+
+        </button>
+      </header>
+      <div class="outline-jump" aria-label="Jump within article navigation" role="group" hidden></div>
+      <div class="article-outline-content" id="article-outline-content">
+        <nav aria-label="Section headings">
+          <ol class="outline-headings"></ol>
+        </nav>
+        <section class="outline-media" data-outline-media="figures" hidden>
+          <h3>Figures</h3>
+          <ol></ol>
+        </section>
+        <section class="outline-media" data-outline-media="tables" hidden>
+          <h3>Tables</h3>
+          <ol></ol>
+        </section>
+      </div>
+    </div>
+  </aside>
+  <button type="button" class="outline-trigger" aria-controls="article-outline-dialog" aria-expanded="false" hidden>
+    <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#notes"></use></svg>
+<span>Contents</span>
+  </button>
+  <dialog class="article-outline-dialog" id="article-outline-dialog" aria-label="Article contents"></dialog>
+</div>
+<script defer src="/js/article-outline.js"></script>
+</div>
+          </div>
+          <footer id="footer">
+  
+  <div class="outer footer-outer">
+    <div class="footer-card">
+      <div id="footer-info" class="inner">
+        
+        <span>&copy; 2026 Mars Dingdang</span>
+        <span>Powered by <a href="https://hexo.io/" target="_blank">Hexo</a></span>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        
+          <a href="/">Home</a>
+        
+          <a href="/notes/">Notes</a>
+        
+          <a href="/research/">Research</a>
+        
+          <a href="/projects/">Projects</a>
+        
+          <a href="/archives/">Archives</a>
+        
+          <a href="/tags/">Tags</a>
+        
+          <a href="/categories/">Categories</a>
+        
+          <a href="/friends/">Friends</a>
+        
+          <a href="/about/">About</a>
+        
+      </nav>
+    </div>
+  </div>
+</footer>
+
+        </main>
+      </div>
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/notes/" class="mobile-nav-link">Notes</a>
+  
+    <a href="/research/" class="mobile-nav-link">Research</a>
+  
+    <a href="/projects/" class="mobile-nav-link">Projects</a>
+  
+    <a href="/archives/" class="mobile-nav-link">Archives</a>
+  
+    <a href="/tags/" class="mobile-nav-link">Tags</a>
+  
+    <a href="/categories/" class="mobile-nav-link">Categories</a>
+  
+    <a href="/friends/" class="mobile-nav-link">Friends</a>
+  
+    <a href="/about/" class="mobile-nav-link">About</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>

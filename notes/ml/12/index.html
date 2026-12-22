@@ -4,22 +4,23 @@
   <meta charset="utf-8">
   
   
-  <title>ML 12: Robust Learning and Randomized Smoothing | Mars Dingdang</title>
+  <title>ML 12: 范畴论基础（二）：预层、Yoneda 引理与泛化视角 | Mars Dingdang</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-  <meta name="description" content="Derive exact robust margins for linear classifiers and prove a Gaussian-smoothing certificate for bounded input changes.">
+  <meta name="description" content="完整逐步证明 Yoneda 引理与 Yoneda 嵌入的完全忠实性，阐释对象由关系决定的核心思想及其对 One-Shot &#x2F; Zero-Shot 与大模型表征的启示，含 HW8 Q2-Q4 详解。">
 <meta property="og:type" content="article">
-<meta property="og:title" content="ML 12: Robust Learning and Randomized Smoothing">
+<meta property="og:title" content="ML 12: 范畴论基础（二）：预层、Yoneda 引理与泛化视角">
 <meta property="og:url" content="https://mars-dingdang.github.io/notes/ml/12/index.html">
 <meta property="og:site_name" content="Mars Dingdang">
-<meta property="og:description" content="Derive exact robust margins for linear classifiers and prove a Gaussian-smoothing certificate for bounded input changes.">
-<meta property="og:locale" content="en_US">
+<meta property="og:description" content="完整逐步证明 Yoneda 引理与 Yoneda 嵌入的完全忠实性，阐释对象由关系决定的核心思想及其对 One-Shot &#x2F; Zero-Shot 与大模型表征的启示，含 HW8 Q2-Q4 详解。">
+<meta property="og:locale">
 <meta property="og:image" content="https://mars-dingdang.github.io/images/posts/ml-12/figure.png">
-<meta property="article:published_time" content="2026-11-13T16:12:00.000Z">
-<meta property="article:modified_time" content="2026-11-14T03:09:58.653Z">
+<meta property="article:published_time" content="2026-12-22T17:12:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T17:57:22.558Z">
 <meta property="article:author" content="Mars Dingdang">
+<meta property="article:tag" content="Category Theory">
 <meta property="article:tag" content="Lecture Notes">
-<meta property="article:tag" content="Randomized Smoothing">
-<meta property="article:tag" content="Robust Learning">
+<meta property="article:tag" content="Presheaves">
+<meta property="article:tag" content="Yoneda Lemma">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://mars-dingdang.github.io/images/posts/ml-12/figure.png">
   
@@ -93,9 +94,9 @@
           <div class="rail-username">Mars-Dingdang</div>
           <div class="rail-tagline">Learning in public. Notes on code, systems, and building.</div>
           <div class="rail-stats">
-            <a href="/archives/"><strong>26</strong><span>Posts</span></a>
-            <a href="/tags/"><strong>47</strong><span>Tags</span></a>
-            <a href="/categories/"><strong>6</strong><span>Categories</span></a>
+            <a href="/archives/"><strong>33</strong><span>Posts</span></a>
+            <a href="/tags/"><strong>68</strong><span>Tags</span></a>
+            <a href="/categories/"><strong>7</strong><span>Categories</span></a>
           </div>
           <div class="rail-profile" aria-label="Profile details">
             <div><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#school"></use></svg>
@@ -204,7 +205,7 @@
   
   <div class="article-meta">
     <a href="/notes/ml/12/" class="article-date">
-  <time class="dt-published" datetime="2026-11-13T16:12:00.000Z" itemprop="datePublished">2026-11-14</time>
+  <time class="dt-published" datetime="2026-12-22T17:12:00.000Z" itemprop="datePublished">2026-12-23</time>
 </a>
     
   <div class="article-category">
@@ -216,114 +217,337 @@
   <div class="article-inner">
     
     
-      <header class="article-header" lang="en">
+      <header class="article-header" lang="zh">
         
   
     <h1 class="p-name article-title" itemprop="headline name">
-      ML 12: Robust Learning and Randomized Smoothing
+      ML 12: 范畴论基础（二）：预层、Yoneda 引理与泛化视角
     </h1>
   
 
       </header>
     
-    <div class="e-content article-entry" itemprop="articleBody" lang="en">
+    <div class="e-content article-entry" itemprop="articleBody" lang="zh">
       
-        <p>Derive exact robust margins for linear classifiers and prove a Gaussian-smoothing certificate for bounded input changes.</p>
+        <p>本讲首先完整无跳步地证明范畴论基石——<strong>Yoneda 引理</strong>及其双向自然性与 <strong>Yoneda 嵌入完全忠实性</strong>，随后系统展开 <strong>Lecture 12</strong> 的全部现代 AI 范畴论框架：幺半范畴与 Lawvere 度量富集范畴、SimCLR &#x2F; RoPE &#x2F; LLM 诱导范畴定理、基础模型 Prompt Tuning 能力边界定理、自我状态与世界范畴、极限与新概念生成（含代数世界模型 AWM），以及 <strong>HW8 Q2–Q4</strong> 完整详解。</p>
 <span id="more"></span>
 
-<p><img src="/images/posts/ml-12/figure.png" alt="Gaussian densities centered at two inputs and a classification threshold"></p>
-<p><em>A shift in the input changes the probability assigned to either side of the classifier’s decision boundary.</em></p>
-<h2 id="Robust-risk-and-the-envelope-derivative"><a href="#Robust-risk-and-the-envelope-derivative" class="headerlink" title="Robust risk and the envelope derivative"></a>Robust risk and the envelope derivative</h2><p><em>Lecture 12, slides 4–21. The examples motivate measuring model behavior under bounded input changes as well as accuracy on unchanged inputs.</em></p>
-<p>A perturbation set <span class="math-inline">\(\Delta\)</span> models allowable input changes. The worst-case training objective is</p>
-<div class="math-display">\[\min_\theta\mathbb E_{X,Y}\!\left[\max_{\delta\in\Delta}\ell(f_\theta(X+\delta),Y)\right].\]</div>
-<p>An <span class="math-inline">\(\ell_\infty\)</span> ball bounds each coordinate change, whereas an <span class="math-inline">\(\ell_2\)</span> ball bounds total squared magnitude. Robustness depends on the selected input metric.</p>
-<p>For a differentiable inner loss <span class="math-inline">\(g_\theta(\delta)=\ell(f_\theta(x+\delta),y)\)</span>, its first-order change is <span class="math-inline">\(\nabla_\delta g_\theta(0)^\top\delta\)</span>. On the box <span class="math-inline">\(\|\delta\|_\infty\le r\)</span>, each coordinate contributes at most <span class="math-inline">\(r|\partial_i g_\theta(0)|\)</span>, attained by choosing that coordinate’s sign to match the derivative. This derives the first-order sign rule on slide 11. Its value is exact for the linearized loss. Projected ascent updates a current <span class="math-inline">\(\delta\)</span> and projects it back to <span class="math-inline">\(\Delta\)</span>. For the box, the squared Euclidean projection objective separates by coordinates, and each minimizer is a clipping operation. With a nonconcave loss, this generally solves only a local problem.</p>
-<p>Let <span class="math-inline">\(F(\theta)=\max_{z\in\Delta}g(\theta,z)\)</span>, with <span class="math-inline">\(\Delta\)</span> compact and <span class="math-inline">\(g,\nabla_\theta g\)</span> continuous. Write <span class="math-inline">\(M(\theta)\)</span> for its set of maximizers. For any <span class="math-inline">\(z\in M(\theta)\)</span>, evaluating it at <span class="math-inline">\(\theta+tv\)</span> gives the lower bound <span class="math-inline">\(\liminf_{t\downarrow0}(F(\theta+tv)-F(\theta))/t\ge \nabla_\theta g(\theta,z)^\top v\)</span>. For the upper bound choose a maximizer <span class="math-inline">\(z_t\)</span> at <span class="math-inline">\(\theta+tv\)</span>. Since <span class="math-inline">\(F(\theta)\ge g(\theta,z_t)\)</span>, the difference quotient is bounded above by the directional change in <span class="math-inline">\(g\)</span> at <span class="math-inline">\(z_t\)</span>. Compactness gives a convergent subsequence of maximizers, continuity puts its limit in <span class="math-inline">\(M(\theta)\)</span>, and the uniform first-order remainder yields</p>
-<div class="math-display">\[F'(\theta;v)=\max_{z\in M(\theta)}\nabla_\theta g(\theta,z)^\top v.\]</div>
-<p>For a unique maximizer <span class="math-inline">\(z_\star\)</span>, the gradient of <span class="math-inline">\(F\)</span> is <span class="math-inline">\(\nabla_\theta g(\theta,z_\star)\)</span>. For differentiability, take <span class="math-inline">\(h\to0\)</span>. By compactness and uniqueness every maximizing sequence <span class="math-inline">\(z_{\theta+h}\)</span> tends to <span class="math-inline">\(z_\star\)</span>. The first-order expansions at <span class="math-inline">\(z_\star\)</span> and <span class="math-inline">\(z_{\theta+h}\)</span> sandwich <span class="math-inline">\(F(\theta+h)-F(\theta)\)</span> between two linear terms differing by <span class="math-inline">\(o(\|h\|)\)</span>. Several maximizers can make the directional derivative nonlinear in <span class="math-inline">\(v\)</span>, as for <span class="math-inline">\(\max(\theta,-\theta)\)</span> at zero.</p>
-<p>For a minibatch, compute an approximate inner maximizer for each example and differentiate the outer average at the selected inputs. The exact envelope identity is a statement about true inner maximizers. Each feasible input evaluated during a numerical search gives a lower bound on worst-case loss. In accuracy, a finite check gives an upper bound on worst-case accuracy, while prediction invariance gives the lower bound used for certification. If unlike labels have overlapping perturbation sets, one deterministic classifier cannot give the correct label throughout both sets. For instance, two points at <span class="math-inline">\(\ell_p\)</span> distance at most <span class="math-inline">\(2r\)</span> share their midpoint inside both radius-<span class="math-inline">\(r\)</span> sets.</p>
-<h2 id="Linear-robust-margins-are-exact"><a href="#Linear-robust-margins-are-exact" class="headerlink" title="Linear robust margins are exact"></a>Linear robust margins are exact</h2><p>For a linear score <span class="math-inline">\(w^\top x+b\)</span> and <span class="math-inline">\(y\in\{-1,1\}\)</span>, let <span class="math-inline">\(m=y(w^\top x+b)\)</span>. The dual-norm identity gives</p>
-<div class="math-display">\[\min_{\|\delta\|_p\le r}y(w^\top(x+\delta)+b)=m-r\|w\|_q,\quad 1/p+1/q=1.\]</div>
-<p>Hölder’s inequality gives the lower bound, and compactness of the unit ball and the definition of the dual norm give equality. The whole closed ball is classified correctly when <span class="math-inline">\(m&gt;r\|w\|_q\)</span>. At <span class="math-inline">\(p=2\)</span> the limiting radius agrees with the geometric distance from <a href="/notes/ml/07/">the SVM lecture</a>.</p>
-<h2 id="Evaluating-robustness-with-nonsmooth-or-random-components"><a href="#Evaluating-robustness-with-nonsmooth-or-random-components" class="headerlink" title="Evaluating robustness with nonsmooth or random components"></a>Evaluating robustness with nonsmooth or random components</h2><p><em>Lecture 12, slides 19–28. Athalye et al., Sections 2–4.</em></p>
-<p>An inaccurate or uninformative gradient can make a numerical lower bound particularly loose. The slides distinguish shattered gradients from nonsmooth computations, stochastic gradients from randomized transformations, and badly scaled gradients through long chains of operations. A bounded prediction check measures the full forward model. In a differentiable approximation to a composition, every replaced derivative changes the product of Jacobians. Through randomness, differentiating an expected loss gives the expected derivative when a local integrable bound justifies differentiation under the integral. A single random gradient need not characterize the expected model.</p>
-<h2 id="The-Gaussian-smoothing-proof"><a href="#The-Gaussian-smoothing-proof" class="headerlink" title="The Gaussian smoothing proof"></a>The Gaussian smoothing proof</h2><p><em>Lecture 12, slides 29–37. Cohen, Rosenfeld, and Kolter, Section 3 and Appendix A.</em></p>
-<p>For base classifier <span class="math-inline">\(f\)</span>, smooth by class probabilities <span class="math-inline">\(p_c(x)=P(f(x+Z)=c)\)</span> with <span class="math-inline">\(Z\sim N(0,\sigma^2 I)\)</span> and choose the most likely class. Suppose the leading class <span class="math-inline">\(A\)</span> has probability at least <span class="math-inline">\(\underline p_A\)</span> at <span class="math-inline">\(x\)</span> and any other class has probability at most <span class="math-inline">\(\overline p_B&lt;\underline p_A\)</span>.</p>
-<h3 id="Greedy-filling-for-a-general-noise-kernel"><a href="#Greedy-filling-for-a-general-noise-kernel" class="headerlink" title="Greedy filling for a general noise kernel"></a>Greedy filling for a general noise kernel</h3><p>The slides start with a binary problem. Let <span class="math-inline">\(E=\{z:f(z)=A\}\)</span> be the region assigned to the leading class, and let <span class="math-inline">\(P,Q\)</span> be the laws of noisy inputs at <span class="math-inline">\(x\)</span> and <span class="math-inline">\(x+\delta\)</span>. Given only the histogram entry <span class="math-inline">\(P(E)=a\)</span>, seek the smallest possible <span class="math-inline">\(Q(E)\)</span>. In a discretized space with cell weights <span class="math-inline">\(p_i,q_i\)</span>, choose fractions <span class="math-inline">\(0\le u_i\le1\)</span> of cells assigned to <span class="math-inline">\(A\)</span> to minimize <span class="math-inline">\(\sum_i q_i u_i\)</span> subject to <span class="math-inline">\(\sum_i p_i u_i=a\)</span>. A cell with <span class="math-inline">\(p_i=0&lt;q_i\)</span> can be left unfilled. Among the others, if a cell with ratio <span class="math-inline">\(q_i/p_i\)</span> larger than another is filled before that cheaper one is full, transfer a small amount of <span class="math-inline">\(P\)</span>-mass to the cheaper cell. The change in <span class="math-inline">\(Q\)</span>-mass is that amount times the difference of ratios, and is negative. Thus the optimum fills in increasing <span class="math-inline">\(Q/P\)</span> order, taking a fraction of a threshold cell if necessary. Slide 36 uses the reciprocal <span class="math-inline">\(P/Q\)</span> in decreasing order.</p>
-<p>For the uniform ball illustration, write <span class="math-inline">\(C\)</span> for the overlap of the two equal-volume balls, and <span class="math-inline">\(t=P(C)=Q(C)\)</span>. The region exclusive to the first ball contributes up to <span class="math-inline">\(1-t\)</span> units of <span class="math-inline">\(P\)</span>-mass and zero <span class="math-inline">\(Q\)</span>-mass. If <span class="math-inline">\(a&gt;1-t\)</span>, the remaining <span class="math-inline">\(a-1+t\)</span> must come from the overlap, where the densities agree. The smallest possible <span class="math-inline">\(Q(E)\)</span> is <span class="math-inline">\(\max\{0,a+t-1\}\)</span>. A binary guarantee based on this histogram requires that lower bound to exceed <span class="math-inline">\(1/2\)</span>.</p>
-<h3 id="Gaussian-likelihood-ratios-and-the-certified-radius"><a href="#Gaussian-likelihood-ratios-and-the-certified-radius" class="headerlink" title="Gaussian likelihood ratios and the certified radius"></a>Gaussian likelihood ratios and the certified radius</h3><p>Let <span class="math-inline">\(P=N(x,\sigma^2I)\)</span>, <span class="math-inline">\(Q=N(x+\delta,\sigma^2I)\)</span> and <span class="math-inline">\(L(z)=dQ/dP(z)\)</span>. Given fixed <span class="math-inline">\(P\)</span>-mass, a set of low likelihood ratio minimizes <span class="math-inline">\(Q\)</span>-mass. To prove it, choose <span class="math-inline">\(H=\{L\le c\}\)</span> with the desired mass, and compare any set <span class="math-inline">\(E\)</span> of equal mass:</p>
-<div class="math-display">\[Q(E)-Q(H)=\int (\mathbf1_E-\mathbf1_H)(L-c)\,dP\ge0.\]</div>
-<p>Both products on the symmetric difference are nonnegative. Reversing the threshold proves the upper-bound version. For nonzero <span class="math-inline">\(\delta\)</span>, the logarithm of <span class="math-inline">\(L\)</span> is <span class="math-inline">\(\delta^\top(z-x)/\sigma^2-\|\delta\|^2/(2\sigma^2)\)</span>, monotone along <span class="math-inline">\(\delta\)</span>. Consequently the extremal sets are halfspaces in that direction. Projection onto <span class="math-inline">\(\delta/\|\delta\|\)</span> shifts the mean by <span class="math-inline">\(\|\delta\|\)</span> and preserves standard deviation <span class="math-inline">\(\sigma\)</span>. For any class <span class="math-inline">\(A\)</span> event with the stated lower bound, its <span class="math-inline">\(Q\)</span>-mass is at least</p>
-<div class="math-display">\[\Phi(\Phi^{-1}(\underline p_A)-\|\delta\|/\sigma),\]</div>
-<p>and every other class has <span class="math-inline">\(Q\)</span>-mass at most <span class="math-inline">\(\Phi(\Phi^{-1}(\overline p_B)+\|\delta\|/\sigma)\)</span>. Therefore the prediction is unchanged for</p>
-<div class="math-display">\[\|\delta\|&lt;\frac{\sigma}{2}\big(\Phi^{-1}(\underline p_A)-\Phi^{-1}(\overline p_B)\big).\]</div>
-<p>Comparing the two bounds is equivalent, by strict monotonicity of <span class="math-inline">\(\Phi\)</span>, to the displayed strict radius inequality. When <span class="math-inline">\(P(E_A)&gt;\underline p_A\)</span>, the same threshold comparison has an extra term <span class="math-inline">\(c(P(E_A)-\underline p_A)\ge0\)</span>. For an upper bound on a rival, take the upper tail of <span class="math-inline">\(L\)</span>, reverse the signs, and use <span class="math-inline">\(P(E)\le\overline p_B\)</span>. A class boundary of the base model inside the radius is compatible with the guarantee because the certified output is the maximum of the smoothed probabilities. If estimates come from sampling, use valid confidence bounds. Selecting <span class="math-inline">\(A\)</span> on an independent batch and taking a one-sided exact binomial lower bound on a fresh batch permits the conservative bound <span class="math-inline">\(p_B\le1-p_A\)</span>. A larger <span class="math-inline">\(\sigma\)</span> increases the prefactor but may shrink the class-probability gap.</p>
-<h2 id="Challenge"><a href="#Challenge" class="headerlink" title="Challenge"></a>Challenge</h2><p>For a binary halfspace base classifier with nonzero normal <span class="math-inline">\(w\)</span> and a point at positive signed geometric distance <span class="math-inline">\(d\)</span>, derive its smoothed probability and show that the certified radius is exact.</p>
+<p><img src="/images/posts/ml-12/figure.png" alt="Yoneda 引理追图证明与 Yoneda 嵌入"></p>
+<p><em>图：左侧展示 Yoneda 引理的 <span class="math-inline">\(\operatorname{id}_A\)</span> 追图证明，单点取值 <span class="math-inline">\(\alpha_A(\operatorname{id}_A)=u\)</span> 沿自然性方图唯一决定全部 <span class="math-inline">\(\alpha_X(f)=F(f)(u)\)</span>；右侧展示 Yoneda 嵌入的对象关系决定性与完全忠实性。</em></p>
+<hr>
+<h2 id="1-预层、Yoneda-引理与-Yoneda-嵌入完整证明"><a href="#1-预层、Yoneda-引理与-Yoneda-嵌入完整证明" class="headerlink" title="1. 预层、Yoneda 引理与 Yoneda 嵌入完整证明"></a>1. 预层、Yoneda 引理与 Yoneda 嵌入完整证明</h2><blockquote>
+<p><strong>对应课件</strong>：Lecture 11 Slides 13–18、Lecture 12 Slide 35 与 HW8 Q2–Q4。</p>
+</blockquote>
+<h3 id="1-1-预层与可表预层"><a href="#1-1-预层与可表预层" class="headerlink" title="1.1 预层与可表预层"></a>1.1 预层与可表预层</h3><p>若范畴 <span class="math-inline">\(\mathcal{C}\)</span> 中任意两对象间态射族 <span class="math-inline">\(\operatorname{Hom}_{\mathcal{C}}(X,Y)\)</span> 均为集合，称 <span class="math-inline">\(\mathcal{C}\)</span> 为<strong>局部小范畴（locally small category）</strong>。其<strong>预层范畴</strong>定义为</p>
+<div class="math-display">\[\widehat{\mathcal{C}} \triangleq \operatorname{Fct}(\mathcal{C}^{\mathrm{op}},\mathrm{Set}).\]</div>
+<p>固定对象 <span class="math-inline">\(A\in\mathcal{C}\)</span>，<strong>可表预层</strong> <span class="math-inline">\(h_A=\operatorname{Hom}_{\mathcal{C}}(-,A)\in\widehat{\mathcal{C}}\)</span> 在对象上取 <span class="math-inline">\(h_A(X)=\operatorname{Hom}_{\mathcal{C}}(X,A)\)</span>，在态射 <span class="math-inline">\(g:Y\to X\)</span> 上由前复合给出：</p>
+<div class="math-display">\[h_A(g)(f) \triangleq f\circ g,\qquad \forall f\in\operatorname{Hom}_{\mathcal{C}}(X,A).\]</div>
+<h3 id="1-2-Yoneda-引理的完整逐步证明"><a href="#1-2-Yoneda-引理的完整逐步证明" class="headerlink" title="1.2 Yoneda 引理的完整逐步证明"></a>1.2 Yoneda 引理的完整逐步证明</h3><blockquote>
+<p><strong>定理（Yoneda 引理）</strong>：设 <span class="math-inline">\(\mathcal{C}\)</span> 为局部小范畴，<span class="math-inline">\(A\in\operatorname{Obj}(\mathcal{C})\)</span>，<span class="math-inline">\(F\in\widehat{\mathcal{C}}\)</span>。则存在关于 <span class="math-inline">\(F\)</span> 与 <span class="math-inline">\(A\)</span> 均自然的双射</p>
+</blockquote>
+<div class="math-display">\[\Phi_{A,F}:\operatorname{Hom}_{\widehat{\mathcal{C}}}(h_A,F) \xrightarrow{\ \sim\ } F(A),\qquad \Phi_{A,F}(\alpha)=\alpha_A(\operatorname{id}_A),\]</div>
+<blockquote>
+<p>其逆映射为 <span class="math-inline">\(\Psi_{A,F}(u)=\alpha^u\)</span>，其中对任意 <span class="math-inline">\(X\in\mathcal{C}\)</span> 与 <span class="math-inline">\(f\in\operatorname{Hom}_{\mathcal{C}}(X,A)\)</span>，定义 <span class="math-inline">\(\alpha^u_X(f) \triangleq F(f)(u)\)</span>。</p>
+</blockquote>
+<p><strong>完整证明</strong>：</p>
+<ul>
+<li><strong>第一步：证明 <span class="math-inline">\(\alpha^u\)</span> 是自然变换（良定义性）</strong>。<br>固定 <span class="math-inline">\(u\in F(A)\)</span>。对任意 <span class="math-inline">\(g:Y\to X\)</span>，需验证逆变自然性方图 <span class="math-inline">\(F(g)\circ\alpha^u_X = \alpha^u_Y\circ h_A(g)\)</span>：</li>
+</ul>
+<div class="math-display">\[\begin{array}{ccc} h_A(X) &amp; \xrightarrow{\ \alpha^u_X\ } &amp; F(X) \\ \Big\downarrow\scriptstyle h_A(g) &amp; &amp; \Big\downarrow\scriptstyle F(g) \\ h_A(Y) &amp; \xrightarrow{\ \alpha^u_Y\ } &amp; F(Y) \end{array}\]</div>
+<p>  对任意 <span class="math-inline">\(f\in h_A(X)=\operatorname{Hom}_{\mathcal{C}}(X,A)\)</span>，利用 <span class="math-inline">\(F\)</span> 逆变复合律 <span class="math-inline">\(F(f\circ g)=F(g)\circ F(f)\)</span>：</p>
+<div class="math-display">\[\begin{aligned}
+  (F(g)\circ\alpha^u_X)(f) &amp;= F(g)\big(F(f)(u)\big) = F(f\circ g)(u) \\
+  &amp;= \alpha^u_Y(f\circ g) = \alpha^u_Y\big(h_A(g)(f)\big) = (\alpha^u_Y\circ h_A(g))(f).
+  \end{aligned}\]</div>
+<p>  故 <span class="math-inline">\(\alpha^u\in\operatorname{Hom}_{\widehat{\mathcal{C}}}(h_A,F)\)</span>。</p>
+<ul>
+<li><strong>第二步：证明 <span class="math-inline">\(\Phi_{A,F}\circ\Psi_{A,F}=\operatorname{id}_{F(A)}\)</span></strong>。<br>对任意 <span class="math-inline">\(u\in F(A)\)</span>，由函子保持恒等态射 <span class="math-inline">\(F(\operatorname{id}_A)=\operatorname{id}_{F(A)}\)</span> 得</li>
+</ul>
+<div class="math-display">\[(\Phi_{A,F}\circ\Psi_{A,F})(u) = \alpha^u_A(\operatorname{id}_A) = F(\operatorname{id}_A)(u) = u.\]</div>
+<ul>
+<li><strong>第三步：证明 <span class="math-inline">\(\Psi_{A,F}\circ\Phi_{A,F}=\operatorname{id}_{\operatorname{Hom}_{\widehat{\mathcal{C}}}(h_A,F)}\)</span>（<span class="math-inline">\(\operatorname{id}_A\)</span> 追图法）</strong>。<br>任取自然变换 <span class="math-inline">\(\alpha:h_A\Rightarrow F\)</span>，记 <span class="math-inline">\(u=\alpha_A(\operatorname{id}_A)\)</span>。对任意 <span class="math-inline">\(f\in\operatorname{Hom}_{\mathcal{C}}(X,A)\)</span>，写出 <span class="math-inline">\(\alpha\)</span> 关于态射 <span class="math-inline">\(f:X\to A\)</span> 的自然性方图：</li>
+</ul>
+<div class="math-display">\[\begin{array}{ccc} h_A(A) &amp; \xrightarrow{\ \alpha_A\ } &amp; F(A) \\ \Big\downarrow\scriptstyle h_A(f) &amp; &amp; \Big\downarrow\scriptstyle F(f) \\ h_A(X) &amp; \xrightarrow{\ \alpha_X\ } &amp; F(X) \end{array}\]</div>
+<p>  将等式 <span class="math-inline">\(\alpha_X\circ h_A(f) = F(f)\circ\alpha_A\)</span> 作用在左上角元素 <span class="math-inline">\(\operatorname{id}_A\in h_A(A)\)</span> 上：</p>
+<div class="math-display">\[\alpha_X(f) = \alpha_X(\operatorname{id}_A\circ f) = \alpha_X\big(h_A(f)(\operatorname{id}_A)\big) = F(f)\big(\alpha_A(\operatorname{id}_A)\big) = F(f)(u) = \alpha^u_X(f).\]</div>
+<p>  故 <span class="math-inline">\(\Psi_{A,F}(\Phi_{A,F}(\alpha))=\alpha\)</span>，双射得证。</p>
+<ul>
+<li><strong>第四步：证明双向自然性（关于 <span class="math-inline">\(F\)</span> 与关于 <span class="math-inline">\(A\)</span>）</strong>。<ol>
+<li>对自然变换 <span class="math-inline">\(\theta:F\Rightarrow G\)</span>，后复合 <span class="math-inline">\(\theta_*(\alpha)=\theta\circ\alpha\)</span> 满足</li>
+</ol>
+</li>
+</ul>
+<div class="math-display">\[\Phi_{A,G}(\theta\circ\alpha) = (\theta\circ\alpha)_A(\operatorname{id}_A) = \theta_A\big(\alpha_A(\operatorname{id}_A)\big) = \theta_A\big(\Phi_{A,F}(\alpha)\big).\]</div>
+<ol start="2">
+<li>对态射 <span class="math-inline">\(v:B\to A\)</span>，诱导自然变换 <span class="math-inline">\((h_v)_X(f)=v\circ f\)</span>，前复合 <span class="math-inline">\((h_v)^*(\alpha)=\alpha\circ h_v\)</span> 满足</li>
+</ol>
+<div class="math-display">\[\Phi_{B,F}(\alpha\circ h_v) = \alpha_B\big((h_v)_B(\operatorname{id}_B)\big) = \alpha_B(v) = F(v)\big(\alpha_A(\operatorname{id}_A)\big) = F(v)\big(\Phi_{A,F}(\alpha)\big).\]</div>
+<p>  证毕。<span class="math-inline">\(\square\)</span></p>
+<h3 id="1-3-推论：Yoneda-嵌入完全忠实性与表示对象唯一性"><a href="#1-3-推论：Yoneda-嵌入完全忠实性与表示对象唯一性" class="headerlink" title="1.3 推论：Yoneda 嵌入完全忠实性与表示对象唯一性"></a>1.3 推论：Yoneda 嵌入完全忠实性与表示对象唯一性</h3><ol>
+<li><strong>完全忠实性</strong>：取 <span class="math-inline">\(F=h_B\)</span>，检查逆映射 <span class="math-inline">\(\Psi_{A,h_B}(v)_X(f)=h_B(f)(v)=v\circ f=(h_v)_X(f)\)</span>，恰好是 Yoneda 嵌入 <span class="math-inline">\(h:\mathcal{C}\hookrightarrow\widehat{\mathcal{C}}\)</span> 在态射集上的作用 <span class="math-inline">\(v\mapsto h_v\)</span>，故 <span class="math-inline">\(h\)</span> <strong>完全忠实</strong>。</li>
+<li><strong>同构反射</strong>：若 <span class="math-inline">\(\alpha:h_A\xrightarrow{\sim} h_B\)</span>（逆 <span class="math-inline">\(\beta\)</span>），由完全忠实存在唯一 <span class="math-inline">\(v:A\to B,\,w:B\to A\)</span> 使 <span class="math-inline">\(h_v=\alpha,\,h_w=\beta\)</span>，从而 <span class="math-inline">\(h_{w\circ v}=\beta\circ\alpha=\operatorname{id}_{h_A}=h_{\operatorname{id}_A}\)</span>；再由忠实性得 <span class="math-inline">\(w\circ v=\operatorname{id}_A\)</span>，同理 <span class="math-inline">\(v\circ w=\operatorname{id}_B\)</span>，故 <span class="math-inline">\(A\simeq B\)</span>。</li>
+<li><strong>表示对象在唯一同构意义下唯一</strong>：若 <span class="math-inline">\(\eta:h_A\xrightarrow{\sim} F\)</span> 与 <span class="math-inline">\(\xi:h_B\xrightarrow{\sim} F\)</span> 均为表示同构，则存在唯一同构 <span class="math-inline">\(v:A\xrightarrow{\sim} B\)</span> 满足 <span class="math-inline">\(\xi\circ h_v=\eta\)</span>。</li>
+</ol>
+<hr>
+<h2 id="2-幺半范畴、富集范畴与-Lawvere-度量空间"><a href="#2-幺半范畴、富集范畴与-Lawvere-度量空间" class="headerlink" title="2. 幺半范畴、富集范畴与 Lawvere 度量空间"></a>2. 幺半范畴、富集范畴与 Lawvere 度量空间</h2><blockquote>
+<p><strong>对应课件</strong>：Lecture 12, Slides 3–5。</p>
+</blockquote>
+<ul>
+<li><strong>幺半范畴（Monoidal Category）</strong> <span class="math-inline">\((V,\otimes,I)\)</span>：范畴 <span class="math-inline">\(V\)</span> 配以双函子 <span class="math-inline">\(\otimes:V\times V\to V\)</span> 与单位对象 <span class="math-inline">\(I\)</span>，满足 <span class="math-inline">\((A\otimes B)\otimes C\simeq A\otimes(B\otimes C)\)</span> 与 <span class="math-inline">\(I\otimes A\simeq A\simeq A\otimes I\)</span>（如 <span class="math-inline">\((\mathrm{Set},\times,\{*\})\)</span>）。</li>
+<li><strong><span class="math-inline">\(V\)</span>-富集范畴（<span class="math-inline">\(V\)</span>-Enriched Category）</strong>：将态射集替换为对象 <span class="math-inline">\(\operatorname{Hom}_{\mathcal{C}}(X,Y)\in\operatorname{Obj}(V)\)</span>，配备复合态射 <span class="math-inline">\(\operatorname{Hom}_{\mathcal{C}}(X,Y)\otimes\operatorname{Hom}_{\mathcal{C}}(Y,Z)\to\operatorname{Hom}_{\mathcal{C}}(X,Z)\)</span> 与单位态射 <span class="math-inline">\(\operatorname{id}_X:I\to\operatorname{Hom}_{\mathcal{C}}(X,X)\)</span>，满足结合律与单位律。</li>
+<li><strong>Lawvere 度量空间（Slide 5）</strong>：取幺半范畴 <span class="math-inline">\(V=([0,\infty],\ge,+,0)\)</span>（当且仅当 <span class="math-inline">\(r\ge s\)</span> 时有唯一态射 <span class="math-inline">\(r\to s\)</span>，<span class="math-inline">\(\otimes=+,\ I=0\)</span>）。记 <span class="math-inline">\(d(X,Y)\triangleq\operatorname{Hom}_{\mathcal{C}}(X,Y)\in[0,\infty]\)</span>，富集范畴公理恰好等价于：<ol>
+<li>单位态射 <span class="math-inline">\(0\to d(X,X)\)</span> <span class="math-inline">\(\Longleftrightarrow\)</span> <span class="math-inline">\(0\ge d(X,X)\)</span> <span class="math-inline">\(\Longleftrightarrow\)</span> <span class="math-inline">\(d(X,X)=0\)</span>；</li>
+<li>复合态射 <span class="math-inline">\(d(X,Y)+d(Y,Z)\to d(X,Z)\)</span> <span class="math-inline">\(\Longleftrightarrow\)</span> <strong>三角不等式</strong> <span class="math-inline">\(d(X,Y)+d(Y,Z)\ge d(X,Z)\)</span>；</li>
+<li>结合律与单位律因 <span class="math-inline">\(V\)</span> 中至多一条态射而自动成立。<br>注意 Lawvere 度量不强制对称性，允许取 <span class="math-inline">\(\infty\)</span>，也允许不同对象距离为 <span class="math-inline">\(0\)</span>。</li>
+</ol>
+</li>
+</ul>
+<hr>
+<h2 id="3-模型诱导范畴：SimCLR、RoPE-与-LLM"><a href="#3-模型诱导范畴：SimCLR、RoPE-与-LLM" class="headerlink" title="3. 模型诱导范畴：SimCLR、RoPE 与 LLM"></a>3. 模型诱导范畴：SimCLR、RoPE 与 LLM</h2><blockquote>
+<p><strong>对应课件</strong>：Lecture 12, Slides 6–33。</p>
+</blockquote>
+<p><strong>模型诱导范畴定义（Slides 7–8）</strong>：给定表征函数 <span class="math-inline">\(f:\mathcal{C}\to H_f\)</span>，若存在数据无关（data-oblivious）核函数 <span class="math-inline">\(k_f:H_f\times H_f\to\mathrm{Set}\)</span>（或 <span class="math-inline">\(V\)</span>）与复合规则，使 <span class="math-inline">\(\operatorname{Hom}_{\mathcal{C}_f}(X,Y)\triangleq k_f(f(X),f(Y))\)</span> 满足结合律与唯一恒等态射，则称 <span class="math-inline">\(f\)</span> 诱导范畴 <span class="math-inline">\(\mathcal{C}_f\)</span>。</p>
+<h3 id="3-1-定理-1：SimCLR-诱导-Lawvere-富集范畴与-MRF-等价性"><a href="#3-1-定理-1：SimCLR-诱导-Lawvere-富集范畴与-MRF-等价性" class="headerlink" title="3.1 定理 1：SimCLR 诱导 Lawvere 富集范畴与 MRF 等价性"></a>3.1 定理 1：SimCLR 诱导 Lawvere 富集范畴与 MRF 等价性</h3><p>在 <strong>SimCLR</strong> 对比学习中，给定查询 <span class="math-inline">\(q\)</span>、正增强样本 <span class="math-inline">\(p_1\)</span> 与负样本 <span class="math-inline">\(\{p_i\}_{i=2}^N\)</span>，InfoNCE 损失为</p>
+<div class="math-display">\[\mathcal{L}\big\{q,p_1,\{p_i\}_{i=2}^N\big\} = -\log\frac{\exp\!\big(-\|f(q)-f(p_1)\|^2/(2\tau)\big)}{\sum_{i=1}^N \exp\!\big(-\|f(q)-f(p_i)\|^2/(2\tau)\big)}.\]</div>
+<p>若在 <span class="math-inline">\(V=([0,\infty],\ge,+,0)\)</span> 上取 <span class="math-inline">\(k_f(f(X),f(Y))\triangleq\|f(X)-f(Y)\|_2\)</span>，则由 <span class="math-inline">\(\|f(X)-f(X)\|_2=0\)</span> 与欧氏三角不等式 <span class="math-inline">\(\|f(X)-f(Z)\|_2\le\|f(X)-f(Y)\|_2+\|f(Y)-f(Z)\|_2\)</span>，<strong>任意编码器 <span class="math-inline">\(f\)</span>（即便随机初始化）都诱导出一个 Lawvere 度量范畴 <span class="math-inline">\(\mathcal{C}_f\)</span></strong>。</p>
+<p><strong>如何学到“好”的诱导范畴？MRF 子图采样视角（Slides 13–24）</strong>：<br>设数据增强先验给出稀疏带噪的相似度矩阵 <span class="math-inline">\(\pi_{ij}=\mathbb{P}((X_i,X_j)\text{ 共同采样})\)</span>，模型给出核矩阵 <span class="math-inline">\((K_Z)_{ij}=\exp(-\|Z_i-Z_j\|_2^2/(2\tau))\)</span>（其中 <span class="math-inline">\(Z_i=f(X_i)\)</span>）。引入无权有向子图 <span class="math-inline">\(W\in\{0,1\}^{n\times n}\)</span> 及出度约束 <span class="math-inline">\(\Omega(W)\)</span>（每个节点出度为 <span class="math-inline">\(1\)</span>），构造 MRF 分布：</p>
+<div class="math-display">\[P(W;\pi)\propto\Omega(W)\prod_{(i,j)\in[n]^2}\pi_{ij}^{W_{ij}},\qquad P(W;K_Z)\propto\Omega(W)\prod_{(i,j)\in[n]^2}(K_Z)_{ij}^{W_{ij}}.\]</div>
+<p>在逐行独立采样 <span class="math-inline">\(1\)</span> 条出边时，交叉熵 <span class="math-inline">\(H_\pi^k(Z)=-\mathbb{E}_{W_X\sim P(\cdot;\pi)}[\log P(W_Z=W_X;K_Z)]\)</span> 展开为（记行归一化 <span class="math-inline">\(\tilde{\pi}_{ij}=\pi_{ij}/\sum_{l\neq i}\pi_{il}\)</span>）：</p>
+<div class="math-display">\[\begin{aligned}
+H_\pi^k(Z) &amp;= -\sum_{i=1}^n\sum_{j\neq i}\tilde{\pi}_{ij}\log\frac{\exp(-\|Z_i-Z_j\|^2/(2\tau))}{\sum_{l\neq i}\exp(-\|Z_i-Z_l\|^2/(2\tau))} \\
+&amp;= \frac{1}{2\tau}\sum_{i,j}\tilde{\pi}_{ij}\|Z_i-Z_j\|^2 + \sum_{i=1}^n\log\sum_{l\neq i}e^{-\|Z_i-Z_l\|^2/(2\tau)},
+\end{aligned}\]</div>
+<p>恰好同时等价于 <strong>InfoNCE 损失</strong> 与带防坍缩正则项的<strong>谱聚类（图拉普拉斯能量）</strong>！</p>
+<h3 id="3-2-RoPE（旋转位置编码）的范畴论视角"><a href="#3-2-RoPE（旋转位置编码）的范畴论视角" class="headerlink" title="3.2 RoPE（旋转位置编码）的范畴论视角"></a>3.2 RoPE（旋转位置编码）的范畴论视角</h3><blockquote>
+<p><strong>对应课件</strong>：Slides 25–30。</p>
+</blockquote>
+<p>希望位置 <span class="math-inline">\(m\)</span> 的查询 <span class="math-inline">\(q_m=f_q(x_m,m)\)</span> 与位置 <span class="math-inline">\(n\)</span> 的键 <span class="math-inline">\(k_n=f_k(x_n,n)\)</span> 的内积 <span class="math-inline">\(\langle q_m,k_n\rangle\)</span> 显式编码原序列范畴的相对位移 <span class="math-inline">\(n-m\)</span>。利用复数共轭内积 <span class="math-inline">\(\langle R_x e^{i\theta_x},R_y e^{i\theta_y}\rangle = R_x R_y e^{i(\theta_y-\theta_x)}\)</span>，在二维实空间中令</p>
+<div class="math-display">\[R(m\theta)=\begin{pmatrix}\cos m\theta &amp; -\sin m\theta \\ \sin m\theta &amp; \cos m\theta\end{pmatrix},\qquad f_q(x_m,m)=R(m\theta)W_q x_m,\quad f_k(x_n,n)=R(n\theta)W_k x_n.\]</div>
+<p>由于 <span class="math-inline">\(R(m\theta)^\top R(n\theta) = R((n-m)\theta)\)</span>，直接得到</p>
+<div class="math-display">\[\langle f_q(x_m,m),f_k(x_n,n)\rangle = x_m^\top W_q^\top R\big((n-m)\theta\big) W_k x_n,\]</div>
+<p>严格仅依赖相对位移 <span class="math-inline">\(n-m\)</span>。</p>
+<h3 id="3-3-定理-2：LLM-诱导范畴"><a href="#3-3-定理-2：LLM-诱导范畴" class="headerlink" title="3.3 定理 2：LLM 诱导范畴"></a>3.3 定理 2：LLM 诱导范畴</h3><blockquote>
+<p><strong>对应课件</strong>：Slides 31–33。</p>
+</blockquote>
+<p>设词表为 <span class="math-inline">\(V\)</span>，有限词串自由幺半群为 <span class="math-inline">\((V^*,\text{拼接},\epsilon)\)</span>；前向传播 <span class="math-inline">\(\alpha_f(f(X),u)=f(Xu)\)</span> 满足 <span class="math-inline">\(\alpha_f(\alpha_f(f(X),u),v)=\alpha_f(f(X),uv)\)</span>；次词预测 <span class="math-inline">\(o_f:H_f\to\Delta(V)\)</span> 诱导自回归未来续写分布 <span class="math-inline">\(P_Y(w_1\cdots w_m)=\prod_{i=1}^m o_f(\alpha_f(f(Y),w_{&lt;i}))(w_i)\)</span>。定义</p>
+<div class="math-display">\[k_f(f(X),f(Y)) \triangleq \begin{cases}\{(X,Y,P_Y)\}, &amp; \text{若 }\exists u\in V^*\text{ 使 }\alpha_f(f(X),u)=f(Y),\\ \varnothing, &amp; \text{否则}.\end{cases}\]</div>
+<ul>
+<li><strong>复合良定义</strong>：由 <span class="math-inline">\(\alpha_f(f(X),u)=f(Y)\)</span> 与 <span class="math-inline">\(\alpha_f(f(Y),v)=f(Z)\)</span> 得 <span class="math-inline">\(\alpha_f(f(X),uv)=f(Z)\)</span>，令 <span class="math-inline">\((Y,Z,P_Z)\circ(X,Y,P_Y)=(X,Z,P_Z)\)</span>；</li>
+<li><strong>结合律与唯一恒等态射</strong>：结合律显然成立，空串 <span class="math-inline">\(\epsilon\)</span> 给出唯一恒等态射 <span class="math-inline">\(\operatorname{id}_X=(X,X,P_X)\)</span>。故 LLM 诱导良定义范畴 <span class="math-inline">\(\mathcal{C}_f\)</span>。</li>
+</ul>
+<hr>
+<h2 id="4-基础模型的能力边界：Prompt-Tuning-定理"><a href="#4-基础模型的能力边界：Prompt-Tuning-定理" class="headerlink" title="4. 基础模型的能力边界：Prompt Tuning 定理"></a>4. 基础模型的能力边界：Prompt Tuning 定理</h2><blockquote>
+<p><strong>对应课件</strong>：Lecture 12, Slides 34–42。</p>
+</blockquote>
+<p>令 <span class="math-inline">\(\Phi_f:H_f\to\mathcal{C}_f^{\vee}\)</span> 将 <span class="math-inline">\(f(X)\)</span> 映到 <span class="math-inline">\(k_{\mathcal{C}_f}(X)=\operatorname{Hom}_{\mathcal{C}_f}(X,-)\)</span>。由对偶 Yoneda 引理，<span class="math-inline">\(k_f(f(X),f(Y))\simeq\operatorname{Hom}_{\mathcal{C}_f^{\vee}}(\Phi_f(f(X)),\Phi_f(f(Y)))\)</span>，因此可将 <span class="math-inline">\(f(X)\)</span> 视为 <span class="math-inline">\(\mathcal{C}_f^{\vee}\)</span> 中对象。</p>
+<p>将下游任务定义为函子 <span class="math-inline">\(T\in\mathcal{C}_f^{\vee}\)</span>；若存在 <span class="math-inline">\(P\in\mathcal{C}_f\)</span> 使 <span class="math-inline">\(T\simeq k_{\mathcal{C}_f}(P)\)</span>，称 <span class="math-inline">\(T\)</span> 为<strong>可表任务</strong>，<span class="math-inline">\(P\)</span> 为其表示对象。</p>
+<blockquote>
+<p><strong>定理（Prompt Tuning 能力定理，Slide 37）</strong>：基础模型 <span class="math-inline">\(f\)</span> 能通过 Prompt Tuning 解决任务 <span class="math-inline">\(T\in\mathcal{C}_f^{\vee}\)</span>，<strong>当且仅当 <span class="math-inline">\(T\)</span> 是可表的</strong>；此时最优 prompt 正是 <span class="math-inline">\(T\)</span> 的表示对象 <span class="math-inline">\(P\)</span>。</p>
+</blockquote>
+<p><strong>证明</strong>：</p>
+<ul>
+<li>（<span class="math-inline">\(\Leftarrow\)</span>）若 <span class="math-inline">\(T\simeq k_{\mathcal{C}_f}(P)\)</span>，由对偶 Yoneda 引理对一切 <span class="math-inline">\(X\)</span> 有</li>
+</ul>
+<div class="math-display">\[T(X)\simeq\operatorname{Hom}_{\mathcal{C}_f^{\vee}}(T,k_{\mathcal{C}_f}(X))\simeq\operatorname{Hom}_{\mathcal{C}_f^{\vee}}(k_{\mathcal{C}_f}(P),k_{\mathcal{C}_f}(X))=k_f(f(P),f(X)).\]</div>
+<ul>
+<li><p>（<span class="math-inline">\(\Rightarrow\)</span>）若提示词 <span class="math-inline">\(P\)</span> 解决 <span class="math-inline">\(T\)</span>，则对一切 <span class="math-inline">\(X\)</span> 有 <span class="math-inline">\(T(X)\simeq k_f(f(P),f(X))\simeq k_{\mathcal{C}_f}(P)(X)\)</span>，故 <span class="math-inline">\(T\simeq k_{\mathcal{C}_f}(P)\)</span> 可表。<span class="math-inline">\(\square\)</span></p>
+</li>
+<li><p><strong>推论</strong>：图像旋转预训练（每对象仅 4 个态射）无法靠 Prompt Tuning 解决分割或复杂分类；SimCLR 态射局限于同簇相似性，主要胜任分类。</p>
+</li>
+<li><p><strong>LLM Prompt Tuning 定理（Slides 39–40）</strong>：定义前缀任务 <span class="math-inline">\(T_P(P+X)=T(X)\)</span>（不以 <span class="math-inline">\(P\)</span> 开头则取 <span class="math-inline">\(\varnothing\)</span>），同理可证 LLM <span class="math-inline">\(f\)</span> 能以 prompt 解决 <span class="math-inline">\(T\)</span> <span class="math-inline">\(\iff\)</span> 存在 <span class="math-inline">\(P\)</span> 使 <span class="math-inline">\(T_P\simeq f(P)\)</span>。</p>
+</li>
+<li><p><strong>LLM 局限（Slides 41–42）</strong>：预训练前缀范畴缺乏回溯态射（no backtrack morphisms），且多输入复杂组合模式往往不可表，需靠层次子任务分解（Grothendieck topos 思想）与 SFT&#x2F;RL 突破。</p>
+</li>
+</ul>
+<hr>
+<h2 id="5-自我状态、世界范畴与共情"><a href="#5-自我状态、世界范畴与共情" class="headerlink" title="5. 自我状态、世界范畴与共情"></a>5. 自我状态、世界范畴与共情</h2><blockquote>
+<p><strong>对应课件</strong>：Lecture 12, Slides 43–54。</p>
+</blockquote>
+<p>区分三个世界：<strong>真实世界</strong>（不可直接触及）、<strong>感知世界</strong>（传感器捕获的有偏&#x2F;带噪局部）与<strong>世界范畴 <span class="math-inline">\(W\)</span></strong>（模型内部理解的关系范畴）。设 <span class="math-inline">\(I\in W\)</span> 代表模型自身，则**自我状态（self-state）**定义为预层</p>
+<div class="math-display">\[\widehat{I} \triangleq F_\theta(I) \in \widehat{W}.\]</div>
+<ul>
+<li><strong>无身体也可有自我状态</strong>：思想实验 1（自出生失感但具视听的人类）与思想实验 2（仅靠文本&#x2F;图像交互的聊天机器人）说明，只要能通过交互学到他物与自身的关系 <span class="math-inline">\(\widehat{I}\)</span>，即可形成自我状态；反之如 SimCLR 无法感知指向自身的关系，则无自我状态。</li>
+<li><strong>推论</strong>：模型维持自我状态 <span class="math-inline">\(\iff\)</span> 可通过传感器学到 <span class="math-inline">\(\widehat{I}\)</span>；若重构感知世界必然需要学习模型自身与他物的关系，则自我状态必然涌现。</li>
+<li><strong>错觉与共情</strong>：橡胶手错觉（Botvinick &amp; Cohen, 1998）与小鼠橡胶尾实验（Wada et al., 2016）表明大脑是依据多模态同步与控制先验动态推断 <span class="math-inline">\(\widehat{I}\)</span>；对他者 <span class="math-inline">\(A\)</span> 维护的预层 <span class="math-inline">\(\widehat{A}=F_\theta(A)\)</span> 即<strong>共情（empathy）</strong>，VR 身体换位实验（Guterstam et al., 2015）进一步印证了两者结构的统一性。</li>
+</ul>
+<hr>
+<h2 id="6-极限、余极限与新概念生成"><a href="#6-极限、余极限与新概念生成" class="headerlink" title="6. 极限、余极限与新概念生成"></a>6. 极限、余极限与新概念生成</h2><blockquote>
+<p><strong>对应课件</strong>：Lecture 12, Slides 55–72。</p>
+</blockquote>
+<p>设 <span class="math-inline">\(I\)</span> 为指标范畴：协变函子 <span class="math-inline">\(\alpha:I\to\mathcal{C}\)</span> 称为<strong>归纳系统</strong>，逆变函子 <span class="math-inline">\(\beta:I^{\mathrm{op}}\to\mathcal{C}\)</span> 称为<strong>投射系统</strong>。</p>
+<ol>
+<li><strong><span class="math-inline">\(\mathrm{Set}\)</span> 中的投射极限</strong>：取常值预层 <span class="math-inline">\(\mathrm{pt}_{\widehat{I}}(i)=\{\mathrm{pt}\}\)</span>，定义 <span class="math-inline">\(\varprojlim\beta \triangleq \operatorname{Hom}_{\widehat{I}}(\mathrm{pt}_{\widehat{I}},\beta)\)</span>。自然变换 <span class="math-inline">\(\eta\)</span> 的分量取 <span class="math-inline">\(x_i=\eta_i(\mathrm{pt})\)</span>，自然性方图恰好给出相容条件 <span class="math-inline">\(\beta(s)(x_j)=x_i\)</span>，故</li>
+</ol>
+<div class="math-display">\[\varprojlim\beta \simeq \Big\{(x_i)_{i\in I}\in\prod_{i\in I}\beta(i) : \beta(s)(x_j)=x_i,\ \forall s\in\operatorname{Hom}_I(i,j)\Big\},\]</div>
+<p>   且自然满足 <span class="math-inline">\(\operatorname{Hom}_{\mathrm{Set}}(X,\varprojlim\beta)\simeq\varprojlim\operatorname{Hom}_{\mathrm{Set}}(X,\beta)\)</span>。<br>2. <strong>一般范畴中的归纳极限与投射极限</strong>：</p>
+<div class="math-display">\[(\varinjlim\alpha)(X) = \varprojlim\operatorname{Hom}_{\mathcal{C}}(\alpha,X)\in\mathcal{C}^{\vee},\qquad (\varprojlim\beta)(X) = \varprojlim\operatorname{Hom}_{\mathcal{C}}(X,\beta)\in\widehat{\mathcal{C}}.\]</div>
+<p>   若函子在 <span class="math-inline">\(\mathcal{C}\)</span> 中可表，其唯一（同构意义下）表示对象就是该极限在 <span class="math-inline">\(\mathcal{C}\)</span> 中的“名字”。<br>3. <strong>引入新概念的两种方式（Slide 63）</strong>：</p>
+<ul>
+<li><strong>投射极限（一致性与交集）</strong>：“猫”+“戴墨镜” <span class="math-inline">\(\to\)</span> “戴墨镜的猫”；多视角 2D 投影 <span class="math-inline">\(\to\)</span> 一致的 3D 物体。</li>
+<li><strong>归纳极限（黏合与抽象）</strong>：“猫&#x2F;狗&#x2F;鸟” <span class="math-inline">\(\to\)</span> “宠物”；“落下的苹果&#x2F;雨滴&#x2F;绕行月球” <span class="math-inline">\(\to\)</span> “万有引力”。</li>
+</ul>
+<ol start="4">
+<li><strong>代数世界模型（AWM + Lean Verify，Slides 64–72）</strong>：当代 LLM 难以主动构造新极限概念，在陌生开关控制盒任务中易幻觉；AWM 通过“探索（Explore）<span class="math-inline">\(\to\)</span> 观测（Observe）<span class="math-inline">\(\to\)</span> 蒸馏范畴（Distill）<span class="math-inline">\(\to\)</span> 形式化证明（Prove）”，能快速严格判定无解或证明步数上界。</li>
+</ol>
+<hr>
+<h2 id="7-作业精讲：HW8-Q2、Q3-与-Q4"><a href="#7-作业精讲：HW8-Q2、Q3-与-Q4" class="headerlink" title="7. 作业精讲：HW8 Q2、Q3 与 Q4"></a>7. 作业精讲：HW8 Q2、Q3 与 Q4</h2><h3 id="HW8-Q2：Yoneda-引理的日常生活预层例子"><a href="#HW8-Q2：Yoneda-引理的日常生活预层例子" class="headerlink" title="HW8 Q2：Yoneda 引理的日常生活预层例子"></a>HW8 Q2：Yoneda 引理的日常生活预层例子</h3><p><strong>题目</strong>：给出一个日常生活中的预层 <span class="math-inline">\(F:\mathcal{C}^{\mathrm{op}}\to\mathrm{Set}\)</span> 来说明 <span class="math-inline">\(\operatorname{Hom}_{\widehat{\mathcal{C}}}(h_A,F)\simeq F(A)\)</span>，解释 <span class="math-inline">\(F(A)\)</span> 的含义以及元素如何对应自然变换 <span class="math-inline">\(h_A\Rightarrow F\)</span>。</p>
 <details>
-<summary>Show solution</summary>
+<summary>展开解答</summary>
 
-<p>Gaussian projection along <span class="math-inline">\(w/\|w\|\)</span> has variance <span class="math-inline">\(\sigma^2\)</span>, so the smoothed positive probability is <span class="math-inline">\(\Phi(d/\sigma)\)</span> and the negative probability is <span class="math-inline">\(\Phi(-d/\sigma)\)</span>. The certificate radius is <span class="math-inline">\(\sigma(\Phi^{-1}(\Phi(d/\sigma))-\Phi^{-1}(\Phi(-d/\sigma)))/2=d\)</span>. Smoothing leaves this halfspace’s decision boundary in place, because positive probability exceeds <span class="math-inline">\(1/2\)</span> precisely on its positive side. A shift along the negative normal of magnitude greater than <span class="math-inline">\(d\)</span> therefore switches the prediction.</p>
+<ol>
+<li><p><strong>范畴与预层构造</strong>：<br>令 <span class="math-inline">\(\mathcal{C}\)</span> 为地图上所有地理区域组成的范畴，态射为区域包含映射 <span class="math-inline">\(i_{X,Y}:X\hookrightarrow Y\)</span>（当且仅当 <span class="math-inline">\(X\subseteq Y\)</span> 时存在唯一态射）。<br>定义预层 <span class="math-inline">\(F:\mathcal{C}^{\mathrm{op}}\to\mathrm{Set}\)</span>：</p>
+<ul>
+<li>对每个区域 <span class="math-inline">\(X\)</span>，令 <span class="math-inline">\(F(X)=\{s:X\to\mathbb{R}\}\)</span> 为区域 <span class="math-inline">\(X\)</span> 上所有<strong>温度分布图</strong>构成的集合；</li>
+<li>对包含态射 <span class="math-inline">\(i_{X,Y}:X\hookrightarrow Y\)</span>，定义限制映射 <span class="math-inline">\(F(i_{X,Y})(s)=s|_X\)</span>。</li>
+</ul>
+<p>对 <span class="math-inline">\(X\subseteq Y\subseteq Z\)</span>，显然 <span class="math-inline">\(s|_Z=s\)</span> 且 <span class="math-inline">\((s|_Y)|_X=s|_X\)</span>，故 <span class="math-inline">\(F\)</span> 是良定义的预层。</p>
+</li>
+<li><p><strong>计算 <span class="math-inline">\(F(A)\)</span> 与 <span class="math-inline">\(h_A\)</span></strong>：<br>固定一座城市 <span class="math-inline">\(A\)</span>，则 <span class="math-inline">\(F(A)\)</span> 表示<strong>整座城市 <span class="math-inline">\(A\)</span> 的温度分布图集合</strong>。对任意区域 <span class="math-inline">\(X\)</span>：</p>
+</li>
+</ol>
+<div class="math-display">\[h_A(X) = \operatorname{Hom}_{\mathcal{C}}(X,A) = \begin{cases}\{i_{X,A}\}, &amp; X\subseteq A,\\ \varnothing, &amp; X\not\subseteq A.\end{cases}\]</div>
+<p>   当 <span class="math-inline">\(X\not\subseteq A\)</span> 时，<span class="math-inline">\(\eta_X:\varnothing\to F(X)\)</span> 为唯一空映射。</p>
+<ol start="3">
+<li><strong>双向自然对应</strong>：<ul>
+<li>给定整座城市的温度图 <span class="math-inline">\(s\in F(A)\)</span>，令 <span class="math-inline">\(\eta^s_X(i_{X,A})=s|_X\)</span>（<span class="math-inline">\(X\subseteq A\)</span>）。对任意 <span class="math-inline">\(X\subseteq Y\subseteq A\)</span>，</li>
+</ul>
+</li>
+</ol>
+<div class="math-display">\[F(i_{X,Y})\big(\eta^s_Y(i_{Y,A})\big)=(s|_Y)|_X=s|_X=\eta^s_X(i_{Y,A}\circ i_{X,Y}),\]</div>
+<pre><code> 故 <span class="math-inline">\(\eta^s:h_A\Rightarrow F\)</span> 是自然变换。
+</code></pre>
+<ul>
+<li>反之，给定任意自然变换 <span class="math-inline">\(\eta:h_A\Rightarrow F\)</span>，取 <span class="math-inline">\(s=\eta_A(\operatorname{id}_A)\in F(A)\)</span>，由自然性必有 <span class="math-inline">\(\eta_X(i_{X,A})=F(i_{X,A})(s)=s|_X\)</span>。</li>
+</ul>
+<ol start="4">
+<li><strong>直观解释</strong>：整座城市 <span class="math-inline">\(A\)</span> 的一张全局温度图，与它在所有子区域上彼此相容的一族局部温度图，包含完全等价的信息。</li>
+</ol>
 </details>
 
-<p><strong>Second challenge.</strong> Find the exact Gaussian smoothing certificate for a binary base classifier whose decision boundary is a hyperplane.</p>
+<h3 id="HW8-Q3：证明-Yoneda-引理并给出各步直观"><a href="#HW8-Q3：证明-Yoneda-引理并给出各步直观" class="headerlink" title="HW8 Q3：证明 Yoneda 引理并给出各步直观"></a>HW8 Q3：证明 Yoneda 引理并给出各步直观</h3><p><strong>题目</strong>：设 <span class="math-inline">\(F:\mathcal{C}^{\mathrm{op}}\to\mathrm{Set}\)</span> 为函子，证明 <span class="math-inline">\(\operatorname{Hom}_{\widehat{\mathcal{C}}}(h_A,F)\simeq F(A)\)</span>，并简要给出每个主要步骤的直观解释。</p>
 <details>
-<summary>Show solution to the second challenge</summary>
+<summary>展开解答</summary>
 
-<p>Let <span class="math-inline">\(h(z)=\mathbf1\{w^\top z\ge b\}\)</span> and <span class="math-inline">\(w\ne0\)</span>. With isotropic Gaussian noise, the positive class probability at <span class="math-inline">\(x\)</span> is <span class="math-inline">\(p=\Phi((w^\top x-b)/(\sigma\|w\|))\)</span>. The runner-up has probability <span class="math-inline">\(1-p\)</span>, so on the positive side the certificate is <span class="math-inline">\(\sigma\Phi^{-1}(p)=(w^\top x-b)/\|w\|\)</span>. Moving against the unit normal reaches the hyperplane at exactly this distance. The averaged classifier retains the original boundary.</p>
+<ol>
+<li><strong>提取单点信息（<span class="math-inline">\(\Phi_{A,F}\)</span> 的定义与唯一性直觉）</strong>：<br>设 <span class="math-inline">\(\eta:h_A\Rightarrow F\)</span> 为自然变换。对任意 <span class="math-inline">\(f:X\to A\)</span>，有 <span class="math-inline">\(f=\operatorname{id}_A\circ f=h_A(f)(\operatorname{id}_A)\)</span>。由自然性 <span class="math-inline">\(\eta_X\circ h_A(f)=F(f)\circ\eta_A\)</span> 作用在 <span class="math-inline">\(\operatorname{id}_A\)</span> 上，得</li>
+</ol>
+<div class="math-display">\[\eta_X(f) = \eta_X\big(h_A(f)(\operatorname{id}_A)\big) = F(f)\big(\eta_A(\operatorname{id}_A)\big).\]</div>
+<p>   <strong>直观</strong>：<span class="math-inline">\(\operatorname{id}_A\)</span> 是指向 <span class="math-inline">\(A\)</span> 的通用起点，单个值 <span class="math-inline">\(\eta_A(\operatorname{id}_A)\in F(A)\)</span> 经由自然性即可决定整个 <span class="math-inline">\(\eta\)</span>。由此定义</p>
+<div class="math-display">\[\Phi_{A,F}:\operatorname{Hom}_{\widehat{\mathcal{C}}}(h_A,F)\to F(A),\qquad \Phi_{A,F}(\eta)=\eta_A(\operatorname{id}_A).\]</div>
+<ol start="2">
+<li><strong>由单点生成自然变换（<span class="math-inline">\(\Psi_{A,F}\)</span> 的构造与自然性检验）</strong>：<br>给定 <span class="math-inline">\(x\in F(A)\)</span>，定义 <span class="math-inline">\(\eta^x_X(f)=F(f)(x)\)</span>（<span class="math-inline">\(\forall f:X\to A\)</span>）。对任意 <span class="math-inline">\(g:Y\to X\)</span>，由 <span class="math-inline">\(F\)</span> 的逆变复合律：</li>
+</ol>
+<div class="math-display">\[(F(g)\circ\eta^x_X)(f) = F(g)(F(f)(x)) = F(f\circ g)(x) = \eta^x_Y(f\circ g) = (\eta^x_Y\circ h_A(g))(f).\]</div>
+<p>   <strong>直观</strong>：先沿 <span class="math-inline">\(f\)</span> 拉回再沿 <span class="math-inline">\(g\)</span> 拉回，与直接沿复合态射 <span class="math-inline">\(f\circ g\)</span> 拉回一致，故 <span class="math-inline">\(\eta^x\)</span> 自动自然。</p>
+<ol start="3">
+<li><strong>互逆性验证</strong>：</li>
+</ol>
+<div class="math-display">\[\Phi_{A,F}(\eta^x)=F(\operatorname{id}_A)(x)=x,\qquad \eta^{\Phi_{A,F}(\eta)}_X(f)=F(f)(\eta_A(\operatorname{id}_A))=\eta_X(f).\]</div>
+<p>   <strong>直观</strong>：沿恒等态射拉回不改变 <span class="math-inline">\(x\)</span>，因此“取 <span class="math-inline">\(\operatorname{id}_A\)</span> 处的像”与“沿态射拉回”互为逆映射，得 <span class="math-inline">\(\operatorname{Hom}_{\widehat{\mathcal{C}}}(h_A,F)\cong F(A)\)</span>。</p>
+<ol start="4">
+<li><strong>双变量自然性</strong>：<br>对自然变换 <span class="math-inline">\(\theta:F\Rightarrow G\)</span> 与态射 <span class="math-inline">\(u:B\to A\)</span>（<span class="math-inline">\((h_u)_X(f)=u\circ f\)</span>）：</li>
+</ol>
+<div class="math-display">\[\begin{aligned}
+   \Phi_{A,G}(\theta\circ\eta) &amp;= \theta_A(\eta_A(\operatorname{id}_A)) = \theta_A(\Phi_{A,F}(\eta)),\\
+   \Phi_{B,F}(\eta\circ h_u) &amp;= \eta_B(u) = F(u)(\eta_A(\operatorname{id}_A)) = F(u)(\Phi_{A,F}(\eta)).
+   \end{aligned}\]</div>
+<p>   <strong>直观</strong>：该对应在改变预层 <span class="math-inline">\(F\)</span> 或改变基点 <span class="math-inline">\(A\)</span> 时都自然兼容，不依赖任何人为选择。</p>
 </details>
 
-<h2 id="Research-challenge-—-sharpness-of-certification-from-class-probabilities"><a href="#Research-challenge-—-sharpness-of-certification-from-class-probabilities" class="headerlink" title="Research challenge — sharpness of certification from class probabilities"></a>Research challenge — sharpness of certification from class probabilities</h2><p>Take <span class="math-inline">\(0&lt;p_B&lt;p_A&lt;1\)</span> and <span class="math-inline">\(p_A+p_B\le1\)</span>. Suppose there are enough classes to divide the leftover mass <span class="math-inline">\(1-p_A-p_B\)</span> into pieces at most <span class="math-inline">\(p_B\)</span>. Prove Cohen et al.’s Theorem 2 in this setting. If</p>
-<div class="math-display">\[r&gt;\frac{\sigma}{2}(\Phi^{-1}(p_A)-\Phi^{-1}(p_B)),\]</div>
-<p>construct a deterministic base classifier with leading mass <span class="math-inline">\(p_A\)</span> and runner-up mass <span class="math-inline">\(p_B\)</span> at <span class="math-inline">\(x\)</span> whose smoothed class at <span class="math-inline">\(x+ru\)</span> differs from <span class="math-inline">\(A\)</span>, for any unit direction <span class="math-inline">\(u\)</span>. Explain what the inequality says about a particular trained model.</p>
+<h3 id="HW8-Q4：One-Shot-与-Zero-Shot-学习"><a href="#HW8-Q4：One-Shot-与-Zero-Shot-学习" class="headerlink" title="HW8 Q4：One-Shot 与 Zero-Shot 学习"></a>HW8 Q4：One-Shot 与 Zero-Shot 学习</h3><p><strong>题目</strong>：<br>(a) 什么是 one-shot 与 zero-shot 学习？<br>(b) 为什么标准监督学习框架下通常难以实现 one-shot 或 zero-shot 学习？当今大语言模型（LLM）能否做到？<br>(c) Yoneda 引理证明的哪一步启示了其机制？范畴论的什么性质使之成为可能？</p>
 <details>
-<summary>Show research challenge solution</summary>
+<summary>展开解答</summary>
 
-<p>Write <span class="math-inline">\(t(z)=u^\top(z-x)/\sigma\)</span>. Assign class <span class="math-inline">\(A\)</span> to the half-space <span class="math-inline">\(t(z)\le a\)</span>, with <span class="math-inline">\(a=\Phi^{-1}(p_A)\)</span>, and class <span class="math-inline">\(B\)</span> to <span class="math-inline">\(t(z)\ge b\)</span>, with <span class="math-inline">\(b=\Phi^{-1}(1-p_B)=-\Phi^{-1}(p_B)\)</span>. Under the noise law at <span class="math-inline">\(x\)</span>, <span class="math-inline">\(t\)</span> is standard normal. Since <span class="math-inline">\(p_A\le1-p_B\)</span>, we have <span class="math-inline">\(a\le b\)</span> and the two half-spaces are disjoint up to a null boundary. Divide <span class="math-inline">\((a,b)\)</span> by normal quantiles into the remaining classes, assigning each a mass at most <span class="math-inline">\(p_B\)</span>. The resulting classifier has the stated histogram and unique leading class <span class="math-inline">\(A\)</span> at <span class="math-inline">\(x\)</span>.</p>
-<p>At <span class="math-inline">\(x+ru\)</span>, <span class="math-inline">\(t\)</span> is normal with mean <span class="math-inline">\(r/\sigma\)</span> and variance one. Class <span class="math-inline">\(A\)</span> has mass <span class="math-inline">\(\Phi(a-r/\sigma)\)</span> and class <span class="math-inline">\(B\)</span> has mass <span class="math-inline">\(\Phi(r/\sigma-b)\)</span>. The second is strictly larger precisely when <span class="math-inline">\(2r/\sigma&gt;a+b\)</span>. The construction attains the likelihood-ratio lower and upper bounds simultaneously. Thus a certificate based only on this histogram cannot reach farther in general. A particular classifier can have a larger actual radius because its class regions may differ from these extremal half-spaces.</p>
+<ul>
+<li><p><strong>(a)</strong> <strong>One-shot learning</strong> 指面对新任务或新类别时仅使用<strong>一个</strong>带标签样本进行学习；<strong>Zero-shot learning</strong> 指在<strong>没有任何</strong>该任务&#x2F;类别带标签样本的情况下直接完成预测或推理。</p>
+</li>
+<li><p><strong>(b)</strong> 在标准监督学习（孤立集合上的函数拟合）中，仅给 <span class="math-inline">\(1\)</span> 个或 <span class="math-inline">\(0\)</span> 个标签样本时，存在大量候选函数在该点上取值一致、但在所有未见输入上预测完全不同。若无强假设类先验（由 No Free Lunch 定理），算法无法区分这些假设，因而无法泛化。<br>当今 <strong>LLM 能够做到</strong> one-shot 与 zero-shot 学习：大规模预训练使其学到了概念之间稠密的关系网络（近似诱导范畴），推理时只需借助任务文本描述（zero-shot）或上下文中的单个示例（one-shot）即可定位任务并泛化。</p>
+</li>
+<li><p><strong>(c)</strong> 关键对应 Yoneda 引理证明中的核心追图等式：</p>
+</li>
+</ul>
+<div class="math-display">\[\eta_X(f) = \eta_X(\operatorname{id}_A\circ f) = F(f)\big(\eta_A(\operatorname{id}_A)\big).\]</div>
+<ul>
+<li><strong>One-shot 启示</strong>：仅需在锚点 <span class="math-inline">\(A\)</span> 处知道<strong>唯一一个值</strong> <span class="math-inline">\(x=\eta_A(\operatorname{id}_A)\)</span>，就能唯一确定整个变换 <span class="math-inline">\(\eta\)</span>。</li>
+<li><strong>Zero-shot 启示</strong>：只要已知新对象 <span class="math-inline">\(X\)</span> 与锚点 <span class="math-inline">\(A\)</span> 之间的关系态射 <span class="math-inline">\(f:X\to A\)</span>，无需在 <span class="math-inline">\(X\)</span> 处给任何样本，直接施加 <span class="math-inline">\(F(f)\)</span> 就能推导出 <span class="math-inline">\(F(X)\)</span> 中的答案 <span class="math-inline">\(F(f)(x)\)</span>。</li>
+<li><strong>范畴论根源</strong>：这依赖于<strong>态射复合结构</strong>、<strong>函子性</strong>（保持恒等态射并保持&#x2F;反转复合）以及<strong>自然性</strong>（自然性交换方图保证了局部到全局的刚性传递）。</li>
+</ul>
 </details>
 
-<p>Challenge source: Cohen, Rosenfeld, and Kolter, Theorem 2 and Appendix A. <a target="_blank" rel="noopener" href="https://arxiv.org/pdf/1902.02918v2#page=15">Original paper</a></p>
-<h2 id="Sources"><a href="#Sources" class="headerlink" title="Sources"></a>Sources</h2><table>
+<hr>
+<h2 id="8-常见解题技巧与易错点"><a href="#8-常见解题技巧与易错点" class="headerlink" title="8. 常见解题技巧与易错点"></a>8. 常见解题技巧与易错点</h2><ol>
+<li><strong>Yoneda 证明锚点</strong>：始终追踪 <span class="math-inline">\(\operatorname{id}_A\in h_A(A)\)</span>，利用 <span class="math-inline">\(f=\operatorname{id}_A\circ f=h_A(f)(\operatorname{id}_A)\)</span> 与自然性方图一步推得 <span class="math-inline">\(\alpha_X(f)=F(f)(\alpha_A(\operatorname{id}_A))\)</span>。</li>
+<li><strong>勿漏证自然性与双边自然性</strong>：定义 <span class="math-inline">\(\alpha^u\)</span> 后务必验证其满足自然性方图，完整证明还需验证关于 <span class="math-inline">\(F\)</span> 与 <span class="math-inline">\(A\)</span> 的双向自然性。</li>
+<li><strong>Lawvere 度量箭头方向</strong>：<span class="math-inline">\(r\to s\)</span> 定义为 <span class="math-inline">\(r\ge s\)</span>（大指向小），这样单位态射 <span class="math-inline">\(0\to d(X,X)\)</span> 才给出 <span class="math-inline">\(d(X,X)=0\)</span>，复合态射才给出三角不等式 <span class="math-inline">\(d(X,Y)+d(Y,Z)\ge d(X,Z)\)</span>。</li>
+<li><strong>投射极限 vs 归纳极限</strong>：投射极限 <span class="math-inline">\(\varprojlim\beta\)</span> 是“约束交集”（如多视角 2D 重建 3D），归纳极限 <span class="math-inline">\(\varinjlim\alpha\)</span> 是“黏合抽象”（如实例归纳出物理定律）。</li>
+</ol>
+<hr>
+<h2 id="9-本讲核心公式速查"><a href="#9-本讲核心公式速查" class="headerlink" title="9. 本讲核心公式速查"></a>9. 本讲核心公式速查</h2><table>
 <thead>
 <tr>
-<th>Derivation</th>
-<th>Lecture 12 slides</th>
-<th>Supplement</th>
+<th align="left">概念 &#x2F; 定理</th>
+<th align="left">核心公式 &#x2F; 结论</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Worst-case risk, projected optimization, exact linear margins, and the envelope identity</td>
-<td>11–21</td>
-<td><a target="_blank" rel="noopener" href="https://arxiv.org/abs/1706.06083">Madry et al., Sections 2–3</a></td>
+<td align="left">Yoneda 引理</td>
+<td align="left"><span class="math-inline">\(\Phi_{A,F}(\alpha)=\alpha_A(\operatorname{id}_A)\)</span>，<span class="math-inline">\(\alpha^u_X(f)=F(f)(u)\)</span>，<span class="math-inline">\(\operatorname{Hom}_{\widehat{\mathcal{C}}}(h_A,F)\simeq F(A)\)</span></td>
 </tr>
 <tr>
-<td>Gradient obfuscation and expected derivatives</td>
-<td>23–28</td>
-<td><a target="_blank" rel="noopener" href="https://arxiv.org/abs/1802.00420">Athalye et al., Sections 2–4</a></td>
+<td align="left">追图核心等式</td>
+<td align="left"><span class="math-inline">\(\alpha_X(f)=\alpha_X(\operatorname{id}_A\circ f)=F(f)(\alpha_A(\operatorname{id}_A))\)</span></td>
 </tr>
 <tr>
-<td>Greedy filling and the Gaussian certificate</td>
-<td>29–37</td>
-<td><a target="_blank" rel="noopener" href="https://proceedings.mlr.press/v97/cohen19c.html">Cohen et al., Theorem 1 and Appendix A, Lemmas 3–4</a></td>
+<td align="left">Yoneda 嵌入</td>
+<td align="left"><span class="math-inline">\(h:\mathcal{C}\hookrightarrow\widehat{\mathcal{C}}\)</span> 完全忠实；<span class="math-inline">\(h_A\simeq h_B\iff A\simeq B\)</span>；表示对象唯一同构</td>
 </tr>
 <tr>
-<td>Sharpness at fixed class probabilities</td>
-<td>Paper exercise</td>
-<td><a target="_blank" rel="noopener" href="https://arxiv.org/pdf/1902.02918v2#page=15">Cohen et al., Theorem 2 and Appendix A</a></td>
+<td align="left">Lawvere 度量范畴</td>
+<td align="left"><span class="math-inline">\(V=([0,\infty],\ge,+,0)\)</span>；<span class="math-inline">\(d(X,X)=0\)</span>；<span class="math-inline">\(d(X,Y)+d(Y,Z)\ge d(X,Z)\)</span></td>
+</tr>
+<tr>
+<td align="left">SimCLR 诱导范畴</td>
+<td align="left"><span class="math-inline">\(k_f(f(X),f(Y))=\|f(X)-f(Y)\|_2\)</span>；MRF 交叉熵 <span class="math-inline">\(H_\pi^k(Z)\leftrightarrow\)</span> InfoNCE &#x2F; 谱聚类</td>
+</tr>
+<tr>
+<td align="left">RoPE 相对位置性</td>
+<td align="left"><span class="math-inline">\(R(m\theta)^\top R(n\theta)=R((n-m)\theta)\)</span>；<span class="math-inline">\(\langle q_m,k_n\rangle=x_m^\top W_q^\top R((n-m)\theta)W_k x_n\)</span></td>
+</tr>
+<tr>
+<td align="left">LLM 诱导范畴</td>
+<td align="left"><span class="math-inline">\(k_f(f(X),f(Y))=\{(X,Y,P_Y)\}\)</span> 若 <span class="math-inline">\(\exists u\in V^*\)</span> 使 <span class="math-inline">\(\alpha_f(f(X),u)=f(Y)\)</span></td>
+</tr>
+<tr>
+<td align="left">Prompt Tuning 定理</td>
+<td align="left"><span class="math-inline">\(f\)</span> 可用 prompt 解 <span class="math-inline">\(T\iff T\in\mathcal{C}_f^{\vee}\)</span> 可表（LLM：<span class="math-inline">\(T_P\simeq f(P)\)</span>）</td>
+</tr>
+<tr>
+<td align="left">自我状态 &#x2F; 共情</td>
+<td align="left"><span class="math-inline">\(\widehat{I}=F_\theta(I)\in\widehat{W}\)</span>；<span class="math-inline">\(\widehat{A}=F_\theta(A)\in\widehat{W}\)</span></td>
+</tr>
+<tr>
+<td align="left"><span class="math-inline">\(\mathrm{Set}\)</span> 投射极限</td>
+<td align="left"><span class="math-inline">\(\varprojlim\beta=\operatorname{Hom}_{\widehat{I}}(\mathrm{pt}_{\widehat{I}},\beta)\simeq\{(x_i)\in\prod\beta(i):\beta(s)(x_j)=x_i\}\)</span></td>
+</tr>
+<tr>
+<td align="left">一般极限 &#x2F; 余极限</td>
+<td align="left"><span class="math-inline">\((\varprojlim\beta)(X)=\varprojlim\operatorname{Hom}_{\mathcal{C}}(X,\beta)\)</span>；<span class="math-inline">\((\varinjlim\alpha)(X)=\varprojlim\operatorname{Hom}_{\mathcal{C}}(\alpha,X)\)</span></td>
+</tr>
+<tr>
+<td align="left">新概念生成</td>
+<td align="left">投射极限 <span class="math-inline">\(=\)</span> 一致性交集；归纳极限 <span class="math-inline">\(=\)</span> 黏合抽象</td>
 </tr>
 </tbody></table>
-<p>Yang Yuan, <em>Machine Learning</em>, Lecture 12, slides 4–10 (motivation), 11–21 (robust risk, projected optimization, and Danskin’s theorem), 23–28 (gradient obfuscation), and 29–37 (randomized smoothing and greedy likelihood-ratio filling). <a target="_blank" rel="noopener" href="https://arxiv.org/abs/1706.06083">Madry et al., Sections 2–3</a>, <a target="_blank" rel="noopener" href="https://arxiv.org/abs/1802.00420">Athalye et al., Sections 2–4</a>, and <a target="_blank" rel="noopener" href="https://proceedings.mlr.press/v97/cohen19c.html">Cohen, Rosenfeld, and Kolter, Section 3 and Appendix A</a>.</p>
-<p><a href="/notes/ml/11/">Previous lecture</a> · <a href="/notes/">Course notes</a> · <a href="/notes/ml/13/">Next lecture</a></p>
 
       
     </div>
     <footer class="article-footer">
-      <button type="button" data-url="https://mars-dingdang.github.io/notes/ml/12/" data-id="cuidVHObL8sHqlu9Tw6fq9_HH" data-title="ML 12: Robust Learning and Randomized Smoothing" class="article-share-link"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#arrow-up-right"></use></svg>
+      <button type="button" data-url="https://mars-dingdang.github.io/notes/ml/12/" data-id="cuidSmnqhKeFhKLBtidnMGOEd" data-title="ML 12: 范畴论基础（二）：预层、Yoneda 引理与泛化视角" class="article-share-link"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#arrow-up-right"></use></svg>
 <span>Share</span></button>
       
       
       
-  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Lecture-Notes/" rel="tag">Lecture Notes</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Randomized-Smoothing/" rel="tag">Randomized Smoothing</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Robust-Learning/" rel="tag">Robust Learning</a></li></ul>
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Category-Theory/" rel="tag">Category Theory</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Lecture-Notes/" rel="tag">Lecture Notes</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Presheaves/" rel="tag">Presheaves</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Yoneda-Lemma/" rel="tag">Yoneda Lemma</a></li></ul>
 
     </footer>
   </div>
@@ -331,11 +555,11 @@
     
 <nav id="article-nav">
   
-    <a href="/notes/ml/13/" id="article-nav-newer" class="article-nav-link-wrap">
+    <a href="/notes/phys2/09/" id="article-nav-newer" class="article-nav-link-wrap">
       <strong class="article-nav-caption">Newer</strong>
       <div class="article-nav-title">
         
-          ML 13: Hyperparameter Optimization and Resource Allocation
+          PHYS2 09: 静磁学 (Magnetostatics)
         
       </div>
     </a>
@@ -343,7 +567,7 @@
   
     <a href="/notes/ml/11/" id="article-nav-older" class="article-nav-link-wrap">
       <strong class="article-nav-caption">Older</strong>
-      <div class="article-nav-title">ML 11: SimCLR, t-SNE, and Rotary Position Embeddings</div>
+      <div class="article-nav-title">ML 11: 范畴论基础（一）：范畴、函子与自然变换</div>
     </a>
   
 </nav>

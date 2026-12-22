@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>PHYS2 12: 球面波与交流电路 (Spherical Waves &amp; AC Circuits) | Mars Dingdang</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="推导三维球面波与推迟势、复阻抗与基尔霍夫&#x2F;戴维南&#x2F;诺顿定理、RLC 谐振与平均功率、无限长梯形网络低通滤波截止频率与传输线电报方程，含习题详解。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="PHYS2 12: 球面波与交流电路 (Spherical Waves &amp; AC Circuits)">
+<meta property="og:url" content="https://mars-dingdang.github.io/notes/phys2/12/index.html">
+<meta property="og:site_name" content="Mars Dingdang">
+<meta property="og:description" content="推导三维球面波与推迟势、复阻抗与基尔霍夫&#x2F;戴维南&#x2F;诺顿定理、RLC 谐振与平均功率、无限长梯形网络低通滤波截止频率与传输线电报方程，含习题详解。">
+<meta property="og:locale">
+<meta property="og:image" content="https://mars-dingdang.github.io/images/posts/phys2-12/figure.png">
+<meta property="article:published_time" content="2026-12-22T18:12:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T18:09:17.694Z">
+<meta property="article:author" content="Mars Dingdang">
+<meta property="article:tag" content="AC Circuits">
+<meta property="article:tag" content="Electromagnetism">
+<meta property="article:tag" content="Lecture Notes">
+<meta property="article:tag" content="Spherical Waves">
+<meta property="article:tag" content="Transmission Lines">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://mars-dingdang.github.io/images/posts/phys2-12/figure.png">
+  
+  
+    <link rel="icon" href="data:,">
+  
+  <script>
+    (function(){
+      try {
+        var saved = localStorage.getItem('theme-mode');
+        var mode = saved || 'dark';
+        document.documentElement.setAttribute('data-theme', mode);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+    <script>
+      window.MathJax = {
+        loader: {
+          load: ['[tex]/ams']
+        },
+        tex: {
+          packages: {'[+]': ['ams']},
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          displayMath: [['$$', '$$'], ['\\[', '\\]']],
+          processEscapes: true,
+          processEnvironments: true,
+          tags: 'all'
+        },
+        options: {
+          skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+        },
+        svg: {
+          displayAlign: 'center',
+          fontCache: 'global'
+        }
+      };
+    </script>
+    <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+<body class="is-inner is-post">
+  
+  <div id="container">
+    <div id="wrap">
+      <button class="mobile-rail-toggle" type="button" aria-label="Open sidebar menu" aria-controls="site-rail" aria-expanded="false">
+        <span class="rail-open-icon"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#menu"></use></svg>
+</span>
+        <span class="rail-close-icon"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#close"></use></svg>
+</span>
+        <span class="mobile-rail-toggle-text">Menu</span>
+      </button>
+      <div class="mobile-rail-backdrop" hidden></div>
+      <div class="site-shell">
+        <aside id="site-rail" class="site-rail">
+          <a class="rail-avatar" href="/" aria-label="Mars Dingdang">
+            <img src="/images/avatar.jpg" alt="">
+          </a>
+          <div class="rail-username">Mars-Dingdang</div>
+          <div class="rail-tagline">Learning in public. Notes on code, systems, and building.</div>
+          <div class="rail-stats">
+            <a href="/archives/"><strong>33</strong><span>Posts</span></a>
+            <a href="/tags/"><strong>68</strong><span>Tags</span></a>
+            <a href="/categories/"><strong>7</strong><span>Categories</span></a>
+          </div>
+          <div class="rail-profile" aria-label="Profile details">
+            <div><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#school"></use></svg>
+<span>IIIS, Tsinghua University</span></div>
+            <div><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#clock"></use></svg>
+<span id="rail-time" data-timezone-label="UTC +8"></span></div>
+            <a href="mailto:dst25@mails.tsinghua.edu.cn"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#mail"></use></svg>
+<span>dst25@mails.tsinghua.edu.cn</span></a>
+          </div>
+          <nav class="rail-nav" aria-label="Primary">
+            
+            
+              
+              <a class="rail-nav-link" href="/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#home"></use></svg>
+
+                <span>Home</span>
+              </a>
+            
+              
+              <a class="rail-nav-link is-active" href="/notes/" aria-current="location">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#notes"></use></svg>
+
+                <span>Notes</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/research/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#research"></use></svg>
+
+                <span>Research</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/projects/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#code"></use></svg>
+
+                <span>Projects</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/archives/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#archive"></use></svg>
+
+                <span>Archives</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/tags/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#tag"></use></svg>
+
+                <span>Tags</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/categories/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#layers"></use></svg>
+
+                <span>Categories</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/friends/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#users"></use></svg>
+
+                <span>Friends</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/about/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#user"></use></svg>
+
+                <span>About</span>
+              </a>
+            
+          </nav>
+          <div class="rail-controls">
+            <a class="rail-github" target="_blank" rel="noopener" href="https://github.com/Mars-Dingdang"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#github"></use></svg>
+<span>GitHub</span></a>
+            <button class="theme-toggle" type="button" aria-label="Light mode" aria-pressed="false" title="Switch to light mode">
+              <span class="theme-icon-sun"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#sun"></use></svg>
+</span>
+              <span class="theme-icon-moon"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#moon"></use></svg>
+</span>
+            </button>
+          </div>
+          <div class="rail-search">
+            <form class="search-form" action="/search/" role="search">
+              <input class="search-form-input" type="search" name="q" placeholder="Search posts" aria-label="Search posts from sidebar" required>
+              <button class="search-form-submit" type="submit" aria-label="Search"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#search"></use></svg>
+</button>
+            </form>
+          </div>
+        </aside>
+        <main class="site-main">
+          <div class="outer">
+            <div id="main"><div class="article-reader" data-article-reader>
+  <div class="article-reader-body">
+    <article id="post-phys2-12" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  
+  
+    <nav class="course-breadcrumb" aria-label="Course">
+      <a href="/notes/#phys2">General Physics II</a>
+      <span aria-hidden="true">/</span><span>Lecture 12</span>
+    </nav>
+  
+  <div class="article-meta">
+    <a href="/notes/phys2/12/" class="article-date">
+  <time class="dt-published" datetime="2026-12-22T18:12:00.000Z" itemprop="datePublished">2026-12-23</time>
+</a>
+    
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/General-Physics-II/">General Physics II</a>
+  </div>
+
+
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header" lang="zh">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      PHYS2 12: 球面波与交流电路 (Spherical Waves &amp; AC Circuits)
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody" lang="zh">
+      
+        <p>本文整理自 General Physics II（参考 <em>The Feynman Lectures on Physics, Vol. II</em>）第 12 周课件与对应作业（HW12 &#x2F; HW11 &#x2F; HW10 Q5）。前半部分从三维球对称波动方程出发严格推导点源球面波与含源麦克斯韦方程的推迟势通解；后半部分系统建立交流电路的复阻抗理论、基尔霍夫定律、戴维南与诺顿等效定理、平均功率与 RLC 谐振、无限长 <span class="math-inline">\(LC\)</span> 梯形滤波器以及无耗传输线电报方程与阻抗匹配，并附全部习题分步解答。</p>
+<p><img src="/images/posts/phys2-12/figure.png" alt="RLC 谐振曲线与 LC 梯形滤波器"></p>
+<h2 id="1-三维波动方程与球面波"><a href="#1-三维波动方程与球面波" class="headerlink" title="1. 三维波动方程与球面波"></a>1. 三维波动方程与球面波</h2><p>在无源自由空间中，电磁场各直角分量均满足三维齐次波动方程 <span class="math-inline">\(\nabla^2\Psi - \frac{1}{c^2}\frac{\partial^2\Psi}{\partial t^2} = 0\)</span>。若波函数具有球对称性 <span class="math-inline">\(\Psi = \Psi(r,t)\)</span>（<span class="math-inline">\(r=\sqrt{x^2+y^2+z^2}\)</span>），由 <span class="math-inline">\(\frac{\partial r}{\partial x} = \frac{x}{r}\)</span> 得 <span class="math-inline">\(\nabla\Psi = \Psi'(r,t)\hat{\mathbf{r}}\)</span>。</p>
+<p>进一步计算径向拉普拉斯算符（利用 <span class="math-inline">\(\nabla\cdot\hat{\mathbf{r}} = \nabla\cdot(\mathbf{r}/r) = \frac{3}{r} - \frac{r^2}{r^3} = \frac{2}{r}\)</span>）：</p>
+<div class="math-display">\[\nabla^2\Psi = \nabla\cdot(\Psi'\hat{\mathbf{r}}) = (\nabla\Psi')\cdot\hat{\mathbf{r}} + \Psi'(\nabla\cdot\hat{\mathbf{r}}) = \Psi'' + \frac{2}{r}\Psi' = \frac{1}{r}\frac{\partial^2(r\Psi)}{\partial r^2}.\]</div>
+<p>将其代入三维波动方程并在 <span class="math-inline">\(r\ne 0\)</span> 处同乘以 <span class="math-inline">\(r\)</span>，得 <span class="math-inline">\(u(r,t)\equiv r\Psi(r,t)\)</span> 满足标准一维波动方程：</p>
+<div class="math-display">\[\frac{\partial^2(r\Psi)}{\partial r^2} - \frac{1}{c^2}\frac{\partial^2(r\Psi)}{\partial t^2} = 0.\]</div>
+<p>由达朗贝尔通解立得 <span class="math-inline">\(r\ne 0\)</span> 处的球面波通解：</p>
+<div class="math-display">\[\Psi(r,t) = \frac{f(t - r/c)}{r} + \frac{g(t + r/c)}{r}.\]</div>
+<ul>
+<li><strong>外行球面波</strong> <span class="math-inline">\(\frac{f(t-r/c)}{r}\)</span>：以速度 <span class="math-inline">\(c\)</span> 从原点向外扩散，振幅按 <span class="math-inline">\(1/r\)</span> 衰减，能量密度 <span class="math-inline">\(\propto|\Psi|^2\propto 1/r^2\)</span>，通过半径 <span class="math-inline">\(r\)</span> 球面的总能流 <span class="math-inline">\(4\pi r^2\cdot I\)</span> 守恒。</li>
+<li><strong>内行球面波</strong> <span class="math-inline">\(\frac{g(t+r/c)}{r}\)</span>：从无穷远向中心汇聚，在无外部入射波的因果辐射问题中舍去。</li>
+<li><strong>原点奇异性</strong>：<span class="math-inline">\(r=0\)</span> 处发散并不矛盾，因为齐次方程仅在无源区 <span class="math-inline">\(r\ne 0\)</span> 成立，原点处存在点源。</li>
+</ul>
+<hr>
+<h2 id="2-点源球面波与含源麦克斯韦方程的推迟势通解"><a href="#2-点源球面波与含源麦克斯韦方程的推迟势通解" class="headerlink" title="2. 点源球面波与含源麦克斯韦方程的推迟势通解"></a>2. 点源球面波与含源麦克斯韦方程的推迟势通解</h2><p>在洛伦兹规范 <span class="math-inline">\(\nabla\cdot\mathbf{A} + \frac{1}{c^2}\frac{\partial\phi}{\partial t} = 0\)</span> 下，<span class="math-inline">\(\phi\)</span> 与 <span class="math-inline">\(\mathbf{A}\)</span> 的各直角分量均满足同一非齐次标量波动方程：</p>
+<div class="math-display">\[\nabla^2\Psi - \frac{1}{c^2}\frac{\partial^2\Psi}{\partial t^2} = -s(\mathbf{r},t).\]</div>
+<h3 id="2-1-近场匹配推导点源解"><a href="#2-1-近场匹配推导点源解" class="headerlink" title="2.1 近场匹配推导点源解"></a>2.1 近场匹配推导点源解</h3><p>设源 <span class="math-inline">\(s(\mathbf{r},t)\)</span> 局域在原点附近极小区域内，在 <span class="math-inline">\(r\ne 0\)</span> 处 <span class="math-inline">\(s=0\)</span>，故因果外行波解必为 <span class="math-inline">\(\Psi(r,t) = \frac{f(t-r/c)}{r}\)</span>。考察近场极限 <span class="math-inline">\(r\to 0\)</span>：</p>
+<ol>
+<li>推迟时间 <span class="math-inline">\(r/c\to 0\)</span>，故 <span class="math-inline">\(\Psi(r,t)\approx\frac{f(t)}{r}\)</span>。</li>
+<li>时间二阶导项 <span class="math-inline">\(\frac{1}{c^2}\frac{\partial^2\Psi}{\partial t^2}\sim\frac{\ddot{f}}{c^2 r}\)</span> 相比空间项 <span class="math-inline">\(\nabla^2\Psi\sim\frac{f}{r^3}\)</span> 可忽略（比值 <span class="math-inline">\(\sim(r\omega/c)^2\to 0\)</span>），方程退化为瞬时静泊松方程 <span class="math-inline">\(\nabla^2\Psi \approx -s(\mathbf{r},t)\)</span>。</li>
+<li>类比静电泊松方程 <span class="math-inline">\(\nabla^2\phi = -\rho/\varepsilon_0\)</span> 的库仑解，近场解为 <span class="math-inline">\(\Psi(r,t)\approx\frac{1}{4\pi r}\int s(\mathbf{r}',t)\,\mathrm{d}V'\)</span>。</li>
+<li>与 <span class="math-inline">\(\frac{f(t)}{r}\)</span> 匹配得 <span class="math-inline">\(f(t) = \frac{1}{4\pi}\int s(\mathbf{r}',t)\,\mathrm{d}V'\)</span>，再将 <span class="math-inline">\(t\to t-r/c\)</span> 恢复适用于所有 <span class="math-inline">\(r\ne 0\)</span> 的精确解：</li>
+</ol>
+<div class="math-display">\[\Psi(r,t) = \frac{1}{4\pi r}\int s(\mathbf{r}', t - r/c)\,\mathrm{d}V'.\]</div>
+<h3 id="2-2-一般分布源的推迟势通解"><a href="#2-2-一般分布源的推迟势通解" class="headerlink" title="2.2 一般分布源的推迟势通解"></a>2.2 一般分布源的推迟势通解</h3><p>将任意扩展源 <span class="math-inline">\(s(\mathbf{r}_2,t)\)</span> 视为无数点源体积元 <span class="math-inline">\(s(\mathbf{r}_2,t)\,\mathrm{d}V_2\)</span> 的线性叠加（<span class="math-inline">\(r_{12}=|\mathbf{r}_1-\mathbf{r}_2|\)</span>）：</p>
+<div class="math-display">\[\Psi(\mathbf{r}_1, t) = \int \frac{s(\mathbf{r}_2, t - r_{12}/c)}{4\pi r_{12}}\,\mathrm{d}V_2.\]</div>
+<p>分别代入 <span class="math-inline">\(s = \rho/\varepsilon_0\)</span> 与 <span class="math-inline">\(\mathbf{s} = \mu_0\mathbf{j}\)</span>，即得含源麦克斯韦方程的<strong>推迟势（Retarded Potentials）</strong>：</p>
+<div class="math-display">\[\phi(\mathbf{r}_1, t) = \frac{1}{4\pi\varepsilon_0}\int \frac{\rho(\mathbf{r}_2, t - r_{12}/c)}{r_{12}}\,\mathrm{d}V_2, \qquad \mathbf{A}(\mathbf{r}_1, t) = \frac{\mu_0}{4\pi}\int \frac{\mathbf{j}(\mathbf{r}_2, t - r_{12}/c)}{r_{12}}\,\mathrm{d}V_2.\]</div>
+<hr>
+<h2 id="3-交流电路元件与复阻抗"><a href="#3-交流电路元件与复阻抗" class="headerlink" title="3. 交流电路元件与复阻抗"></a>3. 交流电路元件与复阻抗</h2><h3 id="3-1-集总元件近似条件"><a href="#3-1-集总元件近似条件" class="headerlink" title="3.1 集总元件近似条件"></a>3.1 集总元件近似条件</h3><p>当交流信号波长 <span class="math-inline">\(\lambda = c/f\)</span> 远大于电路几何尺寸 <span class="math-inline">\(l\)</span>（<span class="math-inline">\(\lambda\gg l\)</span>，例如 <span class="math-inline">\(f=1\text{ kHz}\Rightarrow\lambda=300\text{ km}\)</span>，<span class="math-inline">\(f=1\text{ MHz}\Rightarrow\lambda=300\text{ m}\)</span>）时，相位延迟可忽略，电路可用<strong>集总元件（Lumped elements）</strong> <span class="math-inline">\(R,L,C\)</span> 建模。进入微波频段（<span class="math-inline">\(300\text{ MHz}\text{--}300\text{ GHz}\)</span>，<span class="math-inline">\(\lambda=1\text{ m}\text{--}1\text{ mm}\)</span>）后 <span class="math-inline">\(\lambda\sim l\)</span>，须改用**分布元件（Distributed elements）**如传输线、谐振腔与波导。</p>
+<h3 id="3-2-复相量与-R-L-C-复阻抗推导"><a href="#3-2-复相量与-R-L-C-复阻抗推导" class="headerlink" title="3.2 复相量与 R, L, C 复阻抗推导"></a>3.2 复相量与 R, L, C 复阻抗推导</h3><p>采用时间因子 <span class="math-inline">\(e^{i\omega t}\)</span> 的复相量表示：<span class="math-inline">\(V(t) = \operatorname{Re}(\tilde{V}e^{i\omega t})\)</span>、<span class="math-inline">\(I(t) = \operatorname{Re}(\tilde{I}e^{i\omega t})\)</span>，则 <span class="math-inline">\(\frac{\mathrm{d}}{\mathrm{d}t}\leftrightarrow i\omega\)</span>，复阻抗定义为 <span class="math-inline">\(Z(\omega) \equiv \tilde{V}(\omega)/\tilde{I}(\omega)\)</span>。设连接导线为理想导体（<span class="math-inline">\(\sigma\to\infty\implies\mathbf{E}_{\text{wire}}=\mathbf{0}\)</span>）且各元件内部电磁场完全局域：</p>
+<ol>
+<li><strong>电感（<span class="math-inline">\(L\)</span>）</strong>：沿“线圈 + 端口外路径”用法拉第定律：<span class="math-inline">\(\oint\mathbf{E}\cdot\mathrm{d}\mathbf{s} = 0 - V = -L\frac{\mathrm{d}I}{\mathrm{d}t} \implies V = L\frac{\mathrm{d}I}{\mathrm{d}t} = i\omega L I\)</span>，故</li>
+</ol>
+<div class="math-display">\[Z_L = i\omega L \quad (\text{电压超前电流 }\pi/2).\]</div>
+<ol start="2">
+<li><strong>电容（<span class="math-inline">\(C\)</span>）</strong>：无变化磁通穿透回路，<span class="math-inline">\(\oint\mathbf{E}\cdot\mathrm{d}\mathbf{s} = 0 + \frac{Q}{C} - V = 0 \implies \frac{\mathrm{d}V}{\mathrm{d}t} = \frac{I}{C} \implies i\omega V = \frac{I}{C}\)</span>，故</li>
+</ol>
+<div class="math-display">\[Z_C = \frac{1}{i\omega C} = -\frac{i}{\omega C} \quad (\text{电压滞后电流 }\pi/2).\]</div>
+<ol start="3">
+<li><strong>电阻（<span class="math-inline">\(R\)</span>）</strong>：<span class="math-inline">\(\oint\mathbf{E}\cdot\mathrm{d}\mathbf{s} = 0 + IR - V = 0 \implies V = IR\)</span>，故</li>
+</ol>
+<div class="math-display">\[Z_R = R \quad (\text{电压与电流同相}).\]</div>
+<hr>
+<h2 id="4-基尔霍夫定律、戴维南与诺顿定理"><a href="#4-基尔霍夫定律、戴维南与诺顿定理" class="headerlink" title="4. 基尔霍夫定律、戴维南与诺顿定理"></a>4. 基尔霍夫定律、戴维南与诺顿定理</h2><h3 id="4-1-基尔霍夫定律与串并联等效"><a href="#4-1-基尔霍夫定律与串并联等效" class="headerlink" title="4.1 基尔霍夫定律与串并联等效"></a>4.1 基尔霍夫定律与串并联等效</h3><p>在集总近似下，麦克斯韦方程与电荷守恒给出<strong>基尔霍夫双定律</strong>：</p>
+<div class="math-display">\[\text{KVL: }\sum_n V_n = 0, \qquad \text{KCL: }\sum_n I_n = 0.\]</div>
+<p>含 <span class="math-inline">\(N\)</span> 节点、<span class="math-inline">\(B\)</span> 支路的连通网络提供 <span class="math-inline">\(N-1\)</span> 个独立 KCL 方程与 <span class="math-inline">\(B-(N-1)\)</span> 个独立 KVL 方程，共 <span class="math-inline">\(B\)</span> 个线性方程确定全部支路电流。阻抗串联相加 <span class="math-inline">\(Z_{\text{ser}} = \sum Z_k\)</span>，并联倒数相加 <span class="math-inline">\(Z_{\text{par}}^{-1} = \sum Z_k^{-1}\)</span>。</p>
+<h3 id="4-2-戴维南与诺顿定理及其等价证明"><a href="#4-2-戴维南与诺顿定理及其等价证明" class="headerlink" title="4.2 戴维南与诺顿定理及其等价证明"></a>4.2 戴维南与诺顿定理及其等价证明</h3><p>任意含独立电源的线性两端网络（端口 <span class="math-inline">\(A,B\)</span>）对外电路完全等价于：</p>
+<ul>
+<li><strong>戴维南等效电路（Thévenin）</strong>：理想电压源 <span class="math-inline">\(\mathcal{E}_{\text{eff}} = V_{\text{oc}}\)</span>（<span class="math-inline">\(A,B\)</span> 开路电压）与阻抗 <span class="math-inline">\(Z_{\text{eff}}\)</span> 串联，满足 <span class="math-inline">\(V_{AB} = \mathcal{E}_{\text{eff}} - I Z_{\text{eff}}\)</span>。</li>
+<li><strong>诺顿等效电路（Norton）</strong>：理想电流源 <span class="math-inline">\(I_N = I_{\text{sc}}\)</span>（<span class="math-inline">\(A,B\)</span> 短路电流）与同一阻抗 <span class="math-inline">\(Z_{\text{eff}}\)</span> 并联，满足 <span class="math-inline">\(I = I_N - \frac{V_{AB}}{Z_{\text{eff}}}\)</span>，且 <span class="math-inline">\(I_N = \frac{\mathcal{E}_{\text{eff}}}{Z_{\text{eff}}}\)</span>。</li>
+<li>其中 <span class="math-inline">\(Z_{\text{eff}}\)</span> 是将内部所有<strong>独立电压源短路、独立电流源开路</strong>后从 <span class="math-inline">\(A,B\)</span> 看入的无源等效阻抗。</li>
+</ul>
+<p><strong>线性叠加证明</strong>：外接一测试电流源从 <span class="math-inline">\(A\)</span> 抽出电流 <span class="math-inline">\(I\)</span>。由线性叠加原理，<span class="math-inline">\(V_{AB} = V_{AB}^{(\text{内部源})} + V_{AB}^{(\text{测试电流 }I)}\)</span>。令 <span class="math-inline">\(I=0\)</span>（开路）得第一项为 <span class="math-inline">\(V_{\text{oc}}=\mathcal{E}_{\text{eff}}\)</span>；令所有内部独立源置零，抽出电流 <span class="math-inline">\(I\)</span> 在无源网络 <span class="math-inline">\(Z_{\text{eff}}\)</span> 上产生压降 <span class="math-inline">\(-I Z_{\text{eff}}\)</span>。故 <span class="math-inline">\(V_{AB} = \mathcal{E}_{\text{eff}} - I Z_{\text{eff}}\)</span> 恒成立。两边同除以 <span class="math-inline">\(Z_{\text{eff}}\)</span> 整理得 <span class="math-inline">\(I = \frac{\mathcal{E}_{\text{eff}}}{Z_{\text{eff}}} - \frac{V_{AB}}{Z_{\text{eff}}} = I_N - \frac{V_{AB}}{Z_{\text{eff}}}\)</span>，直接证得诺顿等价形式。</p>
+<hr>
+<h2 id="5-交流功率、能量与-RLC-谐振"><a href="#5-交流功率、能量与-RLC-谐振" class="headerlink" title="5. 交流功率、能量与 RLC 谐振"></a>5. 交流功率、能量与 RLC 谐振</h2><h3 id="5-1-平均功率与无功电抗"><a href="#5-1-平均功率与无功电抗" class="headerlink" title="5.1 平均功率与无功电抗"></a>5.1 平均功率与无功电抗</h3><p>对复阻抗 <span class="math-inline">\(Z = R + iX\)</span>，取电流相量 <span class="math-inline">\(\tilde{I} = I_0\)</span>，则 <span class="math-inline">\(I(t) = I_0\cos\omega t\)</span>，<span class="math-inline">\(\mathcal{E}(t) = I_0 R\cos\omega t - I_0 X\sin\omega t\)</span>。一个周期 <span class="math-inline">\(T = 2\pi/\omega\)</span> 内的平均功率为：</p>
+<div class="math-display">\[\langle P\rangle = \frac{1}{T}\int_0^T \mathcal{E}(t)I(t)\,\mathrm{d}t = \frac{I_0^2 R}{T}\int_0^T \cos^2\omega t\,\mathrm{d}t - \frac{I_0^2 X}{T}\int_0^T \cos\omega t\sin\omega t\,\mathrm{d}t = \frac{1}{2}I_0^2 R.\]</div>
+<p>一般相位下的复相量平均功率公式为：</p>
+<div class="math-display">\[\langle P\rangle = \frac{1}{2}\operatorname{Re}(\tilde{V}\tilde{I}^*) = \frac{1}{2}V_0 I_0\cos(\phi_V - \phi_I) = \frac{1}{2}|\tilde{I}|^2 R = \frac{1}{2}|\tilde{V}|^2\operatorname{Re}\!\left(\frac{1}{Z}\right).\]</div>
+<p>纯电抗 <span class="math-inline">\(X\)</span> 不消耗平均功率，仅周期性储存和释放电磁能；唯有电阻实部 <span class="math-inline">\(R\)</span> 消耗平均功率。</p>
+<h3 id="5-2-串联与并联-RLC-谐振"><a href="#5-2-串联与并联-RLC-谐振" class="headerlink" title="5.2 串联与并联 RLC 谐振"></a>5.2 串联与并联 RLC 谐振</h3><ul>
+<li><strong>串联 RLC</strong>：<span class="math-inline">\(Z(\omega) = R + i\left(\omega L - \frac{1}{\omega C}\right)\)</span>。当 <span class="math-inline">\(\omega = \omega_0 = \frac{1}{\sqrt{LC}}\)</span> 时电抗抵消，<span class="math-inline">\(|Z|\)</span> 最小等于 <span class="math-inline">\(R\)</span>，电流幅值最大且与电压同相；品质因数 <span class="math-inline">\(Q = \frac{\omega_0 L}{R} = \frac{1}{R}\sqrt{\frac{L}{C}}\)</span>，功率曲线半高全宽 <span class="math-inline">\(\Delta\omega = \omega_0/Q = R/L\)</span>。</li>
+<li><strong>并联 RLC</strong>：<span class="math-inline">\(Y(\omega) = \frac{1}{R} + i\left(\omega C - \frac{1}{\omega L}\right)\)</span>，谐振频率同为 <span class="math-inline">\(\omega_0 = \frac{1}{\sqrt{LC}}\)</span>，此时 <span class="math-inline">\(|Z|\)</span> 最大等于 <span class="math-inline">\(R\)</span>，品质因数 <span class="math-inline">\(Q = \omega_0 R C = R\sqrt{\frac{C}{L}}\)</span>。</li>
+</ul>
+<hr>
+<h2 id="6-无限长梯形网络与-LC-滤波器"><a href="#6-无限长梯形网络与-LC-滤波器" class="headerlink" title="6. 无限长梯形网络与 LC 滤波器"></a>6. 无限长梯形网络与 LC 滤波器</h2><p>考虑由相同节段（串联阻抗 <span class="math-inline">\(z_1\)</span>、并联阻抗 <span class="math-inline">\(z_2\)</span>）构成的半无限梯形网络。利用自相似性，剥离第一节后余下网络输入阻抗仍为 <span class="math-inline">\(z_0\)</span>：</p>
+<div class="math-display">\[z_0 = z_1 + \frac{z_2 z_0}{z_2 + z_0} \implies z_0^2 - z_1 z_0 - z_1 z_2 = 0 \implies z_0 = \frac{z_1}{2} \pm \sqrt{\frac{z_1^2}{4} + z_1 z_2}.\]</div>
+<h3 id="LC-低通滤波器"><a href="#LC-低通滤波器" class="headerlink" title="LC 低通滤波器"></a>LC 低通滤波器</h3><p>代入得 <span class="math-inline">\(z_0(\omega) = \frac{i\omega L}{2} \pm \sqrt{\frac{L}{C} - \frac{\omega^2 L^2}{4}}\)</span>，定义截止角频率 <span class="math-inline">\(\omega_0 \equiv \frac{2}{\sqrt{LC}}\)</span>。相邻节点电压比（<strong>传播因子</strong>）为</p>
+<div class="math-display">\[\alpha \equiv \frac{V_{n+1}}{V_n} = 1 - \frac{z_1}{z_0} = \frac{z_0 - z_1}{z_0}.\]</div>
+<ol>
+<li><strong>通带（<span class="math-inline">\(\omega &lt; \omega_0\)</span>）</strong>：记 <span class="math-inline">\(R_0 = \sqrt{\frac{L}{C} - \frac{\omega^2 L^2}{4}} &gt; 0\)</span>。无源网络必选正实部 <span class="math-inline">\(z_0 = R_0 + \frac{i\omega L}{2}\)</span>（且 <span class="math-inline">\(|z_0|=\sqrt{L/C}\)</span> 与频率无关！）。此时</li>
+</ol>
+<div class="math-display">\[\alpha = \frac{R_0 - i\omega L/2}{R_0 + i\omega L/2} = e^{-2i\arcsin(\omega/\omega_0)}, \qquad |\alpha| = 1.\]</div>
+<p>   信号无衰减传播，每节产生相移；无耗 <span class="math-inline">\(LC\)</span> 梯形网络因将能量持续传向无穷远而呈现正电阻实部并吸收平均功率。<br>2. <strong>阻带（<span class="math-inline">\(\omega &gt; \omega_0\)</span>）</strong>：记 <span class="math-inline">\(\kappa = \sqrt{\frac{\omega^2 L^2}{4} - \frac{L}{C}} \in (0, \omega L/2)\)</span>，输入阻抗纯虚，无平均功率输入。物理根必选 <span class="math-inline">\(+i\kappa\)</span> 分支 <span class="math-inline">\(z_0 = i\left(\frac{\omega L}{2} + \kappa\right)\)</span>，使得</p>
+<div class="math-display">\[\alpha = -\frac{\omega L/2 - \kappa}{\omega L/2 + \kappa}, \qquad |\alpha| &lt; 1,\]</div>
+<p>   电压沿梯形网络指数衰减趋零（若误选 <span class="math-inline">\(-i\kappa\)</span> 则 <span class="math-inline">\(|\alpha|&gt;1\)</span> 发散）。</p>
+<h3 id="高通、带通与谐振滤波器"><a href="#高通、带通与谐振滤波器" class="headerlink" title="高通、带通与谐振滤波器"></a>高通、带通与谐振滤波器</h3><p>对一般纯电抗梯形网络 <span class="math-inline">\(z_1=iX_1,\,z_2=iX_2\)</span>，通带普遍条件为 <span class="math-inline">\(-4 &lt; \frac{X_1(\omega)}{X_2(\omega)} &lt; 0\)</span>：</p>
+<ul>
+<li><strong>高通滤波器</strong>：互换 <span class="math-inline">\(L,C\)</span>（<span class="math-inline">\(z_1=\frac{1}{i\omega C},\,z_2=i\omega L\)</span>），通带为 <span class="math-inline">\(\omega &gt; \frac{1}{2\sqrt{LC}}\)</span>。</li>
+<li><strong>带通 &#x2F; 谐振滤波器</strong>：每节串并联 <span class="math-inline">\(LC\)</span> 组合或利用 RLC 谐振选频，仅允许特定频段通过。</li>
+</ul>
+<hr>
+<h2 id="7-传输线与电报方程"><a href="#7-传输线与电报方程" class="headerlink" title="7. 传输线与电报方程"></a>7. 传输线与电报方程</h2><p>将均匀无耗传输线（单位长度电感 <span class="math-inline">\(L_0\)</span>、单位长度电容 <span class="math-inline">\(C_0\)</span>）视作 <span class="math-inline">\(LC\)</span> 梯形网络的连续极限（<span class="math-inline">\(L=L_0\Delta x,\,C=C_0\Delta x,\,\Delta x\to 0\)</span>）。对 <span class="math-inline">\([x,x+\Delta x]\)</span> 微元段应用 KVL 与 KCL：</p>
+<div class="math-display">\[\Delta V = -L_0\Delta x\frac{\partial I}{\partial t} \implies \frac{\partial V}{\partial x} = -L_0\frac{\partial I}{\partial t}, \qquad \Delta I = -C_0\Delta x\frac{\partial V}{\partial t} \implies \frac{\partial I}{\partial x} = -C_0\frac{\partial V}{\partial t}.\]</div>
+<p>此即无耗传输线的<strong>电报方程（Telegrapher’s Equations）</strong>。消元得一维波动方程：</p>
+<div class="math-display">\[\frac{\partial^2 V}{\partial x^2} - L_0 C_0\frac{\partial^2 V}{\partial t^2} = 0, \qquad \frac{\partial^2 I}{\partial x^2} - L_0 C_0\frac{\partial^2 I}{\partial t^2} = 0.\]</div>
+<p>核心参数：</p>
+<ul>
+<li><strong>波速与波长</strong>：<span class="math-inline">\(v = \frac{1}{\sqrt{L_0 C_0}}\)</span>，<span class="math-inline">\(\lambda = \frac{2\pi}{\omega\sqrt{L_0 C_0}}\)</span>。</li>
+<li><strong>特性阻抗与截止频率</strong>：由梯形网络取 <span class="math-inline">\(\Delta x\to 0\)</span> 极限得 <span class="math-inline">\(Z_0 = \sqrt{\frac{L_0}{C_0}}\)</span>，<span class="math-inline">\(\omega_0 = \frac{2}{\sqrt{L_0 C_0}\Delta x}\to\infty\)</span>（理想传输线可传输任意频率）。</li>
+<li><strong>同轴电缆（内半径 <span class="math-inline">\(a\)</span>、外半径 <span class="math-inline">\(b\)</span>，空气介质）</strong>：由高斯定律得 <span class="math-inline">\(C_0 = \frac{2\pi\varepsilon_0}{\ln(b/a)}\)</span>，由安培环路定理得 <span class="math-inline">\(L_0 = \frac{\mu_0}{2\pi}\ln(b/a) = \frac{\ln(b/a)}{2\pi\varepsilon_0 c^2}\)</span>，故</li>
+</ul>
+<div class="math-display">\[v = \frac{1}{\sqrt{L_0 C_0}} = c, \qquad Z_0 = \sqrt{\frac{L_0}{C_0}} = \frac{\ln(b/a)}{2\pi\varepsilon_0 c} \approx 60\ln\!\left(\frac{b}{a}\right)\,\Omega.\]</div>
+<hr>
+<h2 id="8-作业习题精讲"><a href="#8-作业习题精讲" class="headerlink" title="8. 作业习题精讲"></a>8. 作业习题精讲</h2><h3 id="习题-1：球面波边值问题（HW10-2026-Q5）"><a href="#习题-1：球面波边值问题（HW10-2026-Q5）" class="headerlink" title="习题 1：球面波边值问题（HW10_2026 Q5）"></a>习题 1：球面波边值问题（HW10_2026 Q5）</h3><p>球对称标量场 <span class="math-inline">\(\Psi(r,t)\)</span> 在 <span class="math-inline">\(r&gt;a&gt;0\)</span> 满足无源波动方程，<span class="math-inline">\(\Psi(a,t)=\Psi_0\cos\omega t\)</span>，无穷远无入射波。(1) 求外行解 <span class="math-inline">\(\Psi(r,t)\)</span>；(2) 求传播延迟、振幅、单周期均方值 <span class="math-inline">\(\langle\Psi^2\rangle\)</span> 及 <span class="math-inline">\(r=2a\)</span> 与 <span class="math-inline">\(r=a\)</span> 处振幅之比。</p>
+<details>
+<summary>展开解答</summary>
+
+<p><strong>(1)</strong> 外行球面波通解为 <span class="math-inline">\(\Psi(r,t) = \frac{f(t-r/c)}{r}\)</span>。由 <span class="math-inline">\(r=a\)</span> 边值条件 <span class="math-inline">\(\frac{f(t-a/c)}{a} = \Psi_0\cos\omega t\)</span>，令 <span class="math-inline">\(\tau = t - a/c\)</span> 得 <span class="math-inline">\(f(\tau) = a\Psi_0\cos[\omega(\tau+a/c)]\)</span>，代回得</p>
+<div class="math-display">\[\Psi(r,t) = \frac{a}{r}\Psi_0\cos\!\left[\omega\!\left(t - \frac{r-a}{c}\right)\right].\]</div>
+<p><strong>(2)</strong> 从 <span class="math-inline">\(a\)</span> 到 <span class="math-inline">\(r\)</span> 的传播延迟为 <span class="math-inline">\(\Delta t = \frac{r-a}{c}\)</span>；振幅为 <span class="math-inline">\(A(r) = \frac{a}{r}\Psi_0\)</span>；单周期均方值为</p>
+<div class="math-display">\[\langle\Psi(r,t)^2\rangle = \frac{1}{2}A(r)^2 = \frac{a^2\Psi_0^2}{2r^2}.\]</div>
+<p>在 <span class="math-inline">\(r=2a\)</span> 处相对 <span class="math-inline">\(r=a\)</span> 的振幅比为 <span class="math-inline">\(A(2a)/A(a) = 1/2\)</span>。</p>
+</details>
+
+<h3 id="习题-2：RL-开关断开暂态与同轴接头计算（HW12-2022-Q1-Q2）"><a href="#习题-2：RL-开关断开暂态与同轴接头计算（HW12-2022-Q1-Q2）" class="headerlink" title="习题 2：RL 开关断开暂态与同轴接头计算（HW12_2022 Q1 &amp; Q2）"></a>习题 2：RL 开关断开暂态与同轴接头计算（HW12_2022 Q1 &amp; Q2）</h3><p>(A) 直流电池 <span class="math-inline">\(\mathcal{E}_0\)</span> 接串联 <span class="math-inline">\(R,L\)</span> 达稳态后突然断开电源，求电流；(B) <span class="math-inline">\(Z_0=50\,\Omega\)</span> 空气介质同轴微波接头外导体半径 <span class="math-inline">\(b=3.5\text{ mm}\)</span>，求内导体半径 <span class="math-inline">\(a\)</span>。</p>
+<details>
+<summary>展开解答</summary>
+
+<p><strong>(A)</strong> 切换前稳态电流 <span class="math-inline">\(I(0) = \mathcal{E}_0/R\)</span>。若开关短接电池使 <span class="math-inline">\(R,L\)</span> 维持闭合回路，则 <span class="math-inline">\(L\frac{\mathrm{d}I}{\mathrm{d}t}+RI=0 \implies I(t) = \frac{\mathcal{E}_0}{R}e^{-(R/L)t}\)</span>。（若开关直接机械拉断导线使回路开路，电感磁通不能突变会产生极大自感电动势并在触点间引发电火花&#x2F;电弧耗散磁能 <span class="math-inline">\(\frac{1}{2}LI(0)^2\)</span>。）</p>
+<p><strong>(B)</strong> 由空气同轴电缆特性阻抗 <span class="math-inline">\(Z_0 = \frac{1}{2\pi}\sqrt{\frac{\mu_0}{\varepsilon_0}}\ln(b/a) \approx 59.958\ln(b/a)\,\Omega\)</span>：</p>
+<div class="math-display">\[\ln\!\left(\frac{b}{a}\right) = \frac{50}{59.958} \approx 0.8339 \implies \frac{b}{a} = e^{0.8339} \approx 2.302 \implies a = \frac{3.5\text{ mm}}{2.302} \approx 1.52\text{ mm}.\]</div>
+</details>
+
+<h3 id="习题-3：串联-RLC-交流电路计算（HW11-2026-Q1）"><a href="#习题-3：串联-RLC-交流电路计算（HW11-2026-Q1）" class="headerlink" title="习题 3：串联 RLC 交流电路计算（HW11_2026 Q1）"></a>习题 3：串联 RLC 交流电路计算（HW11_2026 Q1）</h3><p><span class="math-inline">\(\mathcal{E}(t)=20\cos\omega t\text{ V}\)</span> 驱动串联 <span class="math-inline">\(R=40\,\Omega, L=30\text{ mH}, C=100\,\mu\text{F}\)</span>。(1) 求 <span class="math-inline">\(z(\omega)\)</span>；(2) 求 <span class="math-inline">\(\omega=1000\text{ rad/s}\)</span> 时的电流幅值、相位及 <span class="math-inline">\(I(t)\)</span>；(3) 求平均功率与谐振角频率。</p>
+<details>
+<summary>展开解答</summary>
+
+<p><strong>(1)</strong> <span class="math-inline">\(z(\omega) = R + i\left(\omega L - \frac{1}{\omega C}\right)\)</span>。</p>
+<p><strong>(2)</strong> 在 <span class="math-inline">\(\omega = 1000\text{ rad/s}\)</span> 处，<span class="math-inline">\(\omega L = 30\,\Omega\)</span>，<span class="math-inline">\(\frac{1}{\omega C} = 10\,\Omega\)</span>，故 <span class="math-inline">\(z = 40 + 20i\,\Omega\)</span>，<span class="math-inline">\(|z| = 20\sqrt{5}\,\Omega \approx 44.72\,\Omega\)</span>。</p>
+<p>电流幅值 <span class="math-inline">\(I_0 = \frac{20}{20\sqrt{5}} = \frac{1}{\sqrt{5}}\text{ A} \approx 0.447\text{ A}\)</span>；电流相对电压的相位为 <span class="math-inline">\(-\arctan(20/40) = -\arctan(1/2) \approx -0.4636\text{ rad} \approx -26.57^\circ\)</span>，即</p>
+<div class="math-display">\[I(t) = \frac{1}{\sqrt{5}}\cos\!\left(1000t - \arctan\frac{1}{2}\right)\text{ A}.\]</div>
+<p><strong>(3)</strong> 平均功率 <span class="math-inline">\(\langle P\rangle = \frac{1}{2}I_0^2 R = \frac{1}{2}\left(\frac{1}{5}\right)(40) = 4\text{ W}\)</span>；电压电流同相（谐振）角频率 <span class="math-inline">\(\omega_0 = \frac{1}{\sqrt{LC}} = \frac{1000}{\sqrt{3}}\text{ rad/s} \approx 577.4\text{ rad/s}\)</span>。</p>
+</details>
+
+<h3 id="习题-4：RC-移相电桥（HW11-2026-Q2-HW12-2022-Q3）"><a href="#习题-4：RC-移相电桥（HW11-2026-Q2-HW12-2022-Q3）" class="headerlink" title="习题 4：RC 移相电桥（HW11_2026 Q2 &amp; HW12_2022 Q3）"></a>习题 4：RC 移相电桥（HW11_2026 Q2 &amp; HW12_2022 Q3）</h3><p>电桥两输入端 <span class="math-inline">\(V_a - V_c = V_0 &gt; 0\)</span>，下支路 <span class="math-inline">\(a\text{--}p\)</span> 与 <span class="math-inline">\(p\text{--}c\)</span> 均为 <span class="math-inline">\(R\)</span>，上支路 <span class="math-inline">\(a\text{--}b\)</span> 为可调电阻 <span class="math-inline">\(R'\ge 0\)</span>、<span class="math-inline">\(b\text{--}c\)</span> 为电容 <span class="math-inline">\(C\)</span>。(1) 求 <span class="math-inline">\(V_{ap}=V_a-V_p\)</span> 与 <span class="math-inline">\(V_{bp}=V_b-V_p\)</span>；(2) 证明 <span class="math-inline">\(|V_{bp}|=|V_{ap}|\)</span>；(3) 求 <span class="math-inline">\(V_{bp}\)</span> 相对 <span class="math-inline">\(V_{ap}\)</span> 的相移范围及相移为 <span class="math-inline">\(-\pi/2\)</span> 时的 <span class="math-inline">\(R'\)</span>。</p>
+<details>
+<summary>展开解答</summary>
+
+<p><strong>(1)</strong> 下支路均分电压得 <span class="math-inline">\(V_{ap} = \frac{V_0}{2}\)</span>。上支路分压得 <span class="math-inline">\(V_{ab} = V_0\frac{R'}{R'+1/(i\omega C)} = V_0\frac{i\omega R' C}{1+i\omega R' C}\)</span>，故</p>
+<div class="math-display">\[V_{bp} = V_{ap} - V_{ab} = \frac{V_0}{2} - V_0\frac{i\omega R' C}{1+i\omega R' C} = \frac{V_0}{2}\frac{1 - i\omega R' C}{1 + i\omega R' C}.\]</div>
+<p><strong>(2)</strong> 取模得 <span class="math-inline">\(\left|\frac{V_{bp}}{V_{ap}}\right| = \left|\frac{1-i\omega R' C}{1+i\omega R' C}\right| = \frac{\sqrt{1+(\omega R' C)^2}}{\sqrt{1+(\omega R' C)^2}} = 1\)</span>，对所有 <span class="math-inline">\(R'\ge 0\)</span> 幅值恒等！</p>
+<p><strong>(3)</strong> 令 <span class="math-inline">\(\theta = \arctan(\omega R' C)\in[0,\pi/2)\)</span>，则 <span class="math-inline">\(\frac{V_{bp}}{V_{ap}} = e^{-2i\theta}\)</span>，相对相移为 <span class="math-inline">\(\Delta\phi = -2\arctan(\omega R' C)\)</span>。当 <span class="math-inline">\(R'\)</span> 从 <span class="math-inline">\(0\)</span> 增至 <span class="math-inline">\(\infty\)</span> 时，<span class="math-inline">\(\Delta\phi\)</span> 扫过 <span class="math-inline">\((-\pi, 0]\)</span>。（若取反号 <span class="math-inline">\(U_{pb}=-V_{bp}\)</span>，则相对 <span class="math-inline">\(U_{ap}\)</span> 的相移为 <span class="math-inline">\(\pi - 2\arctan(\omega R' C)\in(0,\pi]\)</span>。）当 <span class="math-inline">\(\Delta\phi = -\pi/2\)</span> 时，<span class="math-inline">\(\omega R' C = 1 \implies R' = \frac{1}{\omega C}\)</span>。</p>
+</details>
+
+<h3 id="习题-5：戴维南-诺顿等效与串并联-RC-变换（HW11-2026-Q3-HW12-2022-Q5）"><a href="#习题-5：戴维南-诺顿等效与串并联-RC-变换（HW11-2026-Q3-HW12-2022-Q5）" class="headerlink" title="习题 5：戴维南&#x2F;诺顿等效与串并联 RC 变换（HW11_2026 Q3 &amp; HW12_2022 Q5）"></a>习题 5：戴维南&#x2F;诺顿等效与串并联 RC 变换（HW11_2026 Q3 &amp; HW12_2022 Q5）</h3><p>理想电源 <span class="math-inline">\(\mathcal{E}(t)=V_0\cos\omega t\)</span> 经串联 <span class="math-inline">\(R_s, C_s\)</span> 驱动负载 <span class="math-inline">\(R_L\)</span>。(1) 求 <span class="math-inline">\(A,B\)</span> 端戴维南等效；(2) 求诺顿电流 <span class="math-inline">\(I_N\)</span> 及等效并联 <span class="math-inline">\(R_p\parallel C_p\)</span>；(3) 接回 <span class="math-inline">\(R_L\)</span> 用诺顿电路求 <span class="math-inline">\(V_L\)</span> 并验证。</p>
+<details>
+<summary>展开解答</summary>
+
+<p><strong>(1)</strong> 移除 <span class="math-inline">\(R_L\)</span> 后无电流，故 <span class="math-inline">\(\mathcal{E}_{\text{eff}} = V_0\)</span>；短路电源得 <span class="math-inline">\(z_{\text{eff}} = R_s + \frac{1}{i\omega C_s}\)</span>。</p>
+<p><strong>(2)</strong> 诺顿电流 <span class="math-inline">\(I_N = \frac{V_0}{z_{\text{eff}}} = \frac{i\omega C_s V_0}{1+i\omega R_s C_s}\)</span>。计算导纳 <span class="math-inline">\(Y = 1/z_{\text{eff}}\)</span> 并与 <span class="math-inline">\(\frac{1}{R_p} + i\omega C_p\)</span> 逐项匹配：</p>
+<div class="math-display">\[Y = \frac{1}{R_s - \frac{i}{\omega C_s}} = \frac{R_s + \frac{i}{\omega C_s}}{R_s^2 + \frac{1}{\omega^2 C_s^2}} = \frac{\omega^2 R_s C_s^2}{1+\omega^2 R_s^2 C_s^2} + i\omega\frac{C_s}{1+\omega^2 R_s^2 C_s^2},\]</div>
+<p>故得等效并联元件：</p>
+<div class="math-display">\[R_p = R_s\left(1 + \frac{1}{\omega^2 R_s^2 C_s^2}\right) = \frac{1+\omega^2 R_s^2 C_s^2}{\omega^2 R_s C_s^2}, \qquad C_p = \frac{C_s}{1+\omega^2 R_s^2 C_s^2}.\]</div>
+<p><strong>(3)</strong> 接回 <span class="math-inline">\(R_L\)</span>，诺顿电路给出 <span class="math-inline">\(V_L = \frac{I_N}{Y + 1/R_L} = \frac{V_0/z_{\text{eff}}}{1/z_{\text{eff}} + 1/R_L} = V_0\frac{R_L}{R_L + R_s + 1/(i\omega C_s)}\)</span>，与原电路直接分压结果一致。</p>
+</details>
+
+<h3 id="习题-6：半无限-LC-梯形网络的平均输入功率（HW11-2026-Q4-HW12-2022-Q4）"><a href="#习题-6：半无限-LC-梯形网络的平均输入功率（HW11-2026-Q4-HW12-2022-Q4）" class="headerlink" title="习题 6：半无限 LC 梯形网络的平均输入功率（HW11_2026 Q4 &amp; HW12_2022 Q4）"></a>习题 6：半无限 LC 梯形网络的平均输入功率（HW11_2026 Q4 &amp; HW12_2022 Q4）</h3><p>对截止角频率 <span class="math-inline">\(\omega_0 = 2/\sqrt{LC}\)</span> 的半无限 <span class="math-inline">\(LC\)</span> 低通梯形网络输入 <span class="math-inline">\(\mathcal{E}(t)=V_0\cos\omega t\)</span>，分 <span class="math-inline">\(\omega&lt;\omega_0\)</span> 与 <span class="math-inline">\(\omega&gt;\omega_0\)</span> 计算平均功率 <span class="math-inline">\(\langle P\rangle\)</span>。</p>
+<details>
+<summary>展开解答</summary>
+
+<p>在通带 <span class="math-inline">\(\omega&lt;\omega_0\)</span> 内，<span class="math-inline">\(z_0 = \sqrt{\frac{L}{C} - \frac{\omega^2 L^2}{4}} + \frac{i\omega L}{2}\)</span>，注意到 <span class="math-inline">\(|z_0|^2 = \frac{L}{C}\)</span> 与 <span class="math-inline">\(\omega\)</span> 无关！因此：</p>
+<div class="math-display">\[\langle P\rangle = \frac{1}{2}V_0^2\frac{\operatorname{Re}(z_0)}{|z_0|^2} = \frac{V_0^2}{2}\sqrt{\frac{C}{L}}\sqrt{1 - \left(\frac{\omega}{\omega_0}\right)^2} \quad (\omega &lt; \omega_0).\]</div>
+<p>在阻带 <span class="math-inline">\(\omega\ge\omega_0\)</span> 内，<span class="math-inline">\(z_0\)</span> 为纯虚数，故 <span class="math-inline">\(\operatorname{Re}(z_0)=0 \implies \langle P\rangle = 0\)</span>。通带中无耗 <span class="math-inline">\(LC\)</span> 网络之所以能吸收非零平均功率，是因为能量以行波形式沿半无限网络不断传向无穷远而永不反射。</p>
+</details>
+
+<h3 id="习题-7：无耗传输线参数、反射系数与四分之一波长阻抗变换器（HW11-2026-Q5-Q6）"><a href="#习题-7：无耗传输线参数、反射系数与四分之一波长阻抗变换器（HW11-2026-Q5-Q6）" class="headerlink" title="习题 7：无耗传输线参数、反射系数与四分之一波长阻抗变换器（HW11_2026 Q5 &amp; Q6）"></a>习题 7：无耗传输线参数、反射系数与四分之一波长阻抗变换器（HW11_2026 Q5 &amp; Q6）</h3><p>(A) <span class="math-inline">\(L_0=250\text{ nH/m},\,C_0=100\text{ pF/m}\)</span>，求 <span class="math-inline">\(v,z_0\)</span> 及 <span class="math-inline">\(f=100\text{ MHz}\)</span> 时的 <span class="math-inline">\(\lambda\)</span>。(B) 长为 <span class="math-inline">\(\ell\)</span>、特性阻抗 <span class="math-inline">\(z_0\)</span> 的无耗线接负载 <span class="math-inline">\(R_L\)</span>，<span class="math-inline">\(V(x)=V_+ e^{-ik(x-\ell)}+V_- e^{ik(x-\ell)}\)</span>，求 <span class="math-inline">\(I(x)\)</span>、反射系数 <span class="math-inline">\(\Gamma\)</span>、平均功率 <span class="math-inline">\(\langle P\rangle\)</span>，证明 <span class="math-inline">\(\ell=\lambda/4\)</span> 时 <span class="math-inline">\(z_{\text{in}}=z_0^2/R_L\)</span>，并求匹配 <span class="math-inline">\(100\,\Omega\)</span> 到 <span class="math-inline">\(50\,\Omega\)</span> 所需的 <span class="math-inline">\(z_0\)</span>。</p>
+<details>
+<summary>展开解答</summary>
+
+<p><strong>(A)</strong> <span class="math-inline">\(v = \frac{1}{\sqrt{L_0 C_0}} = 2.0\times 10^8\text{ m/s}\)</span>，<span class="math-inline">\(z_0 = \sqrt{\frac{L_0}{C_0}} = 50\,\Omega\)</span>，<span class="math-inline">\(\lambda = \frac{v}{f} = 2.0\text{ m}\)</span>。</p>
+<p><strong>(B)(1)</strong> 由 <span class="math-inline">\(\frac{\mathrm{d}V}{\mathrm{d}x} = -i\omega L_0 I(x)\)</span> 与 <span class="math-inline">\(\frac{k}{\omega L_0}=\frac{1}{z_0}\)</span> 得</p>
+<div class="math-display">\[I(x) = \frac{1}{z_0}\left(V_+ e^{-ik(x-\ell)} - V_- e^{ik(x-\ell)}\right).\]</div>
+<p>在 <span class="math-inline">\(x=\ell\)</span> 处代入 <span class="math-inline">\(V(\ell)=R_L I(\ell)\)</span>：<span class="math-inline">\(V_+ + V_- = \frac{R_L}{z_0}(V_+ - V_-)\)</span>，解得电压反射系数：</p>
+<div class="math-display">\[\Gamma = \frac{V_-}{V_+} = \frac{R_L - z_0}{R_L + z_0}.\]</div>
+<p><strong>(2)</strong> 记 <span class="math-inline">\(\phi=k(x-\ell)\)</span>，则 <span class="math-inline">\(V(x)I^*(x) = \frac{1}{z_0}\left(|V_+|^2 - |V_-|^2 + 2i\operatorname{Im}(V_- V_+^* e^{2i\phi})\right)\)</span>，取实部得与 <span class="math-inline">\(x\)</span> 无关的平均传输功率：</p>
+<div class="math-display">\[\langle P\rangle = \frac{1}{2}\operatorname{Re}(V I^*) = \frac{|V_+|^2 - |V_-|^2}{2z_0} = \frac{|V_+|^2}{2z_0}(1 - |\Gamma|^2).\]</div>
+<p>负载吸收功率占比为 <span class="math-inline">\(1-|\Gamma|^2 = \frac{4R_L z_0}{(R_L+z_0)^2}\)</span>；当 <span class="math-inline">\(R_L = z_0\)</span>（阻抗匹配）时 <span class="math-inline">\(\Gamma=0\)</span>，无反射。</p>
+<p><strong>(3)</strong> 当 <span class="math-inline">\(\ell=\lambda/4\)</span> 时 <span class="math-inline">\(k\ell=\pi/2\)</span>，<span class="math-inline">\(e^{\pm ik\ell}=\pm i\)</span>，故 <span class="math-inline">\(V(0)=i(V_+-V_-)\)</span>、<span class="math-inline">\(I(0)=\frac{i}{z_0}(V_++V_-)\)</span>，从而</p>
+<div class="math-display">\[z_{\text{in}} = \frac{V(0)}{I(0)} = z_0\frac{1-\Gamma}{1+\Gamma} = \frac{z_0^2}{R_L}.\]</div>
+<p>为匹配 <span class="math-inline">\(R_L=100\,\Omega\)</span> 到 <span class="math-inline">\(z_{\text{in}}=50\,\Omega\)</span> 馈线，需 <span class="math-inline">\(z_0 = \sqrt{50\times 100} = 50\sqrt{2}\,\Omega \approx 70.71\,\Omega\)</span>。</p>
+</details>
+
+<h3 id="习题-8：含感应电动势的修正基尔霍夫网格与互感互易性（HW12-2022-Q6-Q7）"><a href="#习题-8：含感应电动势的修正基尔霍夫网格与互感互易性（HW12-2022-Q6-Q7）" class="headerlink" title="习题 8：含感应电动势的修正基尔霍夫网格与互感互易性（HW12_2022 Q6 &amp; Q7）"></a>习题 8：含感应电动势的修正基尔霍夫网格与互感互易性（HW12_2022 Q6 &amp; Q7）</h3><p>(A) 边长 <span class="math-inline">\(a\)</span> 的细金属正方形框（电阻率 <span class="math-inline">\(\rho\)</span>、截面积 <span class="math-inline">\(S\)</span>）置于垂直磁场 <span class="math-inline">\(B_0\)</span> 中，距左边 <span class="math-inline">\(a/4\)</span> 处跨接同材质金属棒 <span class="math-inline">\(PP_1\)</span>；磁场以速率 <span class="math-inline">\(k=\mathrm{d}B/\mathrm{d}t\)</span> 突变时，求 <span class="math-inline">\(PP_1\)</span> 所受安培力。(B) 半径 <span class="math-inline">\(a\ll b\)</span> 的同轴平行大小圆环相距 <span class="math-inline">\(z\)</span>，分别求 <span class="math-inline">\(\Phi_{12},\Phi_{21}\)</span> 并验证 <span class="math-inline">\(M_{12}=M_{21}\)</span>。</p>
+<details>
+<summary>展开解答</summary>
+
+<p><strong>(A)</strong> 记单边电阻 <span class="math-inline">\(r=\rho a/S\)</span>。左、右回路面积为 <span class="math-inline">\(S_1=\frac{a^2}{4},S_2=\frac{3a^2}{4}\)</span>，外框电阻为 <span class="math-inline">\(R_1=\frac{3}{2}r,R_2=\frac{5}{2}r\)</span>，中棒电阻 <span class="math-inline">\(R_m=r\)</span>。设 <span class="math-inline">\(\mathbf{B}_0\)</span> 向里且 <span class="math-inline">\(k&gt;0\)</span>，逆时针网孔电流 <span class="math-inline">\(I_1,I_2\)</span> 满足修正 KVL：</p>
+<div class="math-display">\[\frac{5}{2}rI_1 - rI_2 = \frac{1}{4}ka^2, \qquad -rI_1 + \frac{7}{2}rI_2 = \frac{3}{4}ka^2.\]</div>
+<p>解得 <span class="math-inline">\(rI_1 = \frac{13}{62}ka^2\)</span>、<span class="math-inline">\(rI_2 = \frac{17}{62}ka^2\)</span>，故中棒向下净电流 <span class="math-inline">\(I_{\text{bar}} = I_2 - I_1 = \frac{2ka^2}{31r} = \frac{2kaS}{31\rho}\)</span>，所受安培力大小为</p>
+<div class="math-display">\[F = I_{\text{bar}} a B_0 = \frac{2ka^2 B_0 S}{31\rho}.\]</div>
+<p>当 <span class="math-inline">\(kB_0&gt;0\)</span>（磁场增强）时，方向指向右侧（大面积回路&#x2F;正方形中心）；当 <span class="math-inline">\(kB_0&lt;0\)</span> 时反向指向左侧近边。</p>
+<p><strong>(B)</strong> 大环通 <span class="math-inline">\(I\)</span> 在轴线上产生 <span class="math-inline">\(B_z = \frac{\mu_0 I b^2}{2(b^2+z^2)^{3/2}}\)</span>，故 <span class="math-inline">\(\Phi_{12} = \pi a^2 B_z = \frac{\mu_0\pi a^2 b^2 I}{2(b^2+z^2)^{3/2}}\)</span>。反之，小环视为磁偶极子 <span class="math-inline">\(m=I\pi a^2\)</span>，在大环平面柱径 <span class="math-inline">\(s\)</span> 处 <span class="math-inline">\(B_z = \frac{\mu_0 m}{4\pi}\left[\frac{3z^2}{(s^2+z^2)^{5/2}} - \frac{1}{(s^2+z^2)^{3/2}}\right]\)</span>，令 <span class="math-inline">\(u=s^2+z^2\)</span> 积分：</p>
+<div class="math-display">\[\Phi_{21} = \int_0^b B_z\cdot 2\pi s\,\mathrm{d}s = \frac{\mu_0 m}{2}\left[\frac{u-z^2}{u^{3/2}}\right]_{z^2}^{b^2+z^2} = \frac{\mu_0\pi a^2 b^2 I}{2(b^2+z^2)^{3/2}} = \Phi_{12},\]</div>
+<p>严格验证 <span class="math-inline">\(M_{12} = M_{21} = \frac{\mu_0\pi a^2 b^2}{2(b^2+z^2)^{3/2}}\)</span>。</p>
+</details>
+
+<hr>
+<h2 id="9-常见解题技巧与易错点"><a href="#9-常见解题技巧与易错点" class="headerlink" title="9. 常见解题技巧与易错点"></a>9. 常见解题技巧与易错点</h2><ol>
+<li><strong>球面波拉普拉斯算符别漏 <span class="math-inline">\(\frac{2}{r}\partial_r\)</span></strong>：先转化为 <span class="math-inline">\(u=r\Psi\)</span> 解一维波动方程，最后再除以 <span class="math-inline">\(r\)</span>。</li>
+<li><strong>复相量时间因子统一</strong>：本课程采用 <span class="math-inline">\(e^{+i\omega t}\)</span>，故 <span class="math-inline">\(Z_L=+i\omega L\)</span>、<span class="math-inline">\(Z_C=\frac{1}{i\omega C}\)</span>、右行波 <span class="math-inline">\(e^{i(\omega t-kx)}\)</span>，切勿与工程 <span class="math-inline">\(e^{-j\omega t}\)</span> 混用。</li>
+<li><strong>平均功率的 <span class="math-inline">\(1/2\)</span> 与共轭</strong>：采用峰值相量时 <span class="math-inline">\(\langle P\rangle = \frac{1}{2}\operatorname{Re}(\tilde{V}\tilde{I}^*)\)</span>，切勿漏掉 <span class="math-inline">\(1/2\)</span> 或复共轭号。</li>
+<li><strong>无限梯形网络物理根判据</strong>：通带选 <span class="math-inline">\(\operatorname{Re}(z_0)&gt;0\)</span>（无源吸收功率）；阻带检验 <span class="math-inline">\(|\alpha|=|1-z_1/z_0|&lt;1\)</span> 选出衰减分支。</li>
+<li><strong>非局域磁场穿透回路</strong>：须将 KVL 修正为 <span class="math-inline">\(\sum I_j R_j = -\frac{\mathrm{d}\Phi_B}{\mathrm{d}t}\)</span>。</li>
+</ol>
+<h2 id="10-本讲核心公式速查"><a href="#10-本讲核心公式速查" class="headerlink" title="10. 本讲核心公式速查"></a>10. 本讲核心公式速查</h2><table>
+<thead>
+<tr>
+<th align="left">主题</th>
+<th align="left">核心公式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">球对称波动方程与通解</td>
+<td align="left"><span class="math-inline">\(\dfrac{1}{r}\dfrac{\partial^2(r\Psi)}{\partial r^2}=\dfrac{1}{c^2}\dfrac{\partial^2\Psi}{\partial t^2},\quad \Psi(r,t)=\dfrac{f(t-r/c)}{r}+\dfrac{g(t+r/c)}{r}\)</span></td>
+</tr>
+<tr>
+<td align="left">推迟势通解</td>
+<td align="left"><span class="math-inline">\(\phi(\mathbf{r}_1,t)=\dfrac{1}{4\pi\varepsilon_0}\int\dfrac{\rho(\mathbf{r}_2,t-r_{12}/c)}{r_{12}}\,\mathrm{d}V_2,\ \mathbf{A}(\mathbf{r}_1,t)=\dfrac{\mu_0}{4\pi}\int\dfrac{\mathbf{j}(\mathbf{r}_2,t-r_{12}/c)}{r_{12}}\,\mathrm{d}V_2\)</span></td>
+</tr>
+<tr>
+<td align="left">集总元件复阻抗</td>
+<td align="left"><span class="math-inline">\(Z_R=R,\quad Z_L=i\omega L,\quad Z_C=\dfrac{1}{i\omega C}=-\dfrac{i}{\omega C}\)</span></td>
+</tr>
+<tr>
+<td align="left">戴维南与诺顿等效</td>
+<td align="left"><span class="math-inline">\(V_{AB}=\mathcal{E}_{\text{eff}}-IZ_{\text{eff}},\quad I=I_N-\dfrac{V_{AB}}{Z_{\text{eff}}},\quad I_N=\dfrac{\mathcal{E}_{\text{eff}}}{Z_{\text{eff}}}\)</span></td>
+</tr>
+<tr>
+<td align="left">平均功率与 RLC 谐振</td>
+<td align="left"><span class="math-inline">\(\langle P\rangle=\dfrac{1}{2}\operatorname{Re}(\tilde{V}\tilde{I}^*)=\dfrac{1}{2}|\tilde{I}|^2 R,\quad \omega_0=\dfrac{1}{\sqrt{LC}},\quad Q_{\text{ser}}=\dfrac{1}{R}\sqrt{\dfrac{L}{C}}\)</span></td>
+</tr>
+<tr>
+<td align="left">半无限梯形网络</td>
+<td align="left"><span class="math-inline">\(z_0=\dfrac{z_1}{2}\pm\sqrt{\dfrac{z_1^2}{4}+z_1 z_2},\quad \alpha=\dfrac{z_0-z_1}{z_0},\quad \omega_{0,\text{LP}}=\dfrac{2}{\sqrt{LC}}\)</span></td>
+</tr>
+<tr>
+<td align="left">传输线电报方程与参数</td>
+<td align="left"><span class="math-inline">\(\dfrac{\partial V}{\partial x}=-L_0\dfrac{\partial I}{\partial t},\ \dfrac{\partial I}{\partial x}=-C_0\dfrac{\partial V}{\partial t},\ v=\dfrac{1}{\sqrt{L_0 C_0}},\ Z_0=\sqrt{\dfrac{L_0}{C_0}}\)</span></td>
+</tr>
+<tr>
+<td align="left">同轴线与反射&#x2F;匹配</td>
+<td align="left"><span class="math-inline">\(Z_0=\dfrac{\ln(b/a)}{2\pi\varepsilon_0 c},\quad \Gamma=\dfrac{R_L-Z_0}{R_L+Z_0},\quad z_{\text{in}}(\lambda/4)=\dfrac{Z_0^2}{R_L}\)</span></td>
+</tr>
+</tbody></table>
+
+      
+    </div>
+    <footer class="article-footer">
+      <button type="button" data-url="https://mars-dingdang.github.io/notes/phys2/12/" data-id="cuidpi9TSTZgXkwUw4YxvdtwR" data-title="PHYS2 12: 球面波与交流电路 (Spherical Waves &amp; AC Circuits)" class="article-share-link"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#arrow-up-right"></use></svg>
+<span>Share</span></button>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/AC-Circuits/" rel="tag">AC Circuits</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Electromagnetism/" rel="tag">Electromagnetism</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Lecture-Notes/" rel="tag">Lecture Notes</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Spherical-Waves/" rel="tag">Spherical Waves</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Transmission-Lines/" rel="tag">Transmission Lines</a></li></ul>
+
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+    <a href="/notes/phys2/13/" id="article-nav-newer" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">Newer</strong>
+      <div class="article-nav-title">
+        
+          PHYS2 13: 谐振腔 (Cavity Resonators)
+        
+      </div>
+    </a>
+  
+  
+    <a href="/notes/phys2/11/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">Older</strong>
+      <div class="article-nav-title">PHYS2 11: 麦克斯韦方程组与电磁波 (Maxwell&#39;s Equations &amp; EM Waves)</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+
+
+<section id="comments" class="giscus-comments">
+  <div class="comments-heading">
+    <span>Discussion</span>
+    <h2>Comments</h2>
+    <p>Sign in with GitHub to join the conversation.</p>
+  </div>
+  
+    <script src="https://giscus.app/client.js"
+      data-repo="Mars-Dingdang/Mars-Dingdang.github.io"
+      data-repo-id="R_kgDOTJkbMw"
+      data-category="Announcements"
+      data-category-id="DIC_kwDOTJkbM84DAxF_"
+      data-mapping="pathname"
+      data-strict="0"
+      data-reactions-enabled="1"
+      data-emit-metadata="0"
+      data-input-position="bottom"
+      data-theme="preferred_color_scheme"
+      data-lang="en"
+      data-loading="lazy"
+      crossorigin="anonymous"
+      async>
+    </script>
+  
+</section>
+
+
+  </div>
+  <aside class="article-reader-side" aria-label="Article navigation" hidden>
+    <div class="article-outline tex2jax_ignore" id="article-outline">
+      <header>
+        <h2>On this page</h2>
+        <button type="button" class="outline-collapse" aria-label="Collapse article navigation" aria-controls="article-outline-content" aria-expanded="true">
+          <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#arrow-right"></use></svg>
+
+        </button>
+        <button type="button" class="outline-close" aria-label="Close contents">
+          <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#close"></use></svg>
+
+        </button>
+      </header>
+      <div class="outline-jump" aria-label="Jump within article navigation" role="group" hidden></div>
+      <div class="article-outline-content" id="article-outline-content">
+        <nav aria-label="Section headings">
+          <ol class="outline-headings"></ol>
+        </nav>
+        <section class="outline-media" data-outline-media="figures" hidden>
+          <h3>Figures</h3>
+          <ol></ol>
+        </section>
+        <section class="outline-media" data-outline-media="tables" hidden>
+          <h3>Tables</h3>
+          <ol></ol>
+        </section>
+      </div>
+    </div>
+  </aside>
+  <button type="button" class="outline-trigger" aria-controls="article-outline-dialog" aria-expanded="false" hidden>
+    <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#notes"></use></svg>
+<span>Contents</span>
+  </button>
+  <dialog class="article-outline-dialog" id="article-outline-dialog" aria-label="Article contents"></dialog>
+</div>
+<script defer src="/js/article-outline.js"></script>
+</div>
+          </div>
+          <footer id="footer">
+  
+  <div class="outer footer-outer">
+    <div class="footer-card">
+      <div id="footer-info" class="inner">
+        
+        <span>&copy; 2026 Mars Dingdang</span>
+        <span>Powered by <a href="https://hexo.io/" target="_blank">Hexo</a></span>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        
+          <a href="/">Home</a>
+        
+          <a href="/notes/">Notes</a>
+        
+          <a href="/research/">Research</a>
+        
+          <a href="/projects/">Projects</a>
+        
+          <a href="/archives/">Archives</a>
+        
+          <a href="/tags/">Tags</a>
+        
+          <a href="/categories/">Categories</a>
+        
+          <a href="/friends/">Friends</a>
+        
+          <a href="/about/">About</a>
+        
+      </nav>
+    </div>
+  </div>
+</footer>
+
+        </main>
+      </div>
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/notes/" class="mobile-nav-link">Notes</a>
+  
+    <a href="/research/" class="mobile-nav-link">Research</a>
+  
+    <a href="/projects/" class="mobile-nav-link">Projects</a>
+  
+    <a href="/archives/" class="mobile-nav-link">Archives</a>
+  
+    <a href="/tags/" class="mobile-nav-link">Tags</a>
+  
+    <a href="/categories/" class="mobile-nav-link">Categories</a>
+  
+    <a href="/friends/" class="mobile-nav-link">Friends</a>
+  
+    <a href="/about/" class="mobile-nav-link">About</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>

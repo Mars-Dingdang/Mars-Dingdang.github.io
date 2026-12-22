@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>PHYS2 11: 麦克斯韦方程组与电磁波 (Maxwell&#39;s Equations &amp; EM Waves) | Mars Dingdang</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="逐步推导位移电流与麦克斯韦方程组、洛伦兹规范下的电磁势波动方程、自由空间平面电磁波横波性质与 Poynting 能量动量定理，含例题与习题详解。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="PHYS2 11: 麦克斯韦方程组与电磁波 (Maxwell&#39;s Equations &amp; EM Waves)">
+<meta property="og:url" content="https://mars-dingdang.github.io/notes/phys2/11/index.html">
+<meta property="og:site_name" content="Mars Dingdang">
+<meta property="og:description" content="逐步推导位移电流与麦克斯韦方程组、洛伦兹规范下的电磁势波动方程、自由空间平面电磁波横波性质与 Poynting 能量动量定理，含例题与习题详解。">
+<meta property="og:locale">
+<meta property="og:image" content="https://mars-dingdang.github.io/images/posts/phys2-11/figure.png">
+<meta property="article:published_time" content="2026-12-22T18:11:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T18:09:17.694Z">
+<meta property="article:author" content="Mars Dingdang">
+<meta property="article:tag" content="Electromagnetic Waves">
+<meta property="article:tag" content="Electromagnetism">
+<meta property="article:tag" content="Lecture Notes">
+<meta property="article:tag" content="Maxwell Equations">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://mars-dingdang.github.io/images/posts/phys2-11/figure.png">
+  
+  
+    <link rel="icon" href="data:,">
+  
+  <script>
+    (function(){
+      try {
+        var saved = localStorage.getItem('theme-mode');
+        var mode = saved || 'dark';
+        document.documentElement.setAttribute('data-theme', mode);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+    <script>
+      window.MathJax = {
+        loader: {
+          load: ['[tex]/ams']
+        },
+        tex: {
+          packages: {'[+]': ['ams']},
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          displayMath: [['$$', '$$'], ['\\[', '\\]']],
+          processEscapes: true,
+          processEnvironments: true,
+          tags: 'all'
+        },
+        options: {
+          skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+        },
+        svg: {
+          displayAlign: 'center',
+          fontCache: 'global'
+        }
+      };
+    </script>
+    <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+<body class="is-inner is-post">
+  
+  <div id="container">
+    <div id="wrap">
+      <button class="mobile-rail-toggle" type="button" aria-label="Open sidebar menu" aria-controls="site-rail" aria-expanded="false">
+        <span class="rail-open-icon"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#menu"></use></svg>
+</span>
+        <span class="rail-close-icon"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#close"></use></svg>
+</span>
+        <span class="mobile-rail-toggle-text">Menu</span>
+      </button>
+      <div class="mobile-rail-backdrop" hidden></div>
+      <div class="site-shell">
+        <aside id="site-rail" class="site-rail">
+          <a class="rail-avatar" href="/" aria-label="Mars Dingdang">
+            <img src="/images/avatar.jpg" alt="">
+          </a>
+          <div class="rail-username">Mars-Dingdang</div>
+          <div class="rail-tagline">Learning in public. Notes on code, systems, and building.</div>
+          <div class="rail-stats">
+            <a href="/archives/"><strong>33</strong><span>Posts</span></a>
+            <a href="/tags/"><strong>68</strong><span>Tags</span></a>
+            <a href="/categories/"><strong>7</strong><span>Categories</span></a>
+          </div>
+          <div class="rail-profile" aria-label="Profile details">
+            <div><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#school"></use></svg>
+<span>IIIS, Tsinghua University</span></div>
+            <div><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#clock"></use></svg>
+<span id="rail-time" data-timezone-label="UTC +8"></span></div>
+            <a href="mailto:dst25@mails.tsinghua.edu.cn"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#mail"></use></svg>
+<span>dst25@mails.tsinghua.edu.cn</span></a>
+          </div>
+          <nav class="rail-nav" aria-label="Primary">
+            
+            
+              
+              <a class="rail-nav-link" href="/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#home"></use></svg>
+
+                <span>Home</span>
+              </a>
+            
+              
+              <a class="rail-nav-link is-active" href="/notes/" aria-current="location">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#notes"></use></svg>
+
+                <span>Notes</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/research/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#research"></use></svg>
+
+                <span>Research</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/projects/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#code"></use></svg>
+
+                <span>Projects</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/archives/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#archive"></use></svg>
+
+                <span>Archives</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/tags/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#tag"></use></svg>
+
+                <span>Tags</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/categories/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#layers"></use></svg>
+
+                <span>Categories</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/friends/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#users"></use></svg>
+
+                <span>Friends</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/about/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#user"></use></svg>
+
+                <span>About</span>
+              </a>
+            
+          </nav>
+          <div class="rail-controls">
+            <a class="rail-github" target="_blank" rel="noopener" href="https://github.com/Mars-Dingdang"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#github"></use></svg>
+<span>GitHub</span></a>
+            <button class="theme-toggle" type="button" aria-label="Light mode" aria-pressed="false" title="Switch to light mode">
+              <span class="theme-icon-sun"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#sun"></use></svg>
+</span>
+              <span class="theme-icon-moon"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#moon"></use></svg>
+</span>
+            </button>
+          </div>
+          <div class="rail-search">
+            <form class="search-form" action="/search/" role="search">
+              <input class="search-form-input" type="search" name="q" placeholder="Search posts" aria-label="Search posts from sidebar" required>
+              <button class="search-form-submit" type="submit" aria-label="Search"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#search"></use></svg>
+</button>
+            </form>
+          </div>
+        </aside>
+        <main class="site-main">
+          <div class="outer">
+            <div id="main"><div class="article-reader" data-article-reader>
+  <div class="article-reader-body">
+    <article id="post-phys2-11" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  
+  
+    <nav class="course-breadcrumb" aria-label="Course">
+      <a href="/notes/#phys2">General Physics II</a>
+      <span aria-hidden="true">/</span><span>Lecture 11</span>
+    </nav>
+  
+  <div class="article-meta">
+    <a href="/notes/phys2/11/" class="article-date">
+  <time class="dt-published" datetime="2026-12-22T18:11:00.000Z" itemprop="datePublished">2026-12-23</time>
+</a>
+    
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/General-Physics-II/">General Physics II</a>
+  </div>
+
+
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header" lang="zh">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      PHYS2 11: 麦克斯韦方程组与电磁波 (Maxwell&#39;s Equations &amp; EM Waves)
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody" lang="zh">
+      
+        <p>本文整理自 General Physics II（参考 <em>The Feynman Lectures on Physics, Vol. II</em>）第 11 周课件与对应作业（HW11 &#x2F; HW10）。我们将从磁场能量密度出发，完整推导麦克斯韦位移电流、洛伦兹规范下的电磁势波动方程、自由空间平面电磁波的横波结构与偏振、坡印廷（Poynting）能量与动量定理，并附全部经典例题与习题分步详解。</p>
+<p><img src="/images/posts/phys2-11/figure.png" alt="平面电磁波横向结构与 Poynting 矢量"></p>
+<h2 id="1-复习与磁场能量密度"><a href="#1-复习与磁场能量密度" class="headerlink" title="1. 复习与磁场能量密度"></a>1. 复习与磁场能量密度</h2><p>在进入麦克斯韦方程组之前，先回顾静磁学与法拉第电磁感应的核心结果：</p>
+<ul>
+<li><strong>磁偶极子受力与能量</strong>：外磁场 <span class="math-inline">\(\mathbf{B}\)</span> 中磁偶极子 <span class="math-inline">\(\boldsymbol{\mu}\)</span> 的机械势能为 <span class="math-inline">\(U_{\text{mech}} = -\boldsymbol{\mu}\cdot\mathbf{B}\)</span>，合力为 <span class="math-inline">\(\mathbf{F} = \nabla(\boldsymbol{\mu}\cdot\mathbf{B})\)</span>；若计及维持电流恒定的电源做功，总能量为 <span class="math-inline">\(U_{\text{total}} = +\boldsymbol{\mu}\cdot\mathbf{B}\)</span>（参见 Feynman Vol. II 第 15 章）。</li>
+<li><strong>Aharonov–Bohm 量子相位</strong>：带电粒子沿路径运动积累纯量子力学的磁相位 <span class="math-inline">\(\delta_{\text{mag}} = \frac{q}{\hbar}\int_{\text{trajectory}}\mathbf{A}\cdot\mathrm{d}\mathbf{s}\)</span>。</li>
+<li><strong>法拉第定律与电感</strong>：<span class="math-inline">\(\mathcal{E} = -\frac{\mathrm{d}\Phi_B}{\mathrm{d}t}\)</span>，<span class="math-inline">\(\nabla\times\mathbf{E} = -\frac{\partial\mathbf{B}}{\partial t}\)</span>，洛伦兹力 <span class="math-inline">\(\mathbf{F} = q(\mathbf{E} + \mathbf{v}\times\mathbf{B})\)</span>；互感 <span class="math-inline">\(M = \frac{\mu_0}{4\pi}\oint_1\oint_2\frac{\mathrm{d}\mathbf{s}_1\cdot\mathrm{d}\mathbf{s}_2}{r_{12}}\)</span>，自感 <span class="math-inline">\(L = 2U/I^2\)</span>，双回路磁能 <span class="math-inline">\(U = \frac{1}{2}L_1 I_1^2 + \frac{1}{2}L_2 I_2^2 + M I_1 I_2\)</span>。</li>
+</ul>
+<h3 id="磁场能量密度的严格推导"><a href="#磁场能量密度的严格推导" class="headerlink" title="磁场能量密度的严格推导"></a>磁场能量密度的严格推导</h3><p>类比静电能 <span class="math-inline">\(U_{\text{elec}} = \frac{1}{2}\int \rho\phi\,\mathrm{d}V = \frac{\varepsilon_0}{2}\int E^2\,\mathrm{d}V\)</span>，稳恒局域电流的磁能为 <span class="math-inline">\(U_{\text{mag}} = \frac{1}{2}\int \mathbf{j}\cdot\mathbf{A}\,\mathrm{d}V\)</span>。代入静磁安培环路定理 <span class="math-inline">\(\nabla\times\mathbf{B} = \mu_0\mathbf{j}\)</span> 与矢量恒等式</p>
+<div class="math-display">\[\nabla\cdot(\mathbf{B}\times\mathbf{A}) = (\nabla\times\mathbf{B})\cdot\mathbf{A} - (\nabla\times\mathbf{A})\cdot\mathbf{B},\]</div>
+<p>在半径 <span class="math-inline">\(R\to\infty\)</span> 的大球 <span class="math-inline">\(V\)</span> 上积分并利用 <span class="math-inline">\(\nabla\times\mathbf{A} = \mathbf{B}\)</span> 与散度定理：</p>
+<div class="math-display">\[U_{\text{mag}} = \frac{1}{2\mu_0}\int_V \bigl[\nabla\cdot(\mathbf{B}\times\mathbf{A}) + (\nabla\times\mathbf{A})\cdot\mathbf{B}\bigr]\,\mathrm{d}V = \frac{1}{2\mu_0}\oint_{\partial V}(\mathbf{B}\times\mathbf{A})\cdot\mathrm{d}\mathbf{S} + \frac{1}{2\mu_0}\int_V B^2\,\mathrm{d}V.\]</div>
+<p>由于电流局域在有限空间内，无穷远处至少满足 <span class="math-inline">\(|\mathbf{B}|\sim r^{-2}\)</span>、<span class="math-inline">\(|\mathbf{A}|\sim r^{-1}\)</span>，而面积元 <span class="math-inline">\(\mathrm{d}S\sim R^2\)</span>，故边界面积分按 <span class="math-inline">\(R^{-1}\to 0\)</span> 消失。由此得到磁场能量密度：</p>
+<div class="math-display">\[U_{\text{mag}} = \frac{1}{2\mu_0}\int B^2\,\mathrm{d}V, \qquad u_m = \frac{B^2}{2\mu_0}.\]</div>
+<hr>
+<h2 id="2-位移电流与完整的麦克斯韦方程组"><a href="#2-位移电流与完整的麦克斯韦方程组" class="headerlink" title="2. 位移电流与完整的麦克斯韦方程组"></a>2. 位移电流与完整的麦克斯韦方程组</h2><h3 id="2-1-旧安培定律与电荷守恒的矛盾"><a href="#2-1-旧安培定律与电荷守恒的矛盾" class="headerlink" title="2.1 旧安培定律与电荷守恒的矛盾"></a>2.1 旧安培定律与电荷守恒的矛盾</h3><p>麦克斯韦之前，安培环路定理写作 <span class="math-inline">\(\nabla\times\mathbf{B} = \mu_0\mathbf{j}\)</span>。对两边取散度，由矢量恒等式 <span class="math-inline">\(\nabla\cdot(\nabla\times\mathbf{B})\equiv 0\)</span> 得到：</p>
+<div class="math-display">\[0 = \nabla\cdot(\nabla\times\mathbf{B}) = \mu_0\nabla\cdot\mathbf{j} \implies \nabla\cdot\mathbf{j} = 0.\]</div>
+<p>这与普遍的电荷守恒定律（连续性方程）</p>
+<div class="math-display">\[\nabla\cdot\mathbf{j} + \frac{\partial\rho}{\partial t} = 0\]</div>
+<p>在含时情形（<span class="math-inline">\(\frac{\partial\rho}{\partial t}\ne 0\)</span>）下直接矛盾！</p>
+<h3 id="2-2-位移电流的推导与引入"><a href="#2-2-位移电流的推导与引入" class="headerlink" title="2.2 位移电流的推导与引入"></a>2.2 位移电流的推导与引入</h3><p>将高斯定律 <span class="math-inline">\(\rho = \varepsilon_0\nabla\cdot\mathbf{E}\)</span> 代入连续性方程并交换时空求导次序：</p>
+<div class="math-display">\[\nabla\cdot\mathbf{j} + \frac{\partial}{\partial t}(\varepsilon_0\nabla\cdot\mathbf{E}) = \nabla\cdot\left(\mathbf{j} + \varepsilon_0\frac{\partial\mathbf{E}}{\partial t}\right) = 0.\]</div>
+<p>这启发麦克斯韦定义<strong>位移电流密度（Displacement Current Density）</strong> <span class="math-inline">\(\mathbf{j}_d \equiv \varepsilon_0\frac{\partial\mathbf{E}}{\partial t}\)</span>，将安培环路定理修正为<strong>安培–麦克斯韦方程</strong>：</p>
+<div class="math-display">\[\nabla\times\mathbf{B} = \mu_0\mathbf{j} + \mu_0\varepsilon_0\frac{\partial\mathbf{E}}{\partial t}.\]</div>
+<p>对其两边取散度并代入 <span class="math-inline">\(\nabla\cdot\mathbf{E}=\rho/\varepsilon_0\)</span>，恰好自动还原 <span class="math-inline">\(\nabla\cdot\mathbf{j}+\frac{\partial\rho}{\partial t}=0\)</span>。物理上，该项揭示了<strong>变化的电场同样能激发磁场</strong>。</p>
+<h3 id="2-3-完整麦克斯韦方程组汇总"><a href="#2-3-完整麦克斯韦方程组汇总" class="headerlink" title="2.3 完整麦克斯韦方程组汇总"></a>2.3 完整麦克斯韦方程组汇总</h3><table>
+<thead>
+<tr>
+<th align="left">方程</th>
+<th align="left">微分形式</th>
+<th align="left">积分形式</th>
+<th align="left">物理含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">I. 高斯定律</td>
+<td align="left"><span class="math-inline">\(\nabla\cdot\mathbf{E} = \dfrac{\rho}{\varepsilon_0}\)</span></td>
+<td align="left"><span class="math-inline">\(\displaystyle\oint_S \mathbf{E}\cdot\mathrm{d}\mathbf{S} = \frac{1}{\varepsilon_0}\int_V \rho\,\mathrm{d}V\)</span></td>
+<td align="left">电荷激发静电场</td>
+</tr>
+<tr>
+<td align="left">II. 法拉第定律</td>
+<td align="left"><span class="math-inline">\(\nabla\times\mathbf{E} = -\dfrac{\partial\mathbf{B}}{\partial t}\)</span></td>
+<td align="left"><span class="math-inline">\(\displaystyle\oint_\Gamma \mathbf{E}\cdot\mathrm{d}\mathbf{l} = -\iint_S \frac{\partial\mathbf{B}}{\partial t}\cdot\mathrm{d}\mathbf{S}\)</span></td>
+<td align="left">变化磁场激发涡旋电场</td>
+</tr>
+<tr>
+<td align="left">III. 磁高斯定律</td>
+<td align="left"><span class="math-inline">\(\nabla\cdot\mathbf{B} = 0\)</span></td>
+<td align="left"><span class="math-inline">\(\displaystyle\oint_S \mathbf{B}\cdot\mathrm{d}\mathbf{S} = 0\)</span></td>
+<td align="left">无自由磁单极子</td>
+</tr>
+<tr>
+<td align="left">IV. 安培–麦克斯韦</td>
+<td align="left"><span class="math-inline">\(\nabla\times\mathbf{B} = \mu_0\mathbf{j} + \mu_0\varepsilon_0\dfrac{\partial\mathbf{E}}{\partial t}\)</span></td>
+<td align="left"><span class="math-inline">\(\displaystyle\oint_\Gamma \mathbf{B}\cdot\mathrm{d}\mathbf{l} = \mu_0\iint_S\mathbf{j}\cdot\mathrm{d}\mathbf{S} + \mu_0\varepsilon_0\iint_S\frac{\partial\mathbf{E}}{\partial t}\cdot\mathrm{d}\mathbf{S}\)</span></td>
+<td align="left">电流与变化电场共同激发磁场</td>
+</tr>
+</tbody></table>
+<p>配合洛伦兹力 <span class="math-inline">\(\mathbf{F}=q(\mathbf{E}+\mathbf{v}\times\mathbf{B})\)</span> 与相对论动力学 <span class="math-inline">\(\frac{\mathrm{d}\mathbf{P}}{\mathrm{d}t}=\mathbf{F}\)</span>（<span class="math-inline">\(\mathbf{P}=\frac{m\mathbf{v}}{\sqrt{1-v^2/c^2}}\)</span>），构成了完整的经典电动力学框架。</p>
+<h3 id="2-4-位移电流的两个经典检验"><a href="#2-4-位移电流的两个经典检验" class="headerlink" title="2.4 位移电流的两个经典检验"></a>2.4 位移电流的两个经典检验</h3><ol>
+<li><strong>球对称径向电流</strong>：若存在径向流出电流 <span class="math-inline">\(\mathbf{j} = j(r,t)\hat{\mathbf{r}}\)</span>，半径 <span class="math-inline">\(r\)</span> 球内电荷满足 <span class="math-inline">\(\frac{\partial Q}{\partial t} = -4\pi r^2 j\)</span>。由高斯定律 <span class="math-inline">\(\mathbf{E} = \frac{Q}{4\pi\varepsilon_0 r^2}\hat{\mathbf{r}}\)</span>，故</li>
+</ol>
+<div class="math-display">\[\varepsilon_0\frac{\partial\mathbf{E}}{\partial t} = \frac{1}{4\pi r^2}\frac{\partial Q}{\partial t}\hat{\mathbf{r}} = -\mathbf{j}.\]</div>
+<p>   于是 <span class="math-inline">\(\nabla\times\mathbf{B} = \mu_0(\mathbf{j}+\varepsilon_0\partial_t\mathbf{E}) = \mathbf{0}\)</span>，结合 <span class="math-inline">\(\nabla\cdot\mathbf{B}=0\)</span> 与球对称性立得全空间 <span class="math-inline">\(\mathbf{B} = \mathbf{0}\)</span>。<br>2. <strong>充电平行板电容器</strong>：导线通入电流 <span class="math-inline">\(I = \mathrm{d}Q/\mathrm{d}t\)</span> 为电容器充电。对包围导线的回路 <span class="math-inline">\(\Gamma\)</span>：</p>
+<ul>
+<li>取截断导线的曲面 <span class="math-inline">\(S_1\)</span>：<span class="math-inline">\(\oint_\Gamma \mathbf{B}\cdot\mathrm{d}\mathbf{l} = \mu_0\iint_{S_1}\mathbf{j}\cdot\mathrm{d}\mathbf{S} = \mu_0 I\)</span>（外部 <span class="math-inline">\(\partial_t\mathbf{E}\approx 0\)</span>）。</li>
+<li>取兜过极板真空隙的曲面 <span class="math-inline">\(S_1'\)</span>：无传导电流（<span class="math-inline">\(\mathbf{j}=\mathbf{0}\)</span>），但由高斯定律电通量 <span class="math-inline">\(\Phi_E = \iint_{S_1'}\mathbf{E}\cdot\mathrm{d}\mathbf{S} = Q/\varepsilon_0\)</span>，故位移电流项给出</li>
+</ul>
+<div class="math-display">\[\mu_0\varepsilon_0\frac{\mathrm{d}}{\mathrm{d}t}\iint_{S_1'}\mathbf{E}\cdot\mathrm{d}\mathbf{S} = \mu_0\varepsilon_0\frac{\mathrm{d}}{\mathrm{d}t}\left(\frac{Q}{\varepsilon_0}\right) = \mu_0\frac{\mathrm{d}Q}{\mathrm{d}t} = \mu_0 I.\]</div>
+<p>   两曲面给出一致结果，斯托克斯定理恢复自洽！</p>
+<hr>
+<h2 id="3-突变面电流产生的行波与光速预测"><a href="#3-突变面电流产生的行波与光速预测" class="headerlink" title="3. 突变面电流产生的行波与光速预测"></a>3. 突变面电流产生的行波与光速预测</h2><p>考虑置于 <span class="math-inline">\(yz\)</span> 平面（<span class="math-inline">\(x=0\)</span>）的无限大导电薄片，<span class="math-inline">\(t=0\)</span> 时突然接通沿 <span class="math-inline">\(+y\)</span> 的均匀面电流 <span class="math-inline">\(\mathbf{K} = J\hat{\mathbf{y}}\)</span>。</p>
+<ul>
+<li>由对称性，稳态磁场为 <span class="math-inline">\(B_z = -\frac{\mu_0 J}{2}\)</span>（<span class="math-inline">\(x&gt;0\)</span>）与 <span class="math-inline">\(B_z = +\frac{\mu_0 J}{2}\)</span>（<span class="math-inline">\(x&lt;0\)</span>）。假设电磁扰动以速度 <span class="math-inline">\(v\)</span> 向 <span class="math-inline">\(\pm x\)</span> 传播，则 <span class="math-inline">\(t&gt;0\)</span> 时场分布于 <span class="math-inline">\(|x|&lt;vt\)</span> 内，波前 <span class="math-inline">\(|x|=vt\)</span> 外场为零。</li>
+<li>对 <span class="math-inline">\(x&gt;0\)</span> 一侧，在 <span class="math-inline">\(xy\)</span> 平面取跨过波前 <span class="math-inline">\(x=vt\)</span>、高为 <span class="math-inline">\(L\)</span> 的矩形回路，由法拉第定律得 <span class="math-inline">\(-E_y L = -\frac{\mathrm{d}\Phi_B}{\mathrm{d}t} = -B_z L v \implies E_y = v B_z\)</span>（大小 <span class="math-inline">\(E=Bv\)</span>；注意 <span class="math-inline">\(E_y&lt;0\)</span> 反向于面电流，电源克服反电场做功）。</li>
+<li>在 <span class="math-inline">\(xz\)</span> 平面取跨过波前 <span class="math-inline">\(x=vt\)</span>、宽为 <span class="math-inline">\(L\)</span> 的矩形回路（无传导电流），由安培–麦克斯韦定律得 <span class="math-inline">\(B_z L = \mu_0\varepsilon_0 E_y L v = \frac{1}{c^2}E_y L v \implies B = \frac{v}{c^2}E\)</span>。</li>
+<li>联立两式解得：</li>
+</ul>
+<div class="math-display">\[v = c = \frac{1}{\sqrt{\varepsilon_0\mu_0}} = 299\,792\,458\text{ m/s}, \qquad E = cB, \qquad u_e = \frac{\varepsilon_0}{2}E^2 = \frac{B^2}{2\mu_0} = u_m.\]</div>
+<p>若面电流在 <span class="math-inline">\(t=T\)</span> 时关断，由线性叠加原理（叠加反向电流 <span class="math-inline">\(-J\hat{\mathbf{y}}\)</span>），在 <span class="math-inline">\(t&gt;T\)</span> 时形成两个宽度为 <span class="math-inline">\(cT\)</span> 的独立矩形脉冲，在 <span class="math-inline">\(c(t-T)&lt;|x|&lt;ct\)</span> 处以光速 <span class="math-inline">\(c\)</span> 脱离波源向 <span class="math-inline">\(\pm x\)</span> 自由传播。</p>
+<hr>
+<h2 id="4-电磁势、规范变换与洛伦兹规范"><a href="#4-电磁势、规范变换与洛伦兹规范" class="headerlink" title="4. 电磁势、规范变换与洛伦兹规范"></a>4. 电磁势、规范变换与洛伦兹规范</h2><h3 id="4-1-电磁势与规范不变性"><a href="#4-1-电磁势与规范不变性" class="headerlink" title="4.1 电磁势与规范不变性"></a>4.1 电磁势与规范不变性</h3><ol>
+<li>由 <span class="math-inline">\(\nabla\cdot\mathbf{B}=0\)</span>，存在磁矢势 <span class="math-inline">\(\mathbf{A}\)</span> 使 <span class="math-inline">\(\mathbf{B} = \nabla\times\mathbf{A}\)</span>。</li>
+<li>代入法拉第定律得 <span class="math-inline">\(\nabla\times\left(\mathbf{E}+\frac{\partial\mathbf{A}}{\partial t}\right) = \mathbf{0}\)</span>，故存在标势 <span class="math-inline">\(\phi\)</span> 使</li>
+</ol>
+<div class="math-display">\[\mathbf{E} = -\nabla\phi - \frac{\partial\mathbf{A}}{\partial t}, \qquad \mathbf{B} = \nabla\times\mathbf{A}.\]</div>
+<p>对任意光滑标量函数 <span class="math-inline">\(\chi(\mathbf{r},t)\)</span> 作<strong>规范变换（Gauge Transformation）</strong>：</p>
+<div class="math-display">\[\mathbf{A}' = \mathbf{A} + \nabla\chi, \qquad \phi' = \phi - \frac{\partial\chi}{\partial t}.\]</div>
+<p>直接代入验证：</p>
+<div class="math-display">\[\mathbf{B}' = \nabla\times(\mathbf{A}+\nabla\chi) = \nabla\times\mathbf{A} = \mathbf{B},\]</div>
+<div class="math-display">\[\mathbf{E}' = -\nabla\left(\phi-\frac{\partial\chi}{\partial t}\right) - \frac{\partial}{\partial t}(\mathbf{A}+\nabla\chi) = -\nabla\phi - \frac{\partial\mathbf{A}}{\partial t} = \mathbf{E}.\]</div>
+<p>因此物理场 <span class="math-inline">\(\mathbf{E},\mathbf{B}\)</span> 在规范变换下严格不变。</p>
+<h3 id="4-2-洛伦兹规范下的方程解耦"><a href="#4-2-洛伦兹规范下的方程解耦" class="headerlink" title="4.2 洛伦兹规范下的方程解耦"></a>4.2 洛伦兹规范下的方程解耦</h3><p>将电磁势代入高斯定律与安培–麦克斯韦方程（利用 <span class="math-inline">\(\nabla\times(\nabla\times\mathbf{A}) = \nabla(\nabla\cdot\mathbf{A}) - \nabla^2\mathbf{A}\)</span> 与 <span class="math-inline">\(c^2 = 1/(\varepsilon_0\mu_0)\)</span>）：</p>
+<div class="math-display">\[-\nabla^2\phi - \frac{\partial}{\partial t}(\nabla\cdot\mathbf{A}) = \frac{\rho}{\varepsilon_0},\]</div>
+<div class="math-display">\[\nabla^2\mathbf{A} - \frac{1}{c^2}\frac{\partial^2\mathbf{A}}{\partial t^2} - \nabla\left(\nabla\cdot\mathbf{A} + \frac{1}{c^2}\frac{\partial\phi}{\partial t}\right) = -\mu_0\mathbf{j}.\]</div>
+<p>若取库仑规范 <span class="math-inline">\(\nabla\cdot\mathbf{A}=0\)</span>，两方程依然耦合；若选取<strong>洛伦兹规范（Lorenz gauge</strong>，课件沿用费曼拼写 Lorentz gauge**）**：</p>
+<div class="math-display">\[\nabla\cdot\mathbf{A} + \frac{1}{c^2}\frac{\partial\phi}{\partial t} = 0,\]</div>
+<p>则两方程瞬间完全解耦为对称的非齐次波动方程：</p>
+<div class="math-display">\[\nabla^2\phi - \frac{1}{c^2}\frac{\partial^2\phi}{\partial t^2} = -\frac{\rho}{\varepsilon_0}, \qquad \nabla^2\mathbf{A} - \frac{1}{c^2}\frac{\partial^2\mathbf{A}}{\partial t^2} = -\mu_0\mathbf{j}.\]</div>
+<hr>
+<h2 id="5-自由空间波动方程与平面电磁波"><a href="#5-自由空间波动方程与平面电磁波" class="headerlink" title="5. 自由空间波动方程与平面电磁波"></a>5. 自由空间波动方程与平面电磁波</h2><h3 id="5-1-自由空间电场与磁场的波动方程"><a href="#5-1-自由空间电场与磁场的波动方程" class="headerlink" title="5.1 自由空间电场与磁场的波动方程"></a>5.1 自由空间电场与磁场的波动方程</h3><p>在无源区（<span class="math-inline">\(\rho=0,\mathbf{j}=\mathbf{0}\)</span>），记达朗贝尔算符 <span class="math-inline">\(\Box = \nabla^2 - \frac{1}{c^2}\frac{\partial^2}{\partial t^2}\)</span>。由于 <span class="math-inline">\(\nabla,\nabla\times,\partial_t\)</span> 均与 <span class="math-inline">\(\Box\)</span> 可交换，由 <span class="math-inline">\(\Box\phi=0,\Box\mathbf{A}=\mathbf{0}\)</span> 立得（也可直接对无源旋度方程再取旋度证得）：</p>
+<div class="math-display">\[\nabla^2\mathbf{E} - \frac{1}{c^2}\frac{\partial^2\mathbf{E}}{\partial t^2} = \mathbf{0}, \qquad \nabla^2\mathbf{B} - \frac{1}{c^2}\frac{\partial^2\mathbf{B}}{\partial t^2} = \mathbf{0}.\]</div>
+<h3 id="5-2-一维平面波与横波性"><a href="#5-2-一维平面波与横波性" class="headerlink" title="5.2 一维平面波与横波性"></a>5.2 一维平面波与横波性</h3><p>设 <span class="math-inline">\(\mathbf{E}=\mathbf{E}(x,t),\,\mathbf{B}=\mathbf{B}(x,t)\)</span>（<span class="math-inline">\(\partial_y=\partial_z=0\)</span>）：</p>
+<ol>
+<li><strong>横波性</strong>：由 <span class="math-inline">\(\nabla\cdot\mathbf{E}=\partial_x E_x=0\)</span> 及 <span class="math-inline">\((\nabla\times\mathbf{B})_x=0=\frac{1}{c^2}\partial_t E_x\)</span> 知 <span class="math-inline">\(E_x\)</span> 为常数，舍去静态背景场得 <span class="math-inline">\(E_x=0\)</span>；同理 <span class="math-inline">\(B_x=0\)</span>。故平面电磁波为严格<strong>横波（TEM 波）</strong>。</li>
+<li><strong>正交偏振模式</strong>：旋度方程拆为两组独立方程：</li>
+</ol>
+<div class="math-display">\[\frac{\partial E_y}{\partial x} = -\frac{\partial B_z}{\partial t},\quad -\frac{\partial B_z}{\partial x} = \frac{1}{c^2}\frac{\partial E_y}{\partial t}; \qquad \frac{\partial E_z}{\partial x} = \frac{\partial B_y}{\partial t},\quad \frac{\partial B_y}{\partial x} = \frac{1}{c^2}\frac{\partial E_z}{\partial t}.\]</div>
+<ol start="3">
+<li><strong>达朗贝尔通解与场配对</strong>：一维波动方程 <span class="math-inline">\(\partial_x^2\Psi - \frac{1}{c^2}\partial_t^2\Psi = 0\)</span> 的通解为 <span class="math-inline">\(\Psi = f(x-ct) + g(x+ct)\)</span>。代回一阶方程并积分，得到左右行波的精确配对：</li>
+</ol>
+<div class="math-display">\[E_y = f(x-ct) + g(x+ct), \qquad cB_z = f(x-ct) - g(x+ct),\]</div>
+<div class="math-display">\[E_z = F(x-ct) + G(x+ct), \qquad cB_y = -F(x-ct) + G(x+ct).\]</div>
+<h3 id="5-3-三维单色平面波与偏振"><a href="#5-3-三维单色平面波与偏振" class="headerlink" title="5.3 三维单色平面波与偏振"></a>5.3 三维单色平面波与偏振</h3><p>对沿任意波矢 <span class="math-inline">\(\mathbf{k}\)</span> 传播的单色平面波 <span class="math-inline">\(\mathbf{E} = \mathbf{E}_0 e^{i(\mathbf{k}\cdot\mathbf{r}-\omega t)}\)</span>、<span class="math-inline">\(\mathbf{B} = \mathbf{B}_0 e^{i(\mathbf{k}\cdot\mathbf{r}-\omega t)}\)</span>，以 <span class="math-inline">\(\nabla\to i\mathbf{k}\)</span>、<span class="math-inline">\(\partial_t\to -i\omega\)</span> 代入无源麦克斯韦方程，得到：</p>
+<div class="math-display">\[\mathbf{k}\cdot\mathbf{E}_0 = 0, \qquad \mathbf{k}\cdot\mathbf{B}_0 = 0, \qquad \omega = ck, \qquad \mathbf{B} = \frac{1}{c}\hat{\mathbf{k}}\times\mathbf{E}, \qquad |\mathbf{E}| = c|\mathbf{B}|.\]</div>
+<p><span class="math-inline">\((\mathbf{E},\mathbf{B},\hat{\mathbf{k}})\)</span> 构成右手正交系。将两个正交横向分量叠加 <span class="math-inline">\(\mathbf{E}(x,t)=E_{0y}\cos(kx-\omega t)\hat{\mathbf{y}}+E_{0z}\cos(kx-\omega t+\delta)\hat{\mathbf{z}}\)</span>，根据相位差 <span class="math-inline">\(\delta\)</span> 与振幅比可得<strong>线偏振</strong>（<span class="math-inline">\(\delta=0,\pi\)</span>）、<strong>圆偏振</strong>（<span class="math-inline">\(E_{0y}=E_{0z},\,\delta=\pm\pi/2\)</span>）与<strong>椭圆偏振</strong>。</p>
+<hr>
+<h2 id="6-坡印廷定理、电磁动量与辐射压"><a href="#6-坡印廷定理、电磁动量与辐射压" class="headerlink" title="6. 坡印廷定理、电磁动量与辐射压"></a>6. 坡印廷定理、电磁动量与辐射压</h2><p>电磁场单位体积内对电荷做功功率为 <span class="math-inline">\(\mathbf{j}\cdot\mathbf{E}\)</span>。由安培–麦克斯韦方程 <span class="math-inline">\(\mathbf{j} = \frac{1}{\mu_0}\nabla\times\mathbf{B} - \varepsilon_0\frac{\partial\mathbf{E}}{\partial t}\)</span> 点乘 <span class="math-inline">\(\mathbf{E}\)</span>，并利用矢量恒等式 <span class="math-inline">\(\nabla\cdot(\mathbf{E}\times\mathbf{B}) = \mathbf{B}\cdot(\nabla\times\mathbf{E}) - \mathbf{E}\cdot(\nabla\times\mathbf{B})\)</span> 及法拉第定律 <span class="math-inline">\(\nabla\times\mathbf{E} = -\frac{\partial\mathbf{B}}{\partial t}\)</span>：</p>
+<div class="math-display">\[\mathbf{j}\cdot\mathbf{E} = \frac{1}{\mu_0}\left[-\mathbf{B}\cdot\frac{\partial\mathbf{B}}{\partial t} - \nabla\cdot(\mathbf{E}\times\mathbf{B})\right] - \varepsilon_0\mathbf{E}\cdot\frac{\partial\mathbf{E}}{\partial t} = -\frac{\partial u}{\partial t} - \nabla\cdot\mathbf{S}.\]</div>
+<p>由此建立<strong>坡印廷定理（Poynting’s Theorem）</strong>：</p>
+<div class="math-display">\[-\frac{\partial u}{\partial t} = \nabla\cdot\mathbf{S} + \mathbf{j}\cdot\mathbf{E}, \qquad -\frac{\mathrm{d}}{\mathrm{d}t}\int_V u\,\mathrm{d}V = \oint_{\partial V}\mathbf{S}\cdot\mathrm{d}\mathbf{S} + \int_V \mathbf{j}\cdot\mathbf{E}\,\mathrm{d}V,\]</div>
+<p>其中电磁能量密度与坡印廷矢量分别为</p>
+<div class="math-display">\[u = \frac{\varepsilon_0}{2}E^2 + \frac{B^2}{2\mu_0} = \frac{\varepsilon_0}{2}(E^2 + c^2 B^2), \qquad \mathbf{S} = \frac{1}{\mu_0}\mathbf{E}\times\mathbf{B} = \varepsilon_0 c^2\,\mathbf{E}\times\mathbf{B}.\]</div>
+<ul>
+<li><strong>单色平面波平均光强</strong>：<span class="math-inline">\(I = \langle|\mathbf{S}|\rangle = \frac{1}{2}\varepsilon_0 c E_0^2 = \frac{E_0^2}{2Z_0} = c\langle u\rangle\)</span>，其中真空波阻抗 <span class="math-inline">\(Z_0 = \sqrt{\mu_0/\varepsilon_0} = \mu_0 c \approx 376.7\,\Omega\)</span>。</li>
+<li><strong>场动量密度与辐射压</strong>：电磁场动量密度为 <span class="math-inline">\(\mathbf{g} = \frac{\mathbf{S}}{c^2} = \varepsilon_0\mathbf{E}\times\mathbf{B}\)</span>。垂直入射光强为 <span class="math-inline">\(I\)</span> 的平面波对完全吸收面产生辐射压 <span class="math-inline">\(P_{\text{abs}} = \frac{I}{c} = \langle u\rangle\)</span>，对完全反射面产生辐射压 <span class="math-inline">\(P_{\text{ref}} = \frac{2I}{c} = 2\langle u\rangle\)</span>。</li>
+</ul>
+<h3 id="推迟势预热"><a href="#推迟势预热" class="headerlink" title="推迟势预热"></a>推迟势预热</h3><p>洛伦兹规范下含源波动方程的因果解为<strong>推迟势（Retarded Potentials）</strong>（详见第 12 讲推导）：</p>
+<div class="math-display">\[\phi(\mathbf{r}_1, t) = \frac{1}{4\pi\varepsilon_0}\int \frac{\rho(\mathbf{r}_2, t - r_{12}/c)}{r_{12}}\,\mathrm{d}V_2, \qquad \mathbf{A}(\mathbf{r}_1, t) = \frac{\mu_0}{4\pi}\int \frac{\mathbf{j}(\mathbf{r}_2, t - r_{12}/c)}{r_{12}}\,\mathrm{d}V_2.\]</div>
+<hr>
+<h2 id="7-作业习题精讲"><a href="#7-作业习题精讲" class="headerlink" title="7. 作业习题精讲"></a>7. 作业习题精讲</h2><h3 id="习题-1：平行板电容器与永磁体的边缘效应（HW11-2022-Q1）"><a href="#习题-1：平行板电容器与永磁体的边缘效应（HW11-2022-Q1）" class="headerlink" title="习题 1：平行板电容器与永磁体的边缘效应（HW11_2022 Q1）"></a>习题 1：平行板电容器与永磁体的边缘效应（HW11_2022 Q1）</h3><p>证明：(A) 平行板电容器的静电场不可能在板间均匀而在板外突变为零；(B) 永磁体极间磁场同样必然存在边缘效应。</p>
+<details>
+<summary>展开解答</summary>
+
+<p>用反证法。</p>
+<p><strong>(A)</strong> 假设板间电场均匀为 <span class="math-inline">\(\mathbf{E} = E_0\hat{\mathbf{y}}\)</span>（<span class="math-inline">\(E_0\ne 0\)</span>），板外突变为 <span class="math-inline">\(\mathbf{E} = \mathbf{0}\)</span>。在极板边缘构造矩形闭合回路 <span class="math-inline">\(\Gamma\)</span>：一条长度为 <span class="math-inline">\(L\)</span> 的边在板内且平行于 <span class="math-inline">\(\hat{\mathbf{y}}\)</span>，对边在板外（<span class="math-inline">\(\mathbf{E}=\mathbf{0}\)</span>），两条短边垂直于 <span class="math-inline">\(\hat{\mathbf{y}}\)</span>。计算环流：</p>
+<div class="math-display">\[\oint_\Gamma \mathbf{E}\cdot\mathrm{d}\mathbf{l} = E_0 L + 0 + 0 + 0 = E_0 L \ne 0.\]</div>
+<p>这与静电场的保守性 <span class="math-inline">\(\nabla\times\mathbf{E}=\mathbf{0} \implies \oint_\Gamma \mathbf{E}\cdot\mathrm{d}\mathbf{l}=0\)</span> 直接矛盾！因此边缘处电场必然向外弯曲渐变，存在边缘效应。</p>
+<p><strong>(B)</strong> 在永磁体两极间的真空无电流区域，<span class="math-inline">\(\nabla\times\mathbf{B}=\mathbf{0}\)</span>。若假设间隙内磁场均匀为 <span class="math-inline">\(\mathbf{B}=B_0\hat{\mathbf{y}}\)</span>（<span class="math-inline">\(B_0\ne 0\)</span>）而外部突变为零，取跨过间隙边缘的相同矩形回路 <span class="math-inline">\(\Gamma\)</span>，得 <span class="math-inline">\(\oint_\Gamma \mathbf{B}\cdot\mathrm{d}\mathbf{l} = B_0 L \ne 0\)</span>，与安培环路定理 <span class="math-inline">\(\oint_\Gamma \mathbf{B}\cdot\mathrm{d}\mathbf{l}=0\)</span> 矛盾。故永磁体同样必有边缘效应。</p>
+</details>
+
+<h3 id="习题-2：交流圆盘电容器与中心馈电情形（HW11-2022-Q2-HW10-2026-Q1）"><a href="#习题-2：交流圆盘电容器与中心馈电情形（HW11-2022-Q2-HW10-2026-Q1）" class="headerlink" title="习题 2：交流圆盘电容器与中心馈电情形（HW11_2022 Q2 &amp; HW10_2026 Q1）"></a>习题 2：交流圆盘电容器与中心馈电情形（HW11_2022 Q2 &amp; HW10_2026 Q1）</h3><p>半径为 <span class="math-inline">\(R\)</span> 的圆形平行板电容器（忽略边缘效应）板间均匀电场为 <span class="math-inline">\(E(t) = E_0\sin\omega t\)</span>（沿 <span class="math-inline">\(+z\)</span> 方向）。(1) 求内外感应磁场；(2) 求总位移电流；(3) 若馈电导线沿中心轴穿过电容器间隙，重做 (1)(2)。</p>
+<details>
+<summary>展开解答</summary>
+
+<p><strong>(1)</strong> 位移电流密度为 <span class="math-inline">\(\mathbf{j}_d = \varepsilon_0\frac{\partial\mathbf{E}}{\partial t} = \varepsilon_0\omega E_0\cos(\omega t)\,\hat{\mathbf{z}}\)</span>。对半径为 <span class="math-inline">\(r\)</span> 的同轴圆环，由轴对称性与安培–麦克斯韦定理：</p>
+<ul>
+<li>当 <span class="math-inline">\(r \le R\)</span> 时：<span class="math-inline">\(2\pi r B_\phi = \mu_0(\pi r^2 j_d) \implies B_\phi(r,t) = \dfrac{\omega E_0 r}{2c^2}\cos\omega t\)</span>。</li>
+<li>当 <span class="math-inline">\(r &gt; R\)</span> 时：<span class="math-inline">\(2\pi r B_\phi = \mu_0(\pi R^2 j_d) \implies B_\phi(r,t) = \dfrac{\omega E_0 R^2}{2c^2 r}\cos\omega t\)</span>。</li>
+</ul>
+<p>磁场在 <span class="math-inline">\(r=R\)</span> 处连续。（若用传导电流 <span class="math-inline">\(I(t)=I_0\cos\omega t\)</span> 与半径 <span class="math-inline">\(a\)</span> 表示，即 <span class="math-inline">\(B_\phi=\frac{\mu_0 I(t)s}{2\pi a^2}\)</span> 对 <span class="math-inline">\(s&lt;a\)</span>，以及 <span class="math-inline">\(B_\phi=\frac{\mu_0 I(t)}{2\pi s}\)</span> 对 <span class="math-inline">\(s&gt;a\)</span>。）</p>
+<p><strong>(2)</strong> 总位移电流：</p>
+<div class="math-display">\[I_d(t) = \pi R^2 j_d = \pi R^2 \varepsilon_0\omega E_0\cos\omega t.\]</div>
+<p><strong>(3)</strong> 中心馈电时，板间电场不变，故总位移电流 <span class="math-inline">\(I_d(t)\)</span> 不变。但穿过板间中心轴给正极板充电的导线所携带的传导电流方向与 <span class="math-inline">\(\mathbf{j}_d\)</span> <strong>相反</strong>，大小为 <span class="math-inline">\(I_{\text{wire}} = -I_d\)</span>。因此半径为 <span class="math-inline">\(r\le R\)</span> 的圆环所包围的总电流为</p>
+<div class="math-display">\[I_{\text{enc}}(r) = I_d\frac{r^2}{R^2} - I_d = -I_d\left(1 - \frac{r^2}{R^2}\right).\]</div>
+<p>于是板间磁场变为</p>
+<div class="math-display">\[B_\phi(r,t) = -\frac{\mu_0 I_d}{2\pi r}\left(1 - \frac{r^2}{R^2}\right) = -\frac{\omega E_0 R^2}{2c^2 r}\left(1 - \frac{r^2}{R^2}\right)\cos\omega t \quad (r \le R),\]</div>
+<p>而在外部 <span class="math-inline">\(r &gt; R\)</span> 处总电流 <span class="math-inline">\(I_d - I_d = 0\)</span>，故 <span class="math-inline">\(B_\phi(r,t) = 0\)</span>。</p>
+</details>
+
+<h3 id="习题-3：平面波中电场力与磁场力之比（HW11-2022-Q3）"><a href="#习题-3：平面波中电场力与磁场力之比（HW11-2022-Q3）" class="headerlink" title="习题 3：平面波中电场力与磁场力之比（HW11_2022 Q3）"></a>习题 3：平面波中电场力与磁场力之比（HW11_2022 Q3）</h3><p>比较真空平面电磁波中运动带电粒子所受电场力与磁场力的大小。</p>
+<details>
+<summary>展开解答</summary>
+
+<p>真空平面波中 <span class="math-inline">\(B = E/c\)</span>。粒子所受电场力 <span class="math-inline">\(F_E = |q|E\)</span>，磁场力 <span class="math-inline">\(F_B = |q|\,|\mathbf{v}\times\mathbf{B}| = |q|vB\sin\theta\)</span>，故</p>
+<div class="math-display">\[\frac{F_B}{F_E} = \frac{vB\sin\theta}{E} = \frac{v}{c}\sin\theta \le \frac{v}{c}.\]</div>
+<p>因此对非相对论粒子（<span class="math-inline">\(v\ll c\)</span>），磁场力远小于电场力；仅当粒子达到相对论速度（<span class="math-inline">\(v\sim c\)</span>）时两者同量级。</p>
+</details>
+
+<h3 id="习题-4：电介质中的安培–麦克斯韦方程（HW11-2022-Q4）"><a href="#习题-4：电介质中的安培–麦克斯韦方程（HW11-2022-Q4）" class="headerlink" title="习题 4：电介质中的安培–麦克斯韦方程（HW11_2022 Q4）"></a>习题 4：电介质中的安培–麦克斯韦方程（HW11_2022 Q4）</h3><p>证明在任意电介质（不必均匀或线性，无磁化）中，由原始麦克斯韦第四方程可推出 <span class="math-inline">\(\nabla\times\mathbf{B} = \mu_0\left(\mathbf{j}_f + \frac{\partial\mathbf{D}}{\partial t}\right)\)</span>。</p>
+<details>
+<summary>展开解答</summary>
+
+<p>无磁化电介质中，总电流密度为自由电流与极化电流之和 <span class="math-inline">\(\mathbf{j} = \mathbf{j}_f + \mathbf{j}_p\)</span>。因束缚电荷密度 <span class="math-inline">\(\rho_b = -\nabla\cdot\mathbf{P}\)</span>，其随时间变化产生的极化电流密度为 <span class="math-inline">\(\mathbf{j}_p = \frac{\partial\mathbf{P}}{\partial t}\)</span>（满足 <span class="math-inline">\(\nabla\cdot\mathbf{j}_p + \frac{\partial\rho_b}{\partial t} = 0\)</span>）。将其代入真空麦克斯韦第四方程：</p>
+<div class="math-display">\[\nabla\times\mathbf{B} = \mu_0\left(\mathbf{j}_f + \frac{\partial\mathbf{P}}{\partial t} + \varepsilon_0\frac{\partial\mathbf{E}}{\partial t}\right) = \mu_0\left[\mathbf{j}_f + \frac{\partial(\varepsilon_0\mathbf{E} + \mathbf{P})}{\partial t}\right] = \mu_0\left(\mathbf{j}_f + \frac{\partial\mathbf{D}}{\partial t}\right),\]</div>
+<p>其中 <span class="math-inline">\(\mathbf{D} = \varepsilon_0\mathbf{E} + \mathbf{P}\)</span>。推导未假设任何线性或均匀性。</p>
+</details>
+
+<h3 id="习题-5：漏电介质电容器中的磁场（HW11-2022-Q5-HW10-2026-Q2）"><a href="#习题-5：漏电介质电容器中的磁场（HW11-2022-Q5-HW10-2026-Q2）" class="headerlink" title="习题 5：漏电介质电容器中的磁场（HW11_2022 Q5 &amp; HW10_2026 Q2）"></a>习题 5：漏电介质电容器中的磁场（HW11_2022 Q5 &amp; HW10_2026 Q2）</h3><p>(A) 充满弱导电介质 <span class="math-inline">\((\varepsilon,\sigma)\)</span> 的圆形平行板电容器带电 <span class="math-inline">\(\pm Q_0\)</span> 后断开电源，求板间磁场；(B) 充满 <span class="math-inline">\((\varepsilon_0,\sigma)\)</span> 介质的同心球壳电容器（半径 <span class="math-inline">\(a&lt;b\)</span>）带电 <span class="math-inline">\(\pm Q_0\)</span> 后断开，求 <span class="math-inline">\(\mathbf{E},\mathbf{j},Q(t),\tau\)</span> 与 <span class="math-inline">\(\mathbf{B}\)</span>。</p>
+<details>
+<summary>展开解答</summary>
+
+<p><strong>(A)</strong> 上极板带自由电荷 <span class="math-inline">\(Q_f(t)\)</span> 时，板间 <span class="math-inline">\(D = Q_f/(\pi R^2) = \varepsilon E\)</span>。漏电传导电流 <span class="math-inline">\(\mathbf{j}_f = \sigma\mathbf{E}\)</span> 满足电荷守恒：</p>
+<div class="math-display">\[\frac{\mathrm{d}Q_f}{\mathrm{d}t} = -\pi R^2 j_f \implies \frac{\partial\mathbf{D}}{\partial t} = \frac{1}{\pi R^2}\frac{\mathrm{d}Q_f}{\mathrm{d}t}\hat{\mathbf{n}} = -\mathbf{j}_f.\]</div>
+<p>于是 <span class="math-inline">\(\mathbf{j}_f + \frac{\partial\mathbf{D}}{\partial t} = \mathbf{0}\)</span>，由习题 4 得 <span class="math-inline">\(\nabla\times\mathbf{B} = \mathbf{0}\)</span>，结合轴对称性可知板间磁场恒为零：<span class="math-inline">\(\mathbf{B} = \mathbf{0}\)</span>。</p>
+<p><strong>(B)</strong> 对同心球壳（<span class="math-inline">\(a&lt;r&lt;b\)</span>），由球对称高斯定律：</p>
+<div class="math-display">\[\mathbf{E}(r,t) = \frac{Q(t)}{4\pi\varepsilon_0 r^2}\hat{\mathbf{r}}, \qquad \mathbf{j}(r,t) = \sigma\mathbf{E} = \frac{\sigma Q(t)}{4\pi\varepsilon_0 r^2}\hat{\mathbf{r}}.\]</div>
+<p>由电荷守恒：</p>
+<div class="math-display">\[\frac{\mathrm{d}Q}{\mathrm{d}t} = -4\pi r^2 j = -\frac{\sigma}{\varepsilon_0}Q \implies Q(t) = Q_0 e^{-t/\tau}, \quad \tau = \frac{\varepsilon_0}{\sigma}.\]</div>
+<p>位移电流密度 <span class="math-inline">\(\mathbf{j}_d = \varepsilon_0\frac{\partial\mathbf{E}}{\partial t} = \frac{1}{4\pi r^2}\frac{\mathrm{d}Q}{\mathrm{d}t}\hat{\mathbf{r}} = -\mathbf{j}(r,t)\)</span>，与传导电流处处等大反向，因此 <span class="math-inline">\(\nabla\times\mathbf{B} = \mu_0(\mathbf{j}+\mathbf{j}_d) = \mathbf{0}\)</span>，由球对称性得 <span class="math-inline">\(\mathbf{B} \equiv \mathbf{0}\)</span>。</p>
+</details>
+
+<h3 id="习题-6：含时矢势与规范变换（HW11-2022-Q6）"><a href="#习题-6：含时矢势与规范变换（HW11-2022-Q6）" class="headerlink" title="习题 6：含时矢势与规范变换（HW11_2022 Q6）"></a>习题 6：含时矢势与规范变换（HW11_2022 Q6）</h3><p>(a) 求 <span class="math-inline">\(V(\mathbf{r},t)=0\)</span>，<span class="math-inline">\(\mathbf{A}(\mathbf{r},t) = -\frac{qt}{4\pi\varepsilon_0 r^2}\hat{\mathbf{r}}\)</span> 对应的场与源分布；(b) 用 <span class="math-inline">\(\lambda = -\frac{qt}{4\pi\varepsilon_0 r}\)</span> 作规范变换并评述。</p>
+<details>
+<summary>展开解答</summary>
+
+<p><strong>(a)</strong> 计算电场与磁场：</p>
+<div class="math-display">\[\mathbf{E} = -\nabla V - \frac{\partial\mathbf{A}}{\partial t} = \frac{q}{4\pi\varepsilon_0 r^2}\hat{\mathbf{r}}, \qquad \mathbf{B} = \nabla\times\mathbf{A} = \mathbf{0}.\]</div>
+<p>（因 <span class="math-inline">\(\mathbf{A} = \nabla\bigl(\frac{qt}{4\pi\varepsilon_0 r}\bigr)\)</span> 为梯度场，旋度为零。）反推源分布：</p>
+<div class="math-display">\[\rho = \varepsilon_0\nabla\cdot\mathbf{E} = q\delta^3(\mathbf{r}), \qquad \mathbf{j} = \frac{1}{\mu_0}\nabla\times\mathbf{B} - \varepsilon_0\frac{\partial\mathbf{E}}{\partial t} = \mathbf{0}.\]</div>
+<p>这正是位于原点的静止点电荷 <span class="math-inline">\(q\)</span>！</p>
+<p><strong>(b)</strong> 作规范变换：</p>
+<div class="math-display">\[\mathbf{A}' = \mathbf{A} + \nabla\lambda = -\frac{qt}{4\pi\varepsilon_0 r^2}\hat{\mathbf{r}} + \frac{qt}{4\pi\varepsilon_0 r^2}\hat{\mathbf{r}} = \mathbf{0}, \qquad V' = V - \frac{\partial\lambda}{\partial t} = \frac{q}{4\pi\varepsilon_0 r}.\]</div>
+<p><strong>评述</strong>：变换后即回到静点电荷的熟悉库仑势，说明电磁势依赖规范选择，看似含时的势场可能描述完全静态的物理电磁场。</p>
+</details>
+
+<h3 id="习题-7：一维高斯波包的初值演化（HW10-2026-Q4）"><a href="#习题-7：一维高斯波包的初值演化（HW10-2026-Q4）" class="headerlink" title="习题 7：一维高斯波包的初值演化（HW10_2026 Q4）"></a>习题 7：一维高斯波包的初值演化（HW10_2026 Q4）</h3><p>真空中仅有 <span class="math-inline">\(E_y(x,t), B_z(x,t)\)</span>，初值 <span class="math-inline">\(E_y(x,0) = E_0 e^{-x^2/L^2}\)</span>、<span class="math-inline">\(B_z(x,0) = 0\)</span>。求 <span class="math-inline">\(E_y(x,t)\)</span> 与 <span class="math-inline">\(B_z(x,t)\)</span>，并描述 <span class="math-inline">\(t\gg L/c\)</span> 时的波形。</p>
+<details>
+<summary>展开解答</summary>
+
+<p>一维平面波通解为 <span class="math-inline">\(E_y(x,t) = f(x-ct) + g(x+ct)\)</span>，<span class="math-inline">\(cB_z(x,t) = f(x-ct) - g(x+ct)\)</span>。代入 <span class="math-inline">\(t=0\)</span> 初值：</p>
+<div class="math-display">\[f(x) + g(x) = E_0 e^{-x^2/L^2}, \qquad f(x) - g(x) = 0 \implies f(x) = g(x) = \frac{E_0}{2}e^{-x^2/L^2}.\]</div>
+<p>由此得显式解：</p>
+<div class="math-display">\[E_y(x,t) = \frac{E_0}{2}\left[e^{-(x-ct)^2/L^2} + e^{-(x+ct)^2/L^2}\right], \qquad B_z(x,t) = \frac{E_0}{2c}\left[e^{-(x-ct)^2/L^2} - e^{-(x+ct)^2/L^2}\right].\]</div>
+<p>当 <span class="math-inline">\(t\gg L/c\)</span> 时，原高斯波包完全分裂为两个峰值减半的独立高斯脉冲：右行脉冲位于 <span class="math-inline">\(x=+ct\)</span>，满足 <span class="math-inline">\(E_y&gt;0, B_z&gt;0\)</span>（<span class="math-inline">\(\mathbf{E}\times\mathbf{B}\parallel+\hat{\mathbf{x}}\)</span>）；左行脉冲位于 <span class="math-inline">\(x=-ct\)</span>，满足 <span class="math-inline">\(E_y&gt;0, B_z&lt;0\)</span>（<span class="math-inline">\(\mathbf{E}\times\mathbf{B}\parallel-\hat{\mathbf{x}}\)</span>）。</p>
+</details>
+
+<h3 id="习题-8：无限大面电流的推迟势求解（HW10-2026-Q6）"><a href="#习题-8：无限大面电流的推迟势求解（HW10-2026-Q6）" class="headerlink" title="习题 8：无限大面电流的推迟势求解（HW10_2026 Q6）"></a>习题 8：无限大面电流的推迟势求解（HW10_2026 Q6）</h3><p>真空中 <span class="math-inline">\(yz\)</span> 平面电流片载有 <span class="math-inline">\(\mathbf{j}(\mathbf{r},t) = K(t)\delta(x)\hat{\mathbf{y}}\)</span>（<span class="math-inline">\(\rho=0\)</span>）。(1) 证明 <span class="math-inline">\(\mathbf{A}(x,t) = \frac{\mu_0 c}{2}\hat{\mathbf{y}}\int_{-\infty}^{t-|x|/c} K(u)\,\mathrm{d}u\)</span>；(2) 求 <span class="math-inline">\(x\ne 0\)</span> 处的 <span class="math-inline">\(\mathbf{E},\mathbf{B}\)</span>；(3) 对矩形脉冲 <span class="math-inline">\(K(t)=K_0\)</span>（<span class="math-inline">\(0&lt;t&lt;T\)</span>），求 <span class="math-inline">\(t&gt;T\)</span> 时场分布与单位面积总电磁能量。</p>
+<details>
+<summary>展开解答</summary>
+
+<p><strong>(1)</strong> 在 <span class="math-inline">\(yz\)</span> 平面取同心圆环（半径 <span class="math-inline">\(s\)</span>，面积元 <span class="math-inline">\(2\pi s\,\mathrm{d}s\)</span>，到场点 <span class="math-inline">\((x,0,0)\)</span> 距离 <span class="math-inline">\(R=\sqrt{x^2+s^2}\)</span>，故 <span class="math-inline">\(R\,\mathrm{d}R=s\,\mathrm{d}s\)</span>）：</p>
+<div class="math-display">\[\mathbf{A}(x,t) = \frac{\mu_0}{4\pi}\hat{\mathbf{y}}\int_0^\infty \frac{K(t-R/c)}{R}2\pi s\,\mathrm{d}s = \frac{\mu_0}{2}\hat{\mathbf{y}}\int_{|x|}^\infty K\!\left(t-\frac{R}{c}\right)\mathrm{d}R.\]</div>
+<p>令 <span class="math-inline">\(u = t - R/c\)</span>（<span class="math-inline">\(\mathrm{d}R = -c\,\mathrm{d}u\)</span>），即得</p>
+<div class="math-display">\[\mathbf{A}(x,t) = \frac{\mu_0 c}{2}\hat{\mathbf{y}}\int_{-\infty}^{t-|x|/c} K(u)\,\mathrm{d}u.\]</div>
+<p><strong>(2)</strong> 因 <span class="math-inline">\(\phi=0\)</span>，对 <span class="math-inline">\(x\ne 0\)</span> 直接求导（<span class="math-inline">\(\partial_x|x|=\operatorname{sgn}(x)\)</span>）：</p>
+<div class="math-display">\[\mathbf{E}(x,t) = -\frac{\partial\mathbf{A}}{\partial t} = -\frac{\mu_0 c}{2}K\!\left(t-\frac{|x|}{c}\right)\hat{\mathbf{y}},\]</div>
+<div class="math-display">\[\mathbf{B}(x,t) = \nabla\times\mathbf{A} = \frac{\partial A_y}{\partial x}\hat{\mathbf{z}} = -\frac{\mu_0}{2}\operatorname{sgn}(x)\,K\!\left(t-\frac{|x|}{c}\right)\hat{\mathbf{z}}.\]</div>
+<p>记传播方向 <span class="math-inline">\(\hat{\mathbf{k}}=\operatorname{sgn}(x)\hat{\mathbf{x}}\)</span>，易验 <span class="math-inline">\(\frac{1}{c}\hat{\mathbf{k}}\times\mathbf{E}=\mathbf{B}\)</span>。</p>
+<p><strong>(3)</strong> 对 <span class="math-inline">\(K(t)=K_0\)</span>（<span class="math-inline">\(0&lt;t&lt;T\)</span>），在 <span class="math-inline">\(t&gt;T\)</span> 时非零区为 <span class="math-inline">\(c(t-T)&lt;|x|&lt;ct\)</span>，对应两个宽度 <span class="math-inline">\(cT\)</span>、速率 <span class="math-inline">\(c\)</span> 的脉冲（右侧 <span class="math-inline">\(E_y=-\frac{\mu_0 c K_0}{2},B_z=-\frac{\mu_0 K_0}{2}\)</span>；左侧 <span class="math-inline">\(E_y=-\frac{\mu_0 c K_0}{2},B_z=+\frac{\mu_0 K_0}{2}\)</span>）。脉冲内能量密度 <span class="math-inline">\(u = \frac{\varepsilon_0}{2}E_y^2 + \frac{1}{2\mu_0}B_z^2 = \frac{\mu_0 K_0^2}{4}\)</span>，两脉冲单位电流片面积总能量为</p>
+<div class="math-display">\[\frac{U}{A} = 2(cT)\cdot\frac{\mu_0 K_0^2}{4} = \frac{1}{2}\mu_0 c K_0^2 T.\]</div>
+</details>
+
+<h3 id="习题-9：无限长直导线含时电流的电磁场（HW11-2022-Q7）"><a href="#习题-9：无限长直导线含时电流的电磁场（HW11-2022-Q7）" class="headerlink" title="习题 9：无限长直导线含时电流的电磁场（HW11_2022 Q7）"></a>习题 9：无限长直导线含时电流的电磁场（HW11_2022 Q7）</h3><p>沿 <span class="math-inline">\(z\)</span> 轴无限长中性直导线通以：(a) <span class="math-inline">\(I(t)=kt\)</span>（<span class="math-inline">\(t&gt;0\)</span>）；(b) <span class="math-inline">\(I(t)=q_0\delta(t)\)</span>。求柱径 <span class="math-inline">\(s\)</span> 处的 <span class="math-inline">\(\mathbf{E}(s,t)\)</span> 与 <span class="math-inline">\(\mathbf{B}(s,t)\)</span>。</p>
+<details>
+<summary>展开解答</summary>
+
+<p>导线中性故 <span class="math-inline">\(\phi=0\)</span>。场点取 <span class="math-inline">\((s,0,0)\)</span>，源点 <span class="math-inline">\((0,0,z')\)</span> 距场点 <span class="math-inline">\(r=\sqrt{s^2+z'^2}\)</span>。</p>
+<p><strong>(a)</strong> 当 <span class="math-inline">\(ct\le s\)</span> 时因果截断给出 <span class="math-inline">\(\mathbf{E}=\mathbf{B}=\mathbf{0}\)</span>。当 <span class="math-inline">\(ct&gt;s\)</span> 时，积分限为 <span class="math-inline">\(|z'|\le z_{\max}=\sqrt{c^2 t^2-s^2}\)</span>：</p>
+<div class="math-display">\[A_z(s,t) = \frac{\mu_0 k}{2\pi}\int_0^{z_{\max}}\left(\frac{t}{\sqrt{s^2+z'^2}} - \frac{1}{c}\right)\mathrm{d}z' = \frac{\mu_0 k}{2\pi}\left[t\ln\left(\frac{ct+\sqrt{c^2 t^2-s^2}}{s}\right) - \frac{\sqrt{c^2 t^2-s^2}}{c}\right].\]</div>
+<p>求偏导（时间导数中第二项恰好抵消对数求导项）：</p>
+<div class="math-display">\[\mathbf{E}(s,t) = -\frac{\partial A_z}{\partial t}\hat{\mathbf{z}} = -\frac{\mu_0 k}{2\pi}\ln\left(\frac{ct+\sqrt{c^2 t^2-s^2}}{s}\right)\hat{\mathbf{z}} \quad (ct&gt;s),\]</div>
+<div class="math-display">\[\mathbf{B}(s,t) = -\frac{\partial A_z}{\partial s}\hat{\boldsymbol{\phi}} = \frac{\mu_0 k}{2\pi cs}\sqrt{c^2 t^2-s^2}\,\hat{\boldsymbol{\phi}} \quad (ct&gt;s).\]</div>
+<p><strong>(b)</strong> 对 <span class="math-inline">\(I(t)=q_0\delta(t)\)</span>，代换 <span class="math-inline">\(r=\sqrt{s^2+z'^2}\)</span>（<span class="math-inline">\(\mathrm{d}z'=\frac{r\,\mathrm{d}r}{\sqrt{r^2-s^2}}\)</span>），当 <span class="math-inline">\(ct&gt;s\)</span> 时：</p>
+<div class="math-display">\[A_z(s,t) = \frac{\mu_0 q_0}{2\pi}\int_s^\infty \frac{\delta(t-r/c)}{\sqrt{r^2-s^2}}\,\mathrm{d}r = \frac{\mu_0 q_0 c}{2\pi\sqrt{c^2 t^2-s^2}}.\]</div>
+<p>求偏导得波前 <span class="math-inline">\(ct&gt;s\)</span> 之后的尾波场：</p>
+<div class="math-display">\[\mathbf{E}(s,t) = \frac{\mu_0 q_0 c^3 t}{2\pi(c^2 t^2-s^2)^{3/2}}\hat{\mathbf{z}}, \qquad \mathbf{B}(s,t) = -\frac{\mu_0 q_0 c s}{2\pi(c^2 t^2-s^2)^{3/2}}\hat{\boldsymbol{\phi}}.\]</div>
+</details>
+
+<hr>
+<h2 id="8-常见解题技巧与易错点"><a href="#8-常见解题技巧与易错点" class="headerlink" title="8. 常见解题技巧与易错点"></a>8. 常见解题技巧与易错点</h2><ol>
+<li><strong>安培–麦克斯韦定律正负号</strong>：选定回路绕行方向后，用右手定则确定曲面法向，传导电流与位移电流须采用同一正向；在漏电电容器与中心馈电电容器中，两者方向相反。</li>
+<li><strong>左右行波的磁场符号</strong>：一维波 <span class="math-inline">\(E_y=f(x-ct)+g(x+ct)\)</span> 对应 <span class="math-inline">\(cB_z=f(x-ct)-g(x+ct)\)</span>，务必用右手定则 <span class="math-inline">\(\mathbf{E}\times\mathbf{B}\parallel\hat{\mathbf{k}}\)</span> 核对方向。</li>
+<li><strong>规范变换负号</strong>：<span class="math-inline">\(\mathbf{A}'=\mathbf{A}+\nabla\chi\)</span> 配 <span class="math-inline">\(\phi'=\phi-\frac{\partial\chi}{\partial t}\)</span>，确保代入 <span class="math-inline">\(\mathbf{E}=-\nabla\phi-\partial_t\mathbf{A}\)</span> 后 <span class="math-inline">\(\chi\)</span> 项正负相消。</li>
+<li><strong>推迟势的因果截断</strong>：<span class="math-inline">\(t_r=t-r/c&gt;0\)</span> 自动决定空间积分域 <span class="math-inline">\(r&lt;ct\)</span> 与波前位置；对积分求导时别漏变上限导数（若被积函数在上限不为零）。</li>
+</ol>
+<h2 id="9-本讲核心公式速查"><a href="#9-本讲核心公式速查" class="headerlink" title="9. 本讲核心公式速查"></a>9. 本讲核心公式速查</h2><table>
+<thead>
+<tr>
+<th align="left">主题</th>
+<th align="left">核心公式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">连续性方程与位移电流</td>
+<td align="left"><span class="math-inline">\(\nabla\cdot\mathbf{j}+\dfrac{\partial\rho}{\partial t}=0,\quad \mathbf{j}_d=\varepsilon_0\dfrac{\partial\mathbf{E}}{\partial t}\)</span></td>
+</tr>
+<tr>
+<td align="left">电磁势与规范变换</td>
+<td align="left"><span class="math-inline">\(\mathbf{B}=\nabla\times\mathbf{A},\ \mathbf{E}=-\nabla\phi-\dfrac{\partial\mathbf{A}}{\partial t};\ \mathbf{A}'=\mathbf{A}+\nabla\chi,\ \phi'=\phi-\dfrac{\partial\chi}{\partial t}\)</span></td>
+</tr>
+<tr>
+<td align="left">洛伦兹规范与势方程</td>
+<td align="left"><span class="math-inline">\(\nabla\cdot\mathbf{A}+\dfrac{1}{c^2}\dfrac{\partial\phi}{\partial t}=0,\ \Box\phi=-\dfrac{\rho}{\varepsilon_0},\ \Box\mathbf{A}=-\mu_0\mathbf{j}\)</span></td>
+</tr>
+<tr>
+<td align="left">真空光速与平面波关系</td>
+<td align="left"><span class="math-inline">\(c=\dfrac{1}{\sqrt{\varepsilon_0\mu_0}},\ \mathbf{k}\cdot\mathbf{E}=0,\ \mathbf{B}=\dfrac{1}{c}\hat{\mathbf{k}}\times\mathbf{E},\ E=cB,\ \omega=ck\)</span></td>
+</tr>
+<tr>
+<td align="left">坡印廷能量定理</td>
+<td align="left"><span class="math-inline">\(u=\dfrac{\varepsilon_0}{2}E^2+\dfrac{B^2}{2\mu_0},\ \mathbf{S}=\dfrac{1}{\mu_0}\mathbf{E}\times\mathbf{B},\ -\dfrac{\partial u}{\partial t}=\nabla\cdot\mathbf{S}+\mathbf{j}\cdot\mathbf{E}\)</span></td>
+</tr>
+<tr>
+<td align="left">光强、动量与辐射压</td>
+<td align="left"><span class="math-inline">\(I=\dfrac{1}{2}\varepsilon_0 c E_0^2,\ \mathbf{g}=\dfrac{\mathbf{S}}{c^2},\ P_{\text{abs}}=\dfrac{I}{c},\ P_{\text{ref}}=\dfrac{2I}{c}\)</span></td>
+</tr>
+</tbody></table>
+
+      
+    </div>
+    <footer class="article-footer">
+      <button type="button" data-url="https://mars-dingdang.github.io/notes/phys2/11/" data-id="cuidv97vD-bm6AIXhTKfFDrKg" data-title="PHYS2 11: 麦克斯韦方程组与电磁波 (Maxwell&#39;s Equations &amp; EM Waves)" class="article-share-link"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#arrow-up-right"></use></svg>
+<span>Share</span></button>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Electromagnetic-Waves/" rel="tag">Electromagnetic Waves</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Electromagnetism/" rel="tag">Electromagnetism</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Lecture-Notes/" rel="tag">Lecture Notes</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Maxwell-Equations/" rel="tag">Maxwell Equations</a></li></ul>
+
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+    <a href="/notes/phys2/12/" id="article-nav-newer" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">Newer</strong>
+      <div class="article-nav-title">
+        
+          PHYS2 12: 球面波与交流电路 (Spherical Waves &amp; AC Circuits)
+        
+      </div>
+    </a>
+  
+  
+    <a href="/notes/phys2/10/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">Older</strong>
+      <div class="article-nav-title">PHYS2 10: 磁矢势与法拉第电磁感应 (Vector Potential &amp; Faraday&#39;s Inductance)</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+
+
+<section id="comments" class="giscus-comments">
+  <div class="comments-heading">
+    <span>Discussion</span>
+    <h2>Comments</h2>
+    <p>Sign in with GitHub to join the conversation.</p>
+  </div>
+  
+    <script src="https://giscus.app/client.js"
+      data-repo="Mars-Dingdang/Mars-Dingdang.github.io"
+      data-repo-id="R_kgDOTJkbMw"
+      data-category="Announcements"
+      data-category-id="DIC_kwDOTJkbM84DAxF_"
+      data-mapping="pathname"
+      data-strict="0"
+      data-reactions-enabled="1"
+      data-emit-metadata="0"
+      data-input-position="bottom"
+      data-theme="preferred_color_scheme"
+      data-lang="en"
+      data-loading="lazy"
+      crossorigin="anonymous"
+      async>
+    </script>
+  
+</section>
+
+
+  </div>
+  <aside class="article-reader-side" aria-label="Article navigation" hidden>
+    <div class="article-outline tex2jax_ignore" id="article-outline">
+      <header>
+        <h2>On this page</h2>
+        <button type="button" class="outline-collapse" aria-label="Collapse article navigation" aria-controls="article-outline-content" aria-expanded="true">
+          <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#arrow-right"></use></svg>
+
+        </button>
+        <button type="button" class="outline-close" aria-label="Close contents">
+          <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#close"></use></svg>
+
+        </button>
+      </header>
+      <div class="outline-jump" aria-label="Jump within article navigation" role="group" hidden></div>
+      <div class="article-outline-content" id="article-outline-content">
+        <nav aria-label="Section headings">
+          <ol class="outline-headings"></ol>
+        </nav>
+        <section class="outline-media" data-outline-media="figures" hidden>
+          <h3>Figures</h3>
+          <ol></ol>
+        </section>
+        <section class="outline-media" data-outline-media="tables" hidden>
+          <h3>Tables</h3>
+          <ol></ol>
+        </section>
+      </div>
+    </div>
+  </aside>
+  <button type="button" class="outline-trigger" aria-controls="article-outline-dialog" aria-expanded="false" hidden>
+    <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#notes"></use></svg>
+<span>Contents</span>
+  </button>
+  <dialog class="article-outline-dialog" id="article-outline-dialog" aria-label="Article contents"></dialog>
+</div>
+<script defer src="/js/article-outline.js"></script>
+</div>
+          </div>
+          <footer id="footer">
+  
+  <div class="outer footer-outer">
+    <div class="footer-card">
+      <div id="footer-info" class="inner">
+        
+        <span>&copy; 2026 Mars Dingdang</span>
+        <span>Powered by <a href="https://hexo.io/" target="_blank">Hexo</a></span>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        
+          <a href="/">Home</a>
+        
+          <a href="/notes/">Notes</a>
+        
+          <a href="/research/">Research</a>
+        
+          <a href="/projects/">Projects</a>
+        
+          <a href="/archives/">Archives</a>
+        
+          <a href="/tags/">Tags</a>
+        
+          <a href="/categories/">Categories</a>
+        
+          <a href="/friends/">Friends</a>
+        
+          <a href="/about/">About</a>
+        
+      </nav>
+    </div>
+  </div>
+</footer>
+
+        </main>
+      </div>
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/notes/" class="mobile-nav-link">Notes</a>
+  
+    <a href="/research/" class="mobile-nav-link">Research</a>
+  
+    <a href="/projects/" class="mobile-nav-link">Projects</a>
+  
+    <a href="/archives/" class="mobile-nav-link">Archives</a>
+  
+    <a href="/tags/" class="mobile-nav-link">Tags</a>
+  
+    <a href="/categories/" class="mobile-nav-link">Categories</a>
+  
+    <a href="/friends/" class="mobile-nav-link">Friends</a>
+  
+    <a href="/about/" class="mobile-nav-link">About</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>PHYS2 09: 静磁学 (Magnetostatics) | Mars Dingdang</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="系统推导洛伦兹力、安培环路定理、电场与磁场的相对论等价性、磁矢势与库仑规范、毕奥-萨伐尔定律及磁偶极子场，含例题、习题详解与解题技巧。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="PHYS2 09: 静磁学 (Magnetostatics)">
+<meta property="og:url" content="https://mars-dingdang.github.io/notes/phys2/09/index.html">
+<meta property="og:site_name" content="Mars Dingdang">
+<meta property="og:description" content="系统推导洛伦兹力、安培环路定理、电场与磁场的相对论等价性、磁矢势与库仑规范、毕奥-萨伐尔定律及磁偶极子场，含例题、习题详解与解题技巧。">
+<meta property="og:locale">
+<meta property="og:image" content="https://mars-dingdang.github.io/images/posts/phys2-09/figure.png">
+<meta property="article:published_time" content="2026-12-22T18:09:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T18:09:17.693Z">
+<meta property="article:author" content="Mars Dingdang">
+<meta property="article:tag" content="Biot-Savart Law">
+<meta property="article:tag" content="Electromagnetism">
+<meta property="article:tag" content="Lecture Notes">
+<meta property="article:tag" content="Magnetostatics">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://mars-dingdang.github.io/images/posts/phys2-09/figure.png">
+  
+  
+    <link rel="icon" href="data:,">
+  
+  <script>
+    (function(){
+      try {
+        var saved = localStorage.getItem('theme-mode');
+        var mode = saved || 'dark';
+        document.documentElement.setAttribute('data-theme', mode);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+    <script>
+      window.MathJax = {
+        loader: {
+          load: ['[tex]/ams']
+        },
+        tex: {
+          packages: {'[+]': ['ams']},
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          displayMath: [['$$', '$$'], ['\\[', '\\]']],
+          processEscapes: true,
+          processEnvironments: true,
+          tags: 'all'
+        },
+        options: {
+          skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+        },
+        svg: {
+          displayAlign: 'center',
+          fontCache: 'global'
+        }
+      };
+    </script>
+    <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+<body class="is-inner is-post">
+  
+  <div id="container">
+    <div id="wrap">
+      <button class="mobile-rail-toggle" type="button" aria-label="Open sidebar menu" aria-controls="site-rail" aria-expanded="false">
+        <span class="rail-open-icon"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#menu"></use></svg>
+</span>
+        <span class="rail-close-icon"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#close"></use></svg>
+</span>
+        <span class="mobile-rail-toggle-text">Menu</span>
+      </button>
+      <div class="mobile-rail-backdrop" hidden></div>
+      <div class="site-shell">
+        <aside id="site-rail" class="site-rail">
+          <a class="rail-avatar" href="/" aria-label="Mars Dingdang">
+            <img src="/images/avatar.jpg" alt="">
+          </a>
+          <div class="rail-username">Mars-Dingdang</div>
+          <div class="rail-tagline">Learning in public. Notes on code, systems, and building.</div>
+          <div class="rail-stats">
+            <a href="/archives/"><strong>33</strong><span>Posts</span></a>
+            <a href="/tags/"><strong>68</strong><span>Tags</span></a>
+            <a href="/categories/"><strong>7</strong><span>Categories</span></a>
+          </div>
+          <div class="rail-profile" aria-label="Profile details">
+            <div><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#school"></use></svg>
+<span>IIIS, Tsinghua University</span></div>
+            <div><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#clock"></use></svg>
+<span id="rail-time" data-timezone-label="UTC +8"></span></div>
+            <a href="mailto:dst25@mails.tsinghua.edu.cn"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#mail"></use></svg>
+<span>dst25@mails.tsinghua.edu.cn</span></a>
+          </div>
+          <nav class="rail-nav" aria-label="Primary">
+            
+            
+              
+              <a class="rail-nav-link" href="/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#home"></use></svg>
+
+                <span>Home</span>
+              </a>
+            
+              
+              <a class="rail-nav-link is-active" href="/notes/" aria-current="location">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#notes"></use></svg>
+
+                <span>Notes</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/research/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#research"></use></svg>
+
+                <span>Research</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/projects/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#code"></use></svg>
+
+                <span>Projects</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/archives/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#archive"></use></svg>
+
+                <span>Archives</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/tags/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#tag"></use></svg>
+
+                <span>Tags</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/categories/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#layers"></use></svg>
+
+                <span>Categories</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/friends/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#users"></use></svg>
+
+                <span>Friends</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/about/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#user"></use></svg>
+
+                <span>About</span>
+              </a>
+            
+          </nav>
+          <div class="rail-controls">
+            <a class="rail-github" target="_blank" rel="noopener" href="https://github.com/Mars-Dingdang"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#github"></use></svg>
+<span>GitHub</span></a>
+            <button class="theme-toggle" type="button" aria-label="Light mode" aria-pressed="false" title="Switch to light mode">
+              <span class="theme-icon-sun"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#sun"></use></svg>
+</span>
+              <span class="theme-icon-moon"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#moon"></use></svg>
+</span>
+            </button>
+          </div>
+          <div class="rail-search">
+            <form class="search-form" action="/search/" role="search">
+              <input class="search-form-input" type="search" name="q" placeholder="Search posts" aria-label="Search posts from sidebar" required>
+              <button class="search-form-submit" type="submit" aria-label="Search"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#search"></use></svg>
+</button>
+            </form>
+          </div>
+        </aside>
+        <main class="site-main">
+          <div class="outer">
+            <div id="main"><div class="article-reader" data-article-reader>
+  <div class="article-reader-body">
+    <article id="post-phys2-09" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  
+  
+    <nav class="course-breadcrumb" aria-label="Course">
+      <a href="/notes/#phys2">General Physics II</a>
+      <span aria-hidden="true">/</span><span>Lecture 9</span>
+    </nav>
+  
+  <div class="article-meta">
+    <a href="/notes/phys2/09/" class="article-date">
+  <time class="dt-published" datetime="2026-12-22T18:09:00.000Z" itemprop="datePublished">2026-12-23</time>
+</a>
+    
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/General-Physics-II/">General Physics II</a>
+  </div>
+
+
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header" lang="zh">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      PHYS2 09: 静磁学 (Magnetostatics)
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody" lang="zh">
+      
+        <p>系统梳理普通物理 II 第 9 周静磁学核心内容：从静磁麦克斯韦方程与洛伦兹力出发，完整推导电荷守恒连续性方程、安培环路定理与五类典型对称电流磁场、费曼载流导线思想实验揭示的电场与磁场相对论等价性、库仑规范下的磁矢势与静电类比法、磁偶极子远场展开及毕奥-萨伐尔定律，并附完整课后习题详尽解答与解题技巧总结。</p>
+<span id="more"></span>
+
+<p><img src="/images/posts/phys2-09/figure.png" alt="无限长导线磁场分布与磁偶极子场线"></p>
+<p><em>左图：无限长均匀载流圆柱导线的径向磁场分布（柱内线性增长，柱外按 <span class="math-inline">\(1/r\)</span> 衰减）；右图：磁偶极子 <span class="math-inline">\(\boldsymbol{\mu}\)</span> 的远场磁感线分布。</em></p>
+<hr>
+<h2 id="1-静磁学基本方程、洛伦兹力与电荷守恒"><a href="#1-静磁学基本方程、洛伦兹力与电荷守恒" class="headerlink" title="1. 静磁学基本方程、洛伦兹力与电荷守恒"></a>1. 静磁学基本方程、洛伦兹力与电荷守恒</h2><p><em>对应课件：Week 9, slides 3–8。</em></p>
+<p>当所有电磁场与源分布均不随时间变化（<span class="math-inline">\(\partial/\partial t = 0\)</span>）时，一般麦克斯韦方程组完全解耦为两组独立的静态方程：</p>
+<div class="math-display">\[\text{静电学：}\quad \nabla\cdot\mathbf{E} = \frac{\rho}{\varepsilon_0}, \qquad \nabla\times\mathbf{E} = \mathbf{0} \implies \mathbf{E} = -\nabla\phi,\]</div>
+<div class="math-display">\[\text{静磁学：}\quad \nabla\cdot\mathbf{B} = 0, \qquad \nabla\times\mathbf{B} = \mu_0\mathbf{j} \implies \mathbf{B} = \nabla\times\mathbf{A}.\]</div>
+<p>静电场是无旋场（curl-free），而静磁场是无散场（divergence-free），其源为稳恒电流密度 <span class="math-inline">\(\mathbf{j}\)</span>。</p>
+<h3 id="1-1-洛伦兹力与导线安培力"><a href="#1-1-洛伦兹力与导线安培力" class="headerlink" title="1.1 洛伦兹力与导线安培力"></a>1.1 洛伦兹力与导线安培力</h3><p>带电量 <span class="math-inline">\(q\)</span>、速度为 <span class="math-inline">\(\mathbf{v}\)</span> 的点电荷在电磁场 <span class="math-inline">\((\mathbf{E}, \mathbf{B})\)</span> 中受到的**洛伦兹力（Lorentz force）**为：</p>
+<div class="math-display">\[\mathbf{F} = \mathbf{F}_E + \mathbf{F}_M = q(\mathbf{E} + \mathbf{v}\times\mathbf{B}).\]</div>
+<p>电场力 <span class="math-inline">\(q\mathbf{E}\)</span> 与速度无关；磁场力 <span class="math-inline">\(q\mathbf{v}\times\mathbf{B}\)</span> 恒垂直于 <span class="math-inline">\(\mathbf{v}\)</span> 与 <span class="math-inline">\(\mathbf{B}\)</span>，因此纯磁场对带电粒子的瞬时功率恒为零：</p>
+<div class="math-display">\[\mathbf{v}\cdot\mathbf{F}_M = q\,\mathbf{v}\cdot(\mathbf{v}\times\mathbf{B}) = 0.\]</div>
+<p>即静磁场只能偏转粒子运动方向，不改变其动能。</p>
+<h3 id="1-2-电流密度、电流与电荷守恒连续性方程"><a href="#1-2-电流密度、电流与电荷守恒连续性方程" class="headerlink" title="1.2 电流密度、电流与电荷守恒连续性方程"></a>1.2 电流密度、电流与电荷守恒连续性方程</h3><p>设载流子数密度为 <span class="math-inline">\(N\)</span>、单个电荷量为 <span class="math-inline">\(q\)</span>、体电荷密度 <span class="math-inline">\(\rho = Nq\)</span>、漂移速度为 <span class="math-inline">\(\mathbf{v}\)</span>。在 <span class="math-inline">\(\Delta t\)</span> 时间内垂直穿过面积元 <span class="math-inline">\(\Delta\mathbf{s}\)</span> 的电荷量为 <span class="math-inline">\(\Delta Q = \rho\mathbf{v}\cdot\Delta\mathbf{s}\,\Delta t = \mathbf{j}\cdot\Delta\mathbf{s}\,\Delta t\)</span>，由此定义<strong>电流密度</strong> <span class="math-inline">\(\mathbf{j}\)</span> 与通过曲面 <span class="math-inline">\(S\)</span> 的<strong>电流</strong> <span class="math-inline">\(I\)</span>：</p>
+<div class="math-display">\[\mathbf{j} = \rho\mathbf{v} = Nq\mathbf{v}, \qquad I = \iint_S \mathbf{j}\cdot\mathrm{d}\mathbf{s}.\]</div>
+<p>**定理（连续性方程）：**电荷守恒的微分形式为</p>
+<div class="math-display">\[\nabla\cdot\mathbf{j} = -\frac{\partial\rho}{\partial t}.\]</div>
+<p>**推导：**对任意固定闭曲面 <span class="math-inline">\(S=\partial V\)</span>（外法向 <span class="math-inline">\(\mathrm{d}\mathbf{s}\)</span>），净流出电荷率等于体积 <span class="math-inline">\(V\)</span> 内总电荷的减少率：</p>
+<div class="math-display">\[\oint_S \mathbf{j}\cdot\mathrm{d}\mathbf{s} = -\frac{\mathrm{d}Q}{\mathrm{d}t} = -\frac{\mathrm{d}}{\mathrm{d}t}\iiint_V \rho\,\mathrm{d}V = -\iiint_V \frac{\partial\rho}{\partial t}\,\mathrm{d}V.\]</div>
+<p>对左端应用高斯散度定理 <span class="math-inline">\(\oint_S \mathbf{j}\cdot\mathrm{d}\mathbf{s} = \iiint_V (\nabla\cdot\mathbf{j})\,\mathrm{d}V\)</span>，因体积 <span class="math-inline">\(V\)</span> 任意，即得 <span class="math-inline">\(\nabla\cdot\mathbf{j} + \partial\rho/\partial t = 0\)</span>。</p>
+<p>**静磁自洽性检验：**对 <span class="math-inline">\(\nabla\times\mathbf{B} = \mu_0\mathbf{j}\)</span> 两边取散度，由矢量恒等式 <span class="math-inline">\(\nabla\cdot(\nabla\times\mathbf{B}) \equiv 0\)</span> 必有 <span class="math-inline">\(\nabla\cdot\mathbf{j} = 0\)</span>，即 <span class="math-inline">\(\partial\rho/\partial t = 0\)</span>，说明静磁学中的稳恒电流必须闭合。</p>
+<p>**载流导线所受安培力：**体积元 <span class="math-inline">\(\Delta V\)</span> 内载流子所受磁力之和为 <span class="math-inline">\(\Delta\mathbf{F} = N\Delta V(q\mathbf{v}\times\mathbf{B}) = (\mathbf{j}\times\mathbf{B})\Delta V\)</span>。对截面积为 <span class="math-inline">\(A\)</span>、沿电流方向线元为 <span class="math-inline">\(\mathrm{d}\mathbf{l}\)</span> 的细导线，<span class="math-inline">\(\mathbf{j}\,\mathrm{d}V = I\,\mathrm{d}\mathbf{l}\)</span>，故</p>
+<div class="math-display">\[\mathrm{d}\mathbf{F} = I\,\mathrm{d}\mathbf{l}\times\mathbf{B}, \qquad \mathbf{F} = \int I\,\mathrm{d}\mathbf{l}\times\mathbf{B}, \qquad \frac{\mathrm{d}\mathbf{F}}{\mathrm{d}L} = \mathbf{I}\times\mathbf{B}.\]</div>
+<hr>
+<h2 id="2-安培环路定理与典型对称电流的磁场"><a href="#2-安培环路定理与典型对称电流的磁场" class="headerlink" title="2. 安培环路定理与典型对称电流的磁场"></a>2. 安培环路定理与典型对称电流的磁场</h2><p><em>对应课件：Week 9, slides 8–11, 21。</em></p>
+<p>由 <span class="math-inline">\(\nabla\cdot\mathbf{B} = 0\)</span>（自然界尚未观测到磁单极子），磁感线永无起点也永无终点，总是闭合的。对 <span class="math-inline">\(\nabla\times\mathbf{B} = \mu_0\mathbf{j}\)</span> 在闭合回路 <span class="math-inline">\(\Gamma\)</span> 所张曲面 <span class="math-inline">\(S\)</span> 上面积分并应用斯托克斯定理，得到<strong>安培环路定理（Ampère’s Law）</strong>：</p>
+<div class="math-display">\[\oint_\Gamma \mathbf{B}\cdot\mathrm{d}\mathbf{s} = \iint_S (\nabla\times\mathbf{B})\cdot\mathrm{d}\mathbf{a} = \mu_0\iint_S \mathbf{j}\cdot\mathrm{d}\mathbf{a} = \mu_0 I_{\mathrm{enc}},\]</div>
+<p>其中 <span class="math-inline">\(\mu_0 = 4\pi\times 10^{-7}\ \mathrm{N/A^2}\)</span> 为真空磁导率。</p>
+<p>**叠加原理与手性无关性：**静磁方程对 <span class="math-inline">\(\mathbf{B}\)</span> 和 <span class="math-inline">\(\mathbf{j}\)</span> 线性，满足叠加原理。<span class="math-inline">\(\mathbf{E},\mathbf{F},\mathbf{v}\)</span> 是极矢量（polar vector），与手性约定无关；<span class="math-inline">\(\mathbf{B}\)</span> 是轴矢量（axial vector），依赖右手定则。但一切物理可观测量与手性约定无关：例如两平行载流导线间的作用力需使用两次右手定则（<span class="math-inline">\(\mathbf{B}\propto \mathbf{I}\times\hat{\mathbf{r}}\)</span>，<span class="math-inline">\(\mathbf{F}\propto \mathbf{I}\times\mathbf{B}\)</span>），两次手性反转相互抵消，<strong>同向相吸、反向相斥</strong>的结论绝对不变。</p>
+<h3 id="五类经典对称分布的磁场推导"><a href="#五类经典对称分布的磁场推导" class="headerlink" title="五类经典对称分布的磁场推导"></a>五类经典对称分布的磁场推导</h3><ol>
+<li>**无限长细直导线（通电流 <span class="math-inline">\(I\)</span> 沿 <span class="math-inline">\(+z\)</span>）：**由柱对称性 <span class="math-inline">\(\mathbf{B}=B_\phi(r)\hat{\boldsymbol{\phi}}\)</span>，取半径 <span class="math-inline">\(r\)</span> 同轴圆环路得 <span class="math-inline">\(2\pi r B = \mu_0 I\)</span>，故</li>
+</ol>
+<div class="math-display">\[\mathbf{B}(\mathbf{r}) = \frac{\mu_0 I}{2\pi r}\hat{\boldsymbol{\phi}} = \frac{\mu_0\,\mathbf{I}\times\hat{\mathbf{r}}}{2\pi r}.\]</div>
+<p>   两相距 <span class="math-inline">\(d\)</span> 的平行长直导线单位长度相互作用力为 <span class="math-inline">\(f = \frac{\mu_0 I_1 I_2}{2\pi d}\)</span>。<br>2. <strong>无限长均匀载流圆柱（半径 <span class="math-inline">\(R\)</span>，总电流 <span class="math-inline">\(I\)</span>）：</strong></p>
+<ul>
+<li>内部（<span class="math-inline">\(r\le R\)</span>）：<span class="math-inline">\(I_{\mathrm{enc}} = I\frac{r^2}{R^2} \implies B(r) = \frac{\mu_0 I r}{2\pi R^2}\)</span>；</li>
+<li>外部（<span class="math-inline">\(r\ge R\)</span>）：<span class="math-inline">\(I_{\mathrm{enc}} = I \implies B(r) = \frac{\mu_0 I}{2\pi r}\)</span>。</li>
+</ul>
+<ol start="3">
+<li>**无限大均匀面电流片（<span class="math-inline">\(z=0\)</span> 平面，面电流密度 <span class="math-inline">\(\mathbf{K}=K\hat{\mathbf{x}}\)</span>）：**取跨过电流片的矩形安培环路得</li>
+</ol>
+<div class="math-display">\[\mathbf{B}(z) = \begin{cases} -\dfrac{1}{2}\mu_0 K\,\hat{\mathbf{y}}, &amp; z &gt; 0, \\[6pt] +\dfrac{1}{2}\mu_0 K\,\hat{\mathbf{y}}, &amp; z &lt; 0. \end{cases}\]</div>
+<ol start="4">
+<li>**无限长密绕螺线管（单位长度匝数 <span class="math-inline">\(n=N/L\)</span>，电流 <span class="math-inline">\(I\)</span>）：**管外磁场为零，取一边在管内（长 <span class="math-inline">\(L\)</span>）、对边在管外的矩形环路得</li>
+</ol>
+<div class="math-display">\[B_0 L = \mu_0 (nL)I \implies B_0 = \mu_0 nI \quad (\text{管内均匀，管外为零}).\]</div>
+<p>   长螺线管与条形永磁体完全等效（大量电子自旋同向排列，宏观净效应等效于圆柱面上的环向面电流）。<br>5. **环形螺线管（Toroid，总匝数 <span class="math-inline">\(N\)</span>，内半径 <span class="math-inline">\(a\)</span>、外半径 <span class="math-inline">\(b\)</span>）：**取同心圆环路得</p>
+<div class="math-display">\[\mathbf{B}(r) = \begin{cases} \dfrac{\mu_0 NI}{2\pi r}\hat{\boldsymbol{\phi}}, &amp; a &lt; r &lt; b, \\[6pt] \mathbf{0}, &amp; r &lt; a\ \text{或}\ r &gt; b. \end{cases}\]</div>
+<hr>
+<h2 id="3-电场与磁场的相对论等价性"><a href="#3-电场与磁场的相对论等价性" class="headerlink" title="3. 电场与磁场的相对论等价性"></a>3. 电场与磁场的相对论等价性</h2><p><em>对应课件：Week 9, slides 12–20。</em></p>
+<p>洛伦兹力 <span class="math-inline">\(\mathbf{F}_M = q\mathbf{v}\times\mathbf{B}\)</span> 与电流 <span class="math-inline">\(\mathbf{j} = Nq\mathbf{v}\)</span> 均显含速度。根据相对性原理，物理规律在一切惯性系中形式相同。费曼的经典思想实验揭示了<strong>磁场本质上是静电场的相对论效应</strong>。</p>
+<h3 id="3-1-费曼思想实验：特例-v0-v-的逐步推导"><a href="#3-1-费曼思想实验：特例-v0-v-的逐步推导" class="headerlink" title="3.1 费曼思想实验：特例 v0 &#x3D; v 的逐步推导"></a>3.1 费曼思想实验：特例 v0 &#x3D; v 的逐步推导</h3><p>设截面积为 <span class="math-inline">\(A\)</span> 的无限长导线在静止系 <span class="math-inline">\(S\)</span> 中呈电中性：正离子静止（电荷密度 <span class="math-inline">\(\rho_+\)</span>），电子以速度 <span class="math-inline">\(v\)</span> 运动（电荷密度大小 <span class="math-inline">\(\rho_- = \rho_+\)</span>）。距导线 <span class="math-inline">\(r\)</span> 处有一负检验电荷 <span class="math-inline">\(q\)</span> 以速度 <span class="math-inline">\(v_0 = v\)</span> 平行导线运动。</p>
+<ol>
+<li>**在导线静止系 <span class="math-inline">\(S\)</span> 中（纯磁力）：**导线电中性（<span class="math-inline">\(E=0\)</span>），电流 <span class="math-inline">\(I = \rho_- v A\)</span>，检验电荷受指向导线的纯磁吸引力（利用 <span class="math-inline">\(c^2 = 1/(\mu_0\varepsilon_0)\)</span>）：</li>
+</ol>
+<div class="math-display">\[F = q v_0 B = \frac{q v_0 \mu_0 I}{2\pi r} = \frac{q v_0 \mu_0 \rho_- v A}{2\pi r} \overset{v_0=v}{=} \frac{q\rho_- A}{2\pi\varepsilon_0 r}\frac{v^2}{c^2}.\]</div>
+<ol start="2">
+<li><strong>在电荷静止系 <span class="math-inline">\(S'\)</span> 中（纯电力）：<strong><span class="math-inline">\(S'\)</span> 系中检验电荷静止，故</strong>磁力严格为零</strong>！然而电荷必然向导线加速，因而 <span class="math-inline">\(S'\)</span> 系中导线必定带净电荷并产生静电场。由电荷不变性与洛伦兹长度收缩 <span class="math-inline">\(L = L_0\sqrt{1-v^2/c^2}\)</span>（横向截面积 <span class="math-inline">\(A\)</span> 不变），有 <span class="math-inline">\(\rho = \rho_0 / \sqrt{1-v^2/c^2}\)</span>：<ul>
+<li>正离子在 <span class="math-inline">\(S\)</span> 系静止，在 <span class="math-inline">\(S'\)</span> 系以 <span class="math-inline">\(-v\)</span> 运动，密度增大为 <span class="math-inline">\(\rho'_+ = \dfrac{\rho_+}{\sqrt{1-v^2/c^2}}\)</span>；</li>
+<li>电子在 <span class="math-inline">\(S'\)</span> 系静止（固有密度 <span class="math-inline">\(\rho'_-\)</span>），在 <span class="math-inline">\(S\)</span> 系以 <span class="math-inline">\(+v\)</span> 运动，故 <span class="math-inline">\(\rho_- = \dfrac{\rho'_-}{\sqrt{1-v^2/c^2}} \implies \rho'_- = \rho_-\sqrt{1-v^2/c^2}\)</span>。<br>于是 <span class="math-inline">\(S'\)</span> 系中导线的净电荷密度为（代入 <span class="math-inline">\(\rho_+ = \rho_-\)</span>）：</li>
+</ul>
+</li>
+</ol>
+<div class="math-display">\[\rho' = \rho'_+ - \rho'_- = \frac{\rho_+}{\sqrt{1-v^2/c^2}} - \rho_-\sqrt{1-v^2/c^2} = \rho_+\frac{v^2/c^2}{\sqrt{1-v^2/c^2}} &gt; 0.\]</div>
+<p>   导线在 <span class="math-inline">\(S'\)</span> 系带正电！由此产生的纯径向电场 <span class="math-inline">\(E' = \frac{\rho' A}{2\pi\varepsilon_0 r}\)</span> 对检验电荷施加纯电力：</p>
+<div class="math-display">\[F' = qE' = \frac{q\rho_+ A}{2\pi\varepsilon_0 r}\frac{v^2/c^2}{\sqrt{1-v^2/c^2}} = \frac{F}{\sqrt{1-v^2/c^2}} = \gamma F.\]</div>
+<ol start="3">
+<li>**横向动量与时间膨胀的完全自洽：**垂直于相对运动方向的横向动量增量是洛伦兹不变量（<span class="math-inline">\(\Delta p_\perp = \Delta p'_\perp\)</span>），而 <span class="math-inline">\(S'\)</span> 系中粒子初速为零，<span class="math-inline">\(\Delta t'\)</span> 是固有时，变换到 <span class="math-inline">\(S\)</span> 系膨胀为 <span class="math-inline">\(\Delta t = \gamma\,\Delta t'\)</span>。因此：</li>
+</ol>
+<div class="math-display">\[F = \frac{\Delta p_\perp}{\Delta t} = \frac{\Delta p'_\perp}{\gamma\,\Delta t'} = \frac{F'}{\gamma} \iff F' = \gamma F.\]</div>
+<p>   两系预言完全一致的物理运动！电场与磁场只是同一个电磁场在不同惯性系下的不同侧面。</p>
+<h3 id="3-2-四维电流密度与洛伦兹变换"><a href="#3-2-四维电流密度与洛伦兹变换" class="headerlink" title="3.2 四维电流密度与洛伦兹变换"></a>3.2 四维电流密度与洛伦兹变换</h3><p>体电荷密度与电流密度组成四维矢量 <span class="math-inline">\(j^\mu = (\mathbf{j}, ic\rho)\)</span>（对应 <span class="math-inline">\(x^\mu = (\mathbf{x}, ict)\)</span>），连续性方程写作协变形式 <span class="math-inline">\(\partial_\mu j^\mu = \nabla\cdot\mathbf{j} + \partial\rho/\partial t = 0\)</span>。当 <span class="math-inline">\(S'\)</span> 沿 <span class="math-inline">\(+x\)</span> 以速度 <span class="math-inline">\(v\)</span> 相对 <span class="math-inline">\(S\)</span> 运动时（<span class="math-inline">\(\gamma = (1-v^2/c^2)^{-1/2}\)</span>）：</p>
+<div class="math-display">\[j'_x = \gamma(j_x - v\rho), \qquad j'_y = j_y, \qquad j'_z = j_z, \qquad \rho' = \gamma\left(\rho - \frac{v}{c^2}j_x\right).\]</div>
+<p>一般情形 <span class="math-inline">\(v_0 \ne v\)</span> 的证明见下方「习题 1」。</p>
+<hr>
+<h2 id="4-磁矢势与库仑规范"><a href="#4-磁矢势与库仑规范" class="headerlink" title="4. 磁矢势与库仑规范"></a>4. 磁矢势与库仑规范</h2><p><em>对应课件：Week 9, slides 22–26, 34。</em></p>
+<p>由 <span class="math-inline">\(\nabla\cdot\mathbf{B} = 0\)</span>，可引入<strong>磁矢势（vector potential）</strong> <span class="math-inline">\(\mathbf{A}\)</span> 使得</p>
+<div class="math-display">\[\mathbf{B} = \nabla\times\mathbf{A}.\]</div>
+<p>由于 <span class="math-inline">\(\nabla\times(\nabla\psi) \equiv \mathbf{0}\)</span>，任意规范变换 <span class="math-inline">\(\mathbf{A}' = \mathbf{A} + \nabla\psi\)</span> 都不改变 <span class="math-inline">\(\mathbf{B}\)</span>。在静磁学中通常附加<strong>库仑规范（Coulomb gauge）</strong>：</p>
+<div class="math-display">\[\nabla\cdot\mathbf{A} = 0.\]</div>
+<p>**例（均匀磁场 <span class="math-inline">\(\mathbf{B} = B_0\hat{\mathbf{z}}\)</span> 的多种矢势）：**以下三者均给出 <span class="math-inline">\(\nabla\times\mathbf{A} = B_0\hat{\mathbf{z}}\)</span> 且 <span class="math-inline">\(\nabla\cdot\mathbf{A} = 0\)</span>：</p>
+<div class="math-display">\[\mathbf{A}_1 = (0, xB_0, 0), \qquad \mathbf{A}_2 = (-yB_0, 0, 0), \qquad \mathbf{A}_3 = \left(-\frac{1}{2}yB_0, \frac{1}{2}xB_0, 0\right) = \frac{1}{2}\mathbf{B}_0\times\mathbf{r}'.\]</div>
+<h3 id="4-1-矢量泊松方程与静电类比积分公式"><a href="#4-1-矢量泊松方程与静电类比积分公式" class="headerlink" title="4.1 矢量泊松方程与静电类比积分公式"></a>4.1 矢量泊松方程与静电类比积分公式</h3><p>将 <span class="math-inline">\(\mathbf{B}=\nabla\times\mathbf{A}\)</span> 代入 <span class="math-inline">\(\nabla\times\mathbf{B} = \mu_0\mathbf{j}\)</span>，利用恒等式 <span class="math-inline">\(\nabla\times(\nabla\times\mathbf{A}) = \nabla(\nabla\cdot\mathbf{A}) - \nabla^2\mathbf{A}\)</span> 与库仑规范 <span class="math-inline">\(\nabla\cdot\mathbf{A} = 0\)</span>：</p>
+<div class="math-display">\[\nabla^2\mathbf{A} = -\mu_0\mathbf{j} \iff \nabla^2 A_i = -\mu_0 j_i \quad (i = x, y, z).\]</div>
+<p>这与静电学泊松方程 <span class="math-inline">\(\nabla^2\phi = -\rho/\varepsilon_0\)</span> 逐分量同构！作严格替换 <span class="math-inline">\(\frac{1}{\varepsilon_0}\leftrightarrow\mu_0\)</span>、<span class="math-inline">\(\rho\leftrightarrow j_i\)</span>、<span class="math-inline">\(\sigma\leftrightarrow J_i\)</span>、<span class="math-inline">\(\lambda\leftrightarrow I_i\)</span>，立得有限分布稳恒电流的矢势积分公式：</p>
+<div class="math-display">\[\mathbf{A}(\mathbf{r}_1) = \frac{\mu_0}{4\pi}\iiint \frac{\mathbf{j}(\mathbf{r}_2)}{r_{12}}\,\mathrm{d}V_2, \qquad r_{12} = |\mathbf{r}_1 - \mathbf{r}_2|.\]</div>
+<blockquote>
+<p><strong>注意：<strong>该泊松方程类比仅在</strong>直角坐标分量</strong>下成立，切勿直接对柱坐标分量 <span class="math-inline">\(A_\phi\)</span> 套用标量泊松方程！</p>
+</blockquote>
+<h3 id="4-2-静电类比的两个经典应用"><a href="#4-2-静电类比的两个经典应用" class="headerlink" title="4.2 静电类比的两个经典应用"></a>4.2 静电类比的两个经典应用</h3><ol>
+<li>**无限长直导线（沿 <span class="math-inline">\(+z\)</span> 轴通电流 <span class="math-inline">\(I\)</span>）：**仅 <span class="math-inline">\(A_z\ne 0\)</span>，类比带电直线 <span class="math-inline">\(\phi = -\frac{\lambda}{2\pi\varepsilon_0}\ln r'\)</span>（<span class="math-inline">\(r'=\sqrt{x^2+y^2}\)</span>），替换 <span class="math-inline">\(\lambda/\varepsilon_0 \to \mu_0 I\)</span> 得</li>
+</ol>
+<div class="math-display">\[A_z(r') = -\frac{\mu_0 I}{2\pi}\ln r' \implies B_x = \frac{\partial A_z}{\partial y} = -\frac{\mu_0 I}{2\pi}\frac{y}{r'^2}, \quad B_y = -\frac{\partial A_z}{\partial x} = \frac{\mu_0 I}{2\pi}\frac{x}{r'^2}.\]</div>
+<ol start="2">
+<li>**无限长螺线管（半径 <span class="math-inline">\(a\)</span>，面电流 <span class="math-inline">\(J = nI\)</span>）：**<span class="math-inline">\(J_x = -J\sin\phi\)</span>，<span class="math-inline">\(J_y = J\cos\phi\)</span>，<span class="math-inline">\(J_z = 0\)</span>。面电荷 <span class="math-inline">\(\sigma = \sigma_0\cos\phi\)</span> 等效于两个均匀带 <span class="math-inline">\(\pm\rho\)</span> 实心圆柱沿 <span class="math-inline">\(+x\)</span> 轴微小错位 <span class="math-inline">\(\Delta l\)</span>（<span class="math-inline">\(\sigma_0 = \rho\,\Delta l\)</span>），因源位移与场点位移方向相反：</li>
+</ol>
+<div class="math-display">\[\phi_{\mathrm{total}} = -\frac{\partial\phi}{\partial x}\Delta l = +\frac{\sigma_0 a^2}{2\varepsilon_0}\frac{\partial\ln r'}{\partial x}.\]</div>
+<p>   类比替换 <span class="math-inline">\(\sigma_0/\varepsilon_0 \to \mu_0 J\)</span>（并对 <span class="math-inline">\(J_x\)</span> 沿 <span class="math-inline">\(-y\)</span> 错位），得管外矢势：</p>
+<div class="math-display">\[A_x = -\frac{\mu_0 J a^2}{2}\frac{y}{r'^2}, \qquad A_y = \frac{\mu_0 J a^2}{2}\frac{x}{r'^2} \implies \mathbf{A}_{\mathrm{out}} = \frac{\mu_0 a^2 nI}{2r'}\hat{\boldsymbol{\phi}}.\]</div>
+<p>   求旋度得 <span class="math-inline">\(B_z = \partial_x A_y - \partial_y A_x = 0\)</span>，亦可由斯托克斯定理 <span class="math-inline">\(\oint \mathbf{A}\cdot\mathrm{d}\mathbf{s} = 2\pi r' A_\phi = \pi a^2(\mu_0 nI)\)</span> 复核。这给出了重要现象：<strong>螺线管外部 <span class="math-inline">\(\mathbf{B}=\mathbf{0}\)</span>，但 <span class="math-inline">\(\mathbf{A}\ne\mathbf{0}\)</span>！</strong></p>
+<hr>
+<h2 id="5-磁偶极子与远场展开"><a href="#5-磁偶极子与远场展开" class="headerlink" title="5. 磁偶极子与远场展开"></a>5. 磁偶极子与远场展开</h2><p><em>对应课件：Week 9, slides 27–29。</em></p>
+<p>考察 <span class="math-inline">\(xy\)</span> 平面原点处边长 <span class="math-inline">\(a\times b\)</span>、逆时针通电流 <span class="math-inline">\(I\)</span> 的微小矩形线圈在远场 <span class="math-inline">\(R\gg a,b\)</span> 处的场。</p>
+<ol>
+<li>**远场矢势：**<span class="math-inline">\(j_z=0\implies A_z=0\)</span>。沿 <span class="math-inline">\(x\)</span> 方向的两条反向电流边类比指向 <span class="math-inline">\(-y\)</span> 的电偶极子 <span class="math-inline">\(\mathbf{p}=-\lambda ab\,\hat{\mathbf{y}}\)</span>；沿 <span class="math-inline">\(y\)</span> 方向的两条反向电流边类比指向 <span class="math-inline">\(+x\)</span> 的电偶极子 <span class="math-inline">\(\mathbf{p}=+\lambda ab\,\hat{\mathbf{x}}\)</span>。由电偶极势 <span class="math-inline">\(\phi = \frac{1}{4\pi\varepsilon_0}\frac{\mathbf{p}\cdot\hat{\mathbf{R}}}{R^2}\)</span> 作替换 <span class="math-inline">\(\lambda/\varepsilon_0\to\mu_0 I\)</span>：</li>
+</ol>
+<div class="math-display">\[A_x = -\frac{\mu_0 I ab}{4\pi}\frac{y}{R^3}, \qquad A_y = +\frac{\mu_0 I ab}{4\pi}\frac{x}{R^3}, \qquad A_z = 0.\]</div>
+<p>   定义<strong>磁偶极矩</strong> <span class="math-inline">\(\boldsymbol{\mu} = I\mathbf{S} = IS\,\hat{\mathbf{n}}\)</span>（对任意平面回路均成立），则坐标无关的远场矢势为</p>
+<div class="math-display">\[\mathbf{A}(\mathbf{R}) = \frac{\mu_0}{4\pi}\frac{\boldsymbol{\mu}\times\mathbf{R}}{R^3} = \frac{\mu_0}{4\pi}\frac{\boldsymbol{\mu}\times\hat{\mathbf{R}}}{R^2}.\]</div>
+<ol start="2">
+<li>**逐步求旋度得磁偶极子磁场：**利用 <span class="math-inline">\(\partial_i(R^{-3}) = -3x_i R^{-5}\)</span> 计算 <span class="math-inline">\(\mathbf{B}=\nabla\times\mathbf{A}\)</span>：</li>
+</ol>
+<div class="math-display">\[B_x = -\frac{\partial A_y}{\partial z} = \frac{\mu_0\mu}{4\pi}\frac{3xz}{R^5}, \qquad B_y = \frac{\partial A_x}{\partial z} = \frac{\mu_0\mu}{4\pi}\frac{3yz}{R^5},\]</div>
+<div class="math-display">\[B_z = \frac{\partial A_y}{\partial x} - \frac{\partial A_x}{\partial y} = \frac{\mu_0\mu}{4\pi}\frac{2R^2 - 3(x^2+y^2)}{R^5} = \frac{\mu_0\mu}{4\pi}\left(\frac{3z^2}{R^5} - \frac{1}{R^3}\right).\]</div>
+<p>   合并为坐标无关的矢量形式：</p>
+<div class="math-display">\[\mathbf{B}(\mathbf{R}) = \frac{\mu_0}{4\pi}\left(\frac{3(\boldsymbol{\mu}\cdot\mathbf{R})\mathbf{R}}{R^5} - \frac{\boldsymbol{\mu}}{R^3}\right) = \frac{\mu_0}{4\pi R^3}\bigl[3(\boldsymbol{\mu}\cdot\hat{\mathbf{R}})\hat{\mathbf{R}} - \boldsymbol{\mu}\bigr].\]</div>
+<p>源外磁偶极场与电偶极场形式完全一致（因为源外均满足无散且无旋），但源内部场方向截然相反。</p>
+<hr>
+<h2 id="6-毕奥-萨伐尔定律与典型例题"><a href="#6-毕奥-萨伐尔定律与典型例题" class="headerlink" title="6. 毕奥-萨伐尔定律与典型例题"></a>6. 毕奥-萨伐尔定律与典型例题</h2><p><em>对应课件：Week 9, slides 30–35。</em></p>
+<p>对矢势积分公式 <span class="math-inline">\(\mathbf{A}(\mathbf{r}_1) = \frac{\mu_0}{4\pi}\iiint \frac{\mathbf{j}(\mathbf{r}_2)}{r_{12}}\,\mathrm{d}V_2\)</span> 关于场点 <span class="math-inline">\(\mathbf{r}_1\)</span> 取旋度 <span class="math-inline">\(\nabla_1\times\)</span>。由于 <span class="math-inline">\(\mathbf{j}(\mathbf{r}_2)\)</span> 不依赖场点坐标，应用恒等式 <span class="math-inline">\(\nabla_1\times(f\mathbf{c}) = (\nabla_1 f)\times\mathbf{c}\)</span> 及 <span class="math-inline">\(\nabla_1(r_{12}^{-1}) = -\hat{\mathbf{e}}_{12}/r_{12}^2\)</span>（<span class="math-inline">\(\hat{\mathbf{e}}_{12}\)</span> 从源点 2 指向场点 1）：</p>
+<div class="math-display">\[\mathbf{B}(\mathbf{r}_1) = \frac{\mu_0}{4\pi}\iiint \left(-\frac{\hat{\mathbf{e}}_{12}}{r_{12}^2}\right)\times\mathbf{j}(\mathbf{r}_2)\,\mathrm{d}V_2 = \frac{\mu_0}{4\pi}\iiint \frac{\mathbf{j}(\mathbf{r}_2)\times\hat{\mathbf{e}}_{12}}{r_{12}^2}\,\mathrm{d}V_2.\]</div>
+<p>对细导线（<span class="math-inline">\(\mathbf{j}\,\mathrm{d}V_2 = I\,\mathrm{d}\mathbf{l}_2\)</span>）即得<strong>毕奥-萨伐尔定律（Biot-Savart Law）</strong>：</p>
+<div class="math-display">\[\mathbf{B}(\mathbf{r}_1) = \frac{\mu_0 I}{4\pi}\int \frac{\mathrm{d}\mathbf{l}_2\times\hat{\mathbf{e}}_{12}}{r_{12}^2}.\]</div>
+<h3 id="课件例-1：圆电流环轴线上的磁场（及第-33–35-页陷阱解析）"><a href="#课件例-1：圆电流环轴线上的磁场（及第-33–35-页陷阱解析）" class="headerlink" title="课件例 1：圆电流环轴线上的磁场（及第 33–35 页陷阱解析）"></a>课件例 1：圆电流环轴线上的磁场（及第 33–35 页陷阱解析）</h3><p>半径为 <span class="math-inline">\(r\)</span> 的圆环通稳恒电流 <span class="math-inline">\(I\)</span>，距圆心轴向距离为 <span class="math-inline">\(L\)</span> 处：每段 <span class="math-inline">\(\mathrm{d}\mathbf{l}\perp\mathbf{r}_{12}\)</span>，横向分量抵消，轴向分量 <span class="math-inline">\(\mathrm{d}B_x = \frac{\mu_0 I\,\mathrm{d}l}{4\pi(r^2+L^2)}\sin\theta\)</span>（<span class="math-inline">\(\sin\theta = r/\sqrt{r^2+L^2}\)</span>），沿圆周积分得：</p>
+<div class="math-display">\[B_x = \frac{\mu_0 I r^2}{2(r^2+L^2)^{3/2}}.\]</div>
+<blockquote>
+<p><strong>课件第 33–35 页警示陷阱：<strong>课件特意展示了一个带有红问号“?”的错误推导——直接拿带电圆盘</strong>轴上电势</strong> <span class="math-inline">\(\varphi(0,0,L)=\frac{\sigma}{2\varepsilon_0}(\sqrt{r^2+L^2}-L)\)</span> 对 <span class="math-inline">\(x,y\)</span> 求偏导去算 <span class="math-inline">\(A_x,A_y\)</span>，导致算出了错误的 <span class="math-inline">\(B_z=\frac{\mu_0 I}{2}\frac{r^2+2L^2}{(r^2+L^2)^{3/2}}\)</span>。错误原因在于 <span class="math-inline">\(\varphi(0,0,L)\)</span> 仅在轴上有效，其中的 <span class="math-inline">\(r\)</span> 是圆盘半径常数而非场点径向坐标！由 <span class="math-inline">\(\mathbf{A}\)</span> 正确导出圆环轴上磁场的方法见下方「习题 7」。</p>
+</blockquote>
+<h3 id="课件例-2：有限长直导线的磁场"><a href="#课件例-2：有限长直导线的磁场" class="headerlink" title="课件例 2：有限长直导线的磁场"></a>课件例 2：有限长直导线的磁场</h3><p>场点 <span class="math-inline">\(P\)</span> 到直导线垂距为 <span class="math-inline">\(r_0\)</span>，导线两端相对 <span class="math-inline">\(P\)</span> 与电流方向张角为 <span class="math-inline">\(\theta_1,\theta_2\)</span>（<span class="math-inline">\(0\le\theta_1&lt;\theta_2\le\pi\)</span>）。令 <span class="math-inline">\(l = -r_0\cot\theta\)</span>，则 <span class="math-inline">\(\mathrm{d}l = \frac{r_0}{\sin^2\theta}\mathrm{d}\theta\)</span>，<span class="math-inline">\(r = r_0/\sin\theta\)</span>，代入积分：</p>
+<div class="math-display">\[B = \frac{\mu_0 I}{4\pi}\int_{\theta_1}^{\theta_2}\frac{\sin\theta}{(r_0/\sin\theta)^2}\frac{r_0\,\mathrm{d}\theta}{\sin^2\theta} = \frac{\mu_0 I}{4\pi r_0}\int_{\theta_1}^{\theta_2}\sin\theta\,\mathrm{d}\theta = \frac{\mu_0 I}{4\pi r_0}(\cos\theta_1 - \cos\theta_2).\]</div>
+<hr>
+<h2 id="7-精选作业习题与详尽解答"><a href="#7-精选作业习题与详尽解答" class="headerlink" title="7. 精选作业习题与详尽解答"></a>7. 精选作业习题与详尽解答</h2><h3 id="习题-1：一般速度-v0-v-时的电磁相对论等价性（2026-HW8-Q1-2022-HW9-Q1）"><a href="#习题-1：一般速度-v0-v-时的电磁相对论等价性（2026-HW8-Q1-2022-HW9-Q1）" class="headerlink" title="习题 1：一般速度 v0 !&#x3D; v 时的电磁相对论等价性（2026 HW8 Q1 &#x2F; 2022 HW9 Q1）"></a>习题 1：一般速度 v0 !&#x3D; v 时的电磁相对论等价性（2026 HW8 Q1 &#x2F; 2022 HW9 Q1）</h3><p>无限长细直导线沿 <span class="math-inline">\(z\)</span> 轴。在惯性系 <span class="math-inline">\(S\)</span> 中，正离子静止且线电荷密度 <span class="math-inline">\(+\lambda\)</span>，电子线电荷密度 <span class="math-inline">\(-\lambda\)</span> 并以速度 <span class="math-inline">\(-v\hat{\mathbf{z}}\)</span> 运动，故导线电中性、通电流 <span class="math-inline">\(I=\lambda v\)</span> 沿 <span class="math-inline">\(+\hat{\mathbf{z}}\)</span>。正电荷 <span class="math-inline">\(q&gt;0\)</span> 位于距导线 <span class="math-inline">\(r\)</span> 处，瞬时速度 <span class="math-inline">\(v_0\hat{\mathbf{z}}\)</span>（<span class="math-inline">\(v_0\)</span> 不必等于 <span class="math-inline">\(v\)</span>）。(1) 求 <span class="math-inline">\(S\)</span> 系中 <span class="math-inline">\(q\)</span> 所受力；(2) 在以 <span class="math-inline">\(v_0\hat{\mathbf{z}}\)</span> 运动的 <span class="math-inline">\(S'\)</span> 系中用四维流洛伦兹变换求净线电荷密度与 <span class="math-inline">\(q\)</span> 所受力；(3) 解释两系力大小不同为何描述同一物理运动。</p>
+<details>
+<summary>展开解答</summary>
+
+<ol>
+<li>**<span class="math-inline">\(S\)</span> 系中的力：**导线电中性（<span class="math-inline">\(\mathbf{E}=\mathbf{0}\)</span>），磁场 <span class="math-inline">\(\mathbf{B} = \frac{\mu_0\lambda v}{2\pi r}\hat{\boldsymbol{\phi}}\)</span>。利用 <span class="math-inline">\(\hat{\mathbf{z}}\times\hat{\boldsymbol{\phi}} = -\hat{\mathbf{r}}\)</span> 与 <span class="math-inline">\(\mu_0 = (\varepsilon_0 c^2)^{-1}\)</span>：</li>
+</ol>
+<div class="math-display">\[\mathbf{F} = q(v_0\hat{\mathbf{z}})\times\left(\frac{\mu_0\lambda v}{2\pi r}\hat{\boldsymbol{\phi}}\right) = -\frac{\mu_0 q\lambda v v_0}{2\pi r}\hat{\mathbf{r}} = -\frac{q\lambda v v_0}{2\pi\varepsilon_0 c^2 r}\hat{\mathbf{r}}.\]</div>
+<ol start="2">
+<li>**<span class="math-inline">\(S'\)</span> 系中的力：**令 <span class="math-inline">\(\gamma_0 = (1-v_0^2/c^2)^{-1/2}\)</span>，对 <span class="math-inline">\((\lambda_{\mathrm{net}}, I) = (0, \lambda v)\)</span> 沿 <span class="math-inline">\(+z\)</span> 作洛伦兹变换：</li>
+</ol>
+<div class="math-display">\[\lambda' = \gamma_0\left(\lambda_{\mathrm{net}} - \frac{v_0}{c^2}I\right) = -\gamma_0\frac{\lambda v v_0}{c^2}.\]</div>
+<p>   <span class="math-inline">\(S'\)</span> 系中 <span class="math-inline">\(q\)</span> 静止不受磁力，仅受纯静电场 <span class="math-inline">\(\mathbf{E}' = \frac{\lambda'}{2\pi\varepsilon_0 r}\hat{\mathbf{r}}\)</span> 作用：</p>
+<div class="math-display">\[\mathbf{F}' = q\mathbf{E}' = -\frac{\gamma_0 q\lambda v v_0}{2\pi\varepsilon_0 c^2 r}\hat{\mathbf{r}} = \gamma_0\mathbf{F}.\]</div>
+<ol start="3">
+<li>**物理等价性：**横向动量增量不变（<span class="math-inline">\(\Delta p_r = \Delta p'_r\)</span>），而 <span class="math-inline">\(S'\)</span> 系固有时 <span class="math-inline">\(\Delta t'\)</span> 变换到 <span class="math-inline">\(S\)</span> 系发生时间膨胀 <span class="math-inline">\(\Delta t = \gamma_0\,\Delta t'\)</span>，故 <span class="math-inline">\(F_r = \Delta p_r/\Delta t = \Delta p'_r/(\gamma_0\Delta t') = F'_r/\gamma_0\)</span>，两系描述完全一致的物理动力学。</li>
+</ol>
+</details>
+
+<h3 id="习题-2：无限大均匀载流厚平板的磁场（2026-HW8-Q2-2022-HW9-Q4）"><a href="#习题-2：无限大均匀载流厚平板的磁场（2026-HW8-Q2-2022-HW9-Q4）" class="headerlink" title="习题 2：无限大均匀载流厚平板的磁场（2026 HW8 Q2 &#x2F; 2022 HW9 Q4）"></a>习题 2：无限大均匀载流厚平板的磁场（2026 HW8 Q2 &#x2F; 2022 HW9 Q4）</h3><p>无限大平板占据 <span class="math-inline">\(-a &lt; x &lt; a\)</span>（<span class="math-inline">\(y,z\)</span> 方向无限延伸），载均匀稳恒体电流密度 <span class="math-inline">\(\mathbf{j} = j_0\hat{\mathbf{z}}\)</span>（<span class="math-inline">\(j_0&gt;0\)</span>）。(1) 用对称性与安培环路定理求板内外 <span class="math-inline">\(\mathbf{B}(x)\)</span>；(2) 验证两区满足 <span class="math-inline">\(\nabla\times\mathbf{B}=\mu_0\mathbf{j}\)</span>；(3) 求速度为 <span class="math-inline">\(u\hat{\mathbf{z}}\)</span>（<span class="math-inline">\(u&gt;0\)</span>）的正电荷 <span class="math-inline">\(q\)</span> 在 <span class="math-inline">\(x=a/2\)</span> 与 <span class="math-inline">\(x=-2a\)</span> 处所受磁力。</p>
+<details>
+<summary>展开解答</summary>
+
+<ol>
+<li>由平移对称性与反演对称性，<span class="math-inline">\(\mathbf{B} = B_y(x)\hat{\mathbf{y}}\)</span> 且 <span class="math-inline">\(B_y(-x) = -B_y(x)\)</span>，故 <span class="math-inline">\(B_y(0)=0\)</span>。取一边在 <span class="math-inline">\(x=0\)</span>、对边在 <span class="math-inline">\(x&gt;0\)</span>、长 <span class="math-inline">\(L\)</span> 的矩形安培环路：<ul>
+<li><span class="math-inline">\(0 \le x \le a\)</span>：<span class="math-inline">\(B_y(x)L = \mu_0(j_0 x L) \implies B_y(x) = \mu_0 j_0 x\)</span>；</li>
+<li><span class="math-inline">\(x &gt; a\)</span>：<span class="math-inline">\(B_y(x)L = \mu_0(j_0 a L) \implies B_y(x) = \mu_0 j_0 a\)</span>。<br>结合奇对称性得：</li>
+</ul>
+</li>
+</ol>
+<div class="math-display">\[\mathbf{B}(x) = \begin{cases} -\mu_0 j_0 a\,\hat{\mathbf{y}}, &amp; x \le -a, \\ \mu_0 j_0 x\,\hat{\mathbf{y}}, &amp; -a \le x \le a, \\ +\mu_0 j_0 a\,\hat{\mathbf{y}}, &amp; x \ge a. \end{cases}\]</div>
+<ol start="2">
+<li><p><span class="math-inline">\(\nabla\times\mathbf{B} = \frac{\mathrm{d}B_y}{\mathrm{d}x}\hat{\mathbf{z}}\)</span>，在 <span class="math-inline">\(|x|&lt;a\)</span> 为 <span class="math-inline">\(\mu_0 j_0\hat{\mathbf{z}} = \mu_0\mathbf{j}\)</span>，在 <span class="math-inline">\(|x|&gt;a\)</span> 为 <span class="math-inline">\(\mathbf{0} = \mu_0\mathbf{j}\)</span>。</p>
+</li>
+<li><p><span class="math-inline">\(\mathbf{F} = q(u\hat{\mathbf{z}})\times(B_y\hat{\mathbf{y}}) = -qu B_y(x)\hat{\mathbf{x}}\)</span>：</p>
+<ul>
+<li>在 <span class="math-inline">\(x=a/2\)</span> 处：<span class="math-inline">\(\mathbf{F} = -\frac{1}{2}\mu_0 q u j_0 a\,\hat{\mathbf{x}}\)</span>；</li>
+<li>在 <span class="math-inline">\(x=-2a\)</span> 处：<span class="math-inline">\(\mathbf{F} = +\mu_0 q u j_0 a\,\hat{\mathbf{x}}\)</span>（均指向中心面 <span class="math-inline">\(x=0\)</span>，吸引）。</li>
+</ul>
+</li>
+</ol>
+</details>
+
+<h3 id="习题-3：两根反向平行无限长直导线的矢势与磁场（2026-HW8-Q3-2022-HW9-Q2）"><a href="#习题-3：两根反向平行无限长直导线的矢势与磁场（2026-HW8-Q3-2022-HW9-Q2）" class="headerlink" title="习题 3：两根反向平行无限长直导线的矢势与磁场（2026 HW8 Q3 &#x2F; 2022 HW9 Q2）"></a>习题 3：两根反向平行无限长直导线的矢势与磁场（2026 HW8 Q3 &#x2F; 2022 HW9 Q2）</h3><p>位于 <span class="math-inline">\((-d,0)\)</span> 的长导线通 <span class="math-inline">\(+I\hat{\mathbf{z}}\)</span>，位于 <span class="math-inline">\((d,0)\)</span> 的长导线通 <span class="math-inline">\(-I\hat{\mathbf{z}}\)</span>，记 <span class="math-inline">\(r_L = \sqrt{(x+d)^2+y^2}\)</span>、<span class="math-inline">\(r_R = \sqrt{(x-d)^2+y^2}\)</span>。(1) 叠加求 <span class="math-inline">\(\mathbf{A}=A_z(x,y)\hat{\mathbf{z}}\)</span>（无穷远处趋零）；(2) 求 <span class="math-inline">\(\mathbf{B}=\nabla\times\mathbf{A}\)</span>；(3) 求原点磁场并验证 <span class="math-inline">\(\nabla\cdot\mathbf{A}=0\)</span>。</p>
+<details>
+<summary>展开解答</summary>
+
+<ol>
+<li>叠加两根单导线矢势得：</li>
+</ol>
+<div class="math-display">\[\mathbf{A}(x,y) = \frac{\mu_0 I}{2\pi}\ln\frac{r_R}{r_L}\,\hat{\mathbf{z}}.\]</div>
+<p>   当 <span class="math-inline">\(\sqrt{x^2+y^2}\to\infty\)</span> 时 <span class="math-inline">\(r_R/r_L\to 1\)</span>，故 <span class="math-inline">\(\mathbf{A}\to\mathbf{0}\)</span>。</p>
+<ol start="2">
+<li>取旋度得 <span class="math-inline">\(B_z = 0\)</span>，且</li>
+</ol>
+<div class="math-display">\[B_x = \frac{\partial A_z}{\partial y} = \frac{\mu_0 I}{2\pi}\left(\frac{y}{r_R^2} - \frac{y}{r_L^2}\right), \qquad B_y = -\frac{\partial A_z}{\partial x} = -\frac{\mu_0 I}{2\pi}\left(\frac{x-d}{r_R^2} - \frac{x+d}{r_L^2}\right).\]</div>
+<ol start="3">
+<li>在原点 <span class="math-inline">\((0,0)\)</span> 处 <span class="math-inline">\(r_L=r_R=d,\ y=0\)</span>，得 <span class="math-inline">\(\mathbf{B}(0,0) = +\dfrac{\mu_0 I}{\pi d}\hat{\mathbf{y}}\)</span>（两导线在原点贡献同向沿 <span class="math-inline">\(+y\)</span>）。又因 <span class="math-inline">\(A_z\)</span> 不含 <span class="math-inline">\(z\)</span>，故 <span class="math-inline">\(\nabla\cdot\mathbf{A} = \partial_z A_z = 0\)</span>。</li>
+</ol>
+</details>
+
+<h3 id="习题-4：均匀载流长圆柱全空间矢势（2022-HW9-Q3）"><a href="#习题-4：均匀载流长圆柱全空间矢势（2022-HW9-Q3）" class="headerlink" title="习题 4：均匀载流长圆柱全空间矢势（2022 HW9 Q3）"></a>习题 4：均匀载流长圆柱全空间矢势（2022 HW9 Q3）</h3><p>求半径为 <span class="math-inline">\(a\)</span>、沿 <span class="math-inline">\(+z\)</span> 轴均匀通电流 <span class="math-inline">\(I\)</span> 的无限长实心圆柱在全空间（含 <span class="math-inline">\(r&lt;a\)</span>）的磁矢势 <span class="math-inline">\(\mathbf{A}\)</span> 及磁场 <span class="math-inline">\(\mathbf{B}\)</span>。</p>
+<details>
+<summary>展开解答</summary>
+
+<p>设 <span class="math-inline">\(\mathbf{A} = A_z(r)\hat{\mathbf{z}}\)</span>，解柱坐标泊松方程 <span class="math-inline">\(\frac{1}{r}\frac{\mathrm{d}}{\mathrm{d}r}\left(r\frac{\mathrm{d}A_z}{\mathrm{d}r}\right) = -\mu_0 j_z\)</span>：</p>
+<ul>
+<li>柱内（<span class="math-inline">\(r\le a\)</span>）：<span class="math-inline">\(j_z = \frac{I}{\pi a^2}\)</span>，由 <span class="math-inline">\(r=0\)</span> 有限性得 <span class="math-inline">\(A_z(r) = -\frac{\mu_0 I}{4\pi a^2}r^2 + C_2\)</span>；</li>
+<li>柱外（<span class="math-inline">\(r\ge a\)</span>）：<span class="math-inline">\(A_z(r) = -\frac{\mu_0 I}{2\pi}\ln\frac{r}{a} + C_3\)</span>。</li>
+</ul>
+<p>取 <span class="math-inline">\(A_z(a)=0\)</span> 并由 <span class="math-inline">\(r=a\)</span> 处连续性确定常数，得全空间矢势：</p>
+<div class="math-display">\[\mathbf{A}(r) = \begin{cases} \dfrac{\mu_0 I}{4\pi}\left(1 - \dfrac{r^2}{a^2}\right)\hat{\mathbf{z}}, &amp; r \le a, \\[8pt] -\dfrac{\mu_0 I}{2\pi}\ln\dfrac{r}{a}\,\hat{\mathbf{z}}, &amp; r \ge a. \end{cases}\]</div>
+<p>取旋度 <span class="math-inline">\(\mathbf{B} = -\frac{\mathrm{d}A_z}{\mathrm{d}r}\hat{\boldsymbol{\phi}}\)</span>，即得 <span class="math-inline">\(B_\phi = \frac{\mu_0 I r}{2\pi a^2}\)</span>（<span class="math-inline">\(r\le a\)</span>）和 <span class="math-inline">\(B_\phi = \frac{\mu_0 I}{2\pi r}\)</span>（<span class="math-inline">\(r\ge a\)</span>）。</p>
+</details>
+
+<h3 id="习题-5：倾斜磁偶极子的远场计算（2026-HW8-Q5）"><a href="#习题-5：倾斜磁偶极子的远场计算（2026-HW8-Q5）" class="headerlink" title="习题 5：倾斜磁偶极子的远场计算（2026 HW8 Q5）"></a>习题 5：倾斜磁偶极子的远场计算（2026 HW8 Q5）</h3><p>原点处面积为 <span class="math-inline">\(S\)</span>、电流 <span class="math-inline">\(I&gt;0\)</span> 的小平面线圈法向 <span class="math-inline">\(\hat{\mathbf{n}} = (\hat{\mathbf{x}}+\hat{\mathbf{z}})/\sqrt{2}\)</span>，记 <span class="math-inline">\(m=IS\)</span>。求远场 <span class="math-inline">\(\mathbf{A}(\mathbf{r})\)</span>、<span class="math-inline">\(\mathbf{B}(\mathbf{r})\)</span>，以及 <span class="math-inline">\(P(0,0,R)\)</span> 处的 <span class="math-inline">\(\mathbf{A},\mathbf{B}\)</span> 和 <span class="math-inline">\(Q(R,0,0)\)</span> 处的 <span class="math-inline">\(\mathbf{B}\)</span>。</p>
+<details>
+<summary>展开解答</summary>
+
+<p><span class="math-inline">\(\mathbf{m} = \frac{m}{\sqrt{2}}(\hat{\mathbf{x}}+\hat{\mathbf{z}})\)</span>，远场公式为</p>
+<div class="math-display">\[\mathbf{A}(\mathbf{r}) = \frac{\mu_0}{4\pi}\frac{\mathbf{m}\times\mathbf{r}}{r^3}, \qquad \mathbf{B}(\mathbf{r}) = \frac{\mu_0}{4\pi r^3}\bigl[3(\mathbf{m}\cdot\hat{\mathbf{r}})\hat{\mathbf{r}} - \mathbf{m}\bigr].\]</div>
+<ul>
+<li>在 <span class="math-inline">\(P(0,0,R)\)</span> 处，<span class="math-inline">\(\hat{\mathbf{r}} = \hat{\mathbf{z}}\)</span>，<span class="math-inline">\(\mathbf{m}\times\hat{\mathbf{z}} = -\frac{m}{\sqrt{2}}\hat{\mathbf{y}}\)</span>，<span class="math-inline">\(\mathbf{m}\cdot\hat{\mathbf{z}} = \frac{m}{\sqrt{2}}\)</span>：</li>
+</ul>
+<div class="math-display">\[\mathbf{A}(P) = -\frac{\mu_0 m}{4\sqrt{2}\pi R^2}\hat{\mathbf{y}}, \qquad \mathbf{B}(P) = \frac{\mu_0 m}{4\sqrt{2}\pi R^3}(-\hat{\mathbf{x}} + 2\hat{\mathbf{z}}).\]</div>
+<ul>
+<li>在 <span class="math-inline">\(Q(R,0,0)\)</span> 处，<span class="math-inline">\(\hat{\mathbf{r}} = \hat{\mathbf{x}}\)</span>，<span class="math-inline">\(\mathbf{m}\cdot\hat{\mathbf{x}} = \frac{m}{\sqrt{2}}\)</span>：</li>
+</ul>
+<div class="math-display">\[\mathbf{B}(Q) = \frac{\mu_0 m}{4\sqrt{2}\pi R^3}(2\hat{\mathbf{x}} - \hat{\mathbf{z}}).\]</div>
+</details>
+
+<h3 id="习题-6：正-n-边形载流线圈中心磁场（2022-HW9-Q5）"><a href="#习题-6：正-n-边形载流线圈中心磁场（2022-HW9-Q5）" class="headerlink" title="习题 6：正 n 边形载流线圈中心磁场（2022 HW9 Q5）"></a>习题 6：正 n 边形载流线圈中心磁场（2022 HW9 Q5）</h3><p>求通稳恒电流 <span class="math-inline">\(I\)</span>、中心到每边垂距为 <span class="math-inline">\(R\)</span> 的正 <span class="math-inline">\(n\)</span> 边形线圈中心处的磁场，计算正方形（<span class="math-inline">\(n=4\)</span>）特例并验证 <span class="math-inline">\(n\to\infty\)</span> 的圆环极限。</p>
+<details>
+<summary>展开解答</summary>
+
+<p>每条边对中心张角为 <span class="math-inline">\(2\pi/n\)</span>，故两端角度 <span class="math-inline">\(\theta_1 = \frac{\pi}{2}-\frac{\pi}{n}\)</span>、<span class="math-inline">\(\theta_2 = \frac{\pi}{2}+\frac{\pi}{n}\)</span>。单边磁场为</p>
+<div class="math-display">\[B_1 = \frac{\mu_0 I}{4\pi R}\left[\cos\left(\frac{\pi}{2}-\frac{\pi}{n}\right) - \cos\left(\frac{\pi}{2}+\frac{\pi}{n}\right)\right] = \frac{\mu_0 I}{2\pi R}\sin\frac{\pi}{n}.\]</div>
+<p><span class="math-inline">\(n\)</span> 条边同向叠加：</p>
+<div class="math-display">\[B_n = \frac{\mu_0 I n}{2\pi R}\sin\frac{\pi}{n}.\]</div>
+<ul>
+<li>正方形（<span class="math-inline">\(n=4\)</span>）：<span class="math-inline">\(B_4 = \dfrac{\sqrt{2}\mu_0 I}{\pi R}\)</span>；</li>
+<li>圆环极限（<span class="math-inline">\(n\to\infty\)</span>）：由 <span class="math-inline">\(\lim_{n\to\infty} n\sin(\pi/n)=\pi\)</span>，得 <span class="math-inline">\(B_\infty = \dfrac{\mu_0 I}{2R}\)</span>。</li>
+</ul>
+</details>
+
+<h3 id="习题-7：由矢势求圆环轴上磁场与亥姆霍兹线圈（2026-HW8-Q6-2022-HW9-Q8）"><a href="#习题-7：由矢势求圆环轴上磁场与亥姆霍兹线圈（2026-HW8-Q6-2022-HW9-Q8）" class="headerlink" title="习题 7：由矢势求圆环轴上磁场与亥姆霍兹线圈（2026 HW8 Q6 &#x2F; 2022 HW9 Q8）"></a>习题 7：由矢势求圆环轴上磁场与亥姆霍兹线圈（2026 HW8 Q6 &#x2F; 2022 HW9 Q8）</h3><p>(1) 从细导线矢势积分出发，求半径 <span class="math-inline">\(a\)</span> 圆环在离轴微位移 <span class="math-inline">\((\rho,0,z)\)</span> 处的一阶 <span class="math-inline">\(A_y\)</span>，并由 <span class="math-inline">\(B_z = \lim_{\rho\to 0}\frac{1}{\rho}\frac{\partial(\rho A_\phi)}{\partial\rho}\)</span> 导出轴上磁场；(2) 两相同圆环置于 <span class="math-inline">\(z=\pm d/2\)</span> 同向通电流 <span class="math-inline">\(I\)</span>，求使 <span class="math-inline">\(B_z''(0)=0\)</span> 的间距 <span class="math-inline">\(d\)</span> 与中心磁场 <span class="math-inline">\(B_z(0)\)</span>；(3) 将 <span class="math-inline">\(B_z(z)/B_z(0)\)</span> 在 <span class="math-inline">\(z=0\)</span> 附近展开至首个非零修正项。</p>
+<details>
+<summary>展开解答</summary>
+
+<ol>
+<li>源点 <span class="math-inline">\(\mathbf{r}'=(a\cos\phi',a\sin\phi',0)\)</span>，<span class="math-inline">\(\mathrm{d}\mathbf{l}' = a(-\sin\phi'\hat{\mathbf{x}}+\cos\phi'\hat{\mathbf{y}})\mathrm{d}\phi'\)</span>。记 <span class="math-inline">\(D=\sqrt{a^2+z^2}\)</span>，展开距离倒数至 <span class="math-inline">\(\rho\)</span> 的一阶：</li>
+</ol>
+<div class="math-display">\[\frac{1}{|\mathbf{r}-\mathbf{r}'|} = \frac{1}{\sqrt{D^2+\rho^2-2a\rho\cos\phi'}} = \frac{1}{D}\left(1 + \frac{a\rho\cos\phi'}{D^2} + O(\rho^2)\right).\]</div>
+<p>   代入得 <span class="math-inline">\(A_x = 0\)</span>，且</p>
+<div class="math-display">\[A_\phi(\rho,z) = A_y(\rho,0,z) = \frac{\mu_0 I a}{4\pi D}\int_0^{2\pi}\cos\phi'\left(1+\frac{a\rho\cos\phi'}{D^2}\right)\mathrm{d}\phi' + O(\rho^2) = \frac{\mu_0 I a^2\rho}{4(a^2+z^2)^{3/2}} + O(\rho^2).\]</div>
+<p>   求旋度极限：</p>
+<div class="math-display">\[B_z(z) = \lim_{\rho\to 0}\frac{1}{\rho}\frac{\partial(\rho A_\phi)}{\partial\rho} = \frac{\mu_0 I a^2}{2(a^2+z^2)^{3/2}}.\]</div>
+<ol start="2">
+<li>令 <span class="math-inline">\(f(u)=(a^2+u^2)^{-3/2}\)</span>，双环叠加 <span class="math-inline">\(B_z(z) = \frac{\mu_0 I a^2}{2}[f(z-d/2)+f(z+d/2)]\)</span> 为偶函数，故 <span class="math-inline">\(B_z'(0)=B_z'''(0)=0\)</span>。求导得 <span class="math-inline">\(f''(u) = 3(4u^2-a^2)(a^2+u^2)^{-7/2}\)</span>，故</li>
+</ol>
+<div class="math-display">\[B_z''(0) = 0 \iff 4(d/2)^2 - a^2 = 0 \iff d = a.\]</div>
+<p>   此时中心场 <span class="math-inline">\(B_z(0) = \mu_0 I a^2\left(\frac{5}{4}a^2\right)^{-3/2} = \dfrac{8}{5\sqrt{5}}\dfrac{\mu_0 I}{a}\)</span>。</p>
+<ol start="3">
+<li>令 <span class="math-inline">\(x=z/a\)</span>、<span class="math-inline">\(\epsilon_\pm = \frac{4}{5}(x^2\pm x)\)</span>，对 <span class="math-inline">\((1+\epsilon_\pm)^{-3/2}\)</span> 作四阶二项式展开并取 <span class="math-inline">\(\pm\)</span> 平均，<span class="math-inline">\(x^2\)</span> 项精确抵消，四阶项系数为 <span class="math-inline">\(-\frac{144}{125}\)</span>：</li>
+</ol>
+<div class="math-display">\[\frac{B_z(z)}{B_z(0)} = 1 - \frac{144}{125}\left(\frac{z}{a}\right)^4 + O\!\left(\left(\frac{z}{a}\right)^6\right).\]</div>
+<p>   在 <span class="math-inline">\(|z|\le 0.1a\)</span> 区间内相对不均匀度仅约 <span class="math-inline">\(10^{-4}\)</span>，这是亥姆霍兹线圈能产生高度均匀磁场的根本原因。</p>
+</details>
+
+<h3 id="习题-8：匀速旋转带电球壳轴上磁场与磁单极子修正（2022-HW9-Q6-Q7）"><a href="#习题-8：匀速旋转带电球壳轴上磁场与磁单极子修正（2022-HW9-Q6-Q7）" class="headerlink" title="习题 8：匀速旋转带电球壳轴上磁场与磁单极子修正（2022 HW9 Q6 &amp; Q7）"></a>习题 8：匀速旋转带电球壳轴上磁场与磁单极子修正（2022 HW9 Q6 &amp; Q7）</h3><p>(1) 半径 <span class="math-inline">\(R\)</span>、总电荷 <span class="math-inline">\(Q\)</span> 的均匀带电球壳以角速度 <span class="math-inline">\(\omega\)</span> 绕 <span class="math-inline">\(z\)</span> 轴旋转，求旋转轴上 <span class="math-inline">\(B_z(z)\)</span>；(2) 若存在磁荷密度 <span class="math-inline">\(\rho_m\)</span> 与磁流密度 <span class="math-inline">\(\mathbf{j}_m\)</span>，麦克斯韦方程与洛伦兹力如何修改？</p>
+<details>
+<summary>展开解答</summary>
+
+<ol>
+<li>面电荷密度 <span class="math-inline">\(\sigma = \frac{Q}{4\pi R^2}\)</span>。将球壳按极角 <span class="math-inline">\(\theta\)</span> 切为微圆环，半径 <span class="math-inline">\(r=R\sin\theta\)</span>，等效电流 <span class="math-inline">\(\mathrm{d}I = \frac{Q\omega}{4\pi}\sin\theta\,\mathrm{d}\theta\)</span>。叠加得</li>
+</ol>
+<div class="math-display">\[B_z(z) = \frac{\mu_0 Q\omega R^2}{8\pi}\int_0^\pi \frac{\sin^3\theta\,\mathrm{d}\theta}{(R^2+z^2-2Rz\cos\theta)^{3/2}}.\]</div>
+<p>   换元 <span class="math-inline">\(s = \sqrt{R^2+z^2-2Rz\cos\theta}\)</span> 计算定积分得：</p>
+<ul>
+<li>球内（<span class="math-inline">\(|z| &lt; R\)</span>）：<span class="math-inline">\(B_z(z) = \dfrac{\mu_0 Q\omega}{6\pi R} = \dfrac{2}{3}\mu_0\sigma\omega R\)</span>（均匀常数磁场）；</li>
+<li>球外（<span class="math-inline">\(|z| &gt; R\)</span>）：<span class="math-inline">\(B_z(z) = \dfrac{\mu_0 Q\omega R^2}{6\pi |z|^3} = \dfrac{\mu_0}{4\pi}\dfrac{2\mu}{|z|^3}\)</span>（纯磁偶极场，其中 <span class="math-inline">\(\mu = \frac{1}{3}Q\omega R^2\)</span>）。</li>
+</ul>
+<ol start="2">
+<li>含磁单极子的广义麦克斯韦方程组与洛伦兹力：</li>
+</ol>
+<div class="math-display">\[\nabla\cdot\mathbf{E} = \frac{\rho_e}{\varepsilon_0}, \qquad \nabla\cdot\mathbf{B} = \mu_0\rho_m,\]</div>
+<div class="math-display">\[\nabla\times\mathbf{E} = -\mu_0\mathbf{j}_m - \frac{\partial\mathbf{B}}{\partial t}, \qquad \nabla\times\mathbf{B} = \mu_0\mathbf{j}_e + \mu_0\varepsilon_0\frac{\partial\mathbf{E}}{\partial t},\]</div>
+<div class="math-display">\[\mathbf{F} = q_e(\mathbf{E}+\mathbf{v}\times\mathbf{B}) + q_m\left(\mathbf{B}-\frac{1}{c^2}\mathbf{v}\times\mathbf{E}\right).\]</div>
+</details>
+
+<hr>
+<h2 id="8-常见解题技巧与易错点"><a href="#8-常见解题技巧与易错点" class="headerlink" title="8. 常见解题技巧与易错点"></a>8. 常见解题技巧与易错点</h2><ol>
+<li><strong>三大方法的选择策略：<strong>高度对称（无限长导线&#x2F;圆柱&#x2F;螺线管&#x2F;平板、环形螺线管）首选</strong>安培环路定理</strong>；有限线段、圆弧、多边形首选<strong>毕奥-萨伐尔定律</strong>（记住有限直线段与圆弧两大模块拆段叠加）；需要全空间势或远场展开时用<strong>磁矢势法</strong>。</li>
+<li><strong>易错点 1（曲线坐标下的拉普拉斯算符）：<strong><span class="math-inline">\(\nabla^2\mathbf{A} = -\mu_0\mathbf{j}\)</span> 的标量分量同构仅在</strong>直角坐标</strong>下成立，切勿直接对 <span class="math-inline">\(A_\phi\)</span> 套用标量拉普拉斯方程。</li>
+<li>**易错点 2（轴上公式不可横向求偏导）：**如课件第 33–35 页所示，轴上表达式丢失了离轴依赖，求旋度或梯度前必须保留离轴一阶展开。</li>
+<li>**易错点 3（方向与符号复核）：**完成矢量叉乘后，务必结合“平行电流同向相吸、反向相斥”与右手螺旋定则做二次核验。</li>
+<li>**易错点 4（相对论横向力变换）：**粒子静止系 <span class="math-inline">\(S'\)</span> 的固有时更短，故静止系力更大：<span class="math-inline">\(F'_\perp = \gamma F_\perp\)</span>，不要把 <span class="math-inline">\(\gamma\)</span> 乘反。</li>
+</ol>
+<hr>
+<h2 id="9-本讲核心公式速查"><a href="#9-本讲核心公式速查" class="headerlink" title="9. 本讲核心公式速查"></a>9. 本讲核心公式速查</h2><table>
+<thead>
+<tr>
+<th>物理规律 &#x2F; 模型</th>
+<th>核心公式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>洛伦兹力与导线安培力</td>
+<td><span class="math-inline">\(\mathbf{F} = q(\mathbf{E}+\mathbf{v}\times\mathbf{B})\)</span>，<span class="math-inline">\(\mathrm{d}\mathbf{F} = I\,\mathrm{d}\mathbf{l}\times\mathbf{B}\)</span></td>
+</tr>
+<tr>
+<td>电流密度与连续性方程</td>
+<td><span class="math-inline">\(\mathbf{j}=\rho\mathbf{v}\)</span>，<span class="math-inline">\(\nabla\cdot\mathbf{j}=-\partial\rho/\partial t\)</span>（静磁 <span class="math-inline">\(\nabla\cdot\mathbf{j}=0\)</span>）</td>
+</tr>
+<tr>
+<td>静磁麦克斯韦方程</td>
+<td><span class="math-inline">\(\nabla\cdot\mathbf{B}=0\)</span>，<span class="math-inline">\(\nabla\times\mathbf{B}=\mu_0\mathbf{j}\)</span>，<span class="math-inline">\(\oint\mathbf{B}\cdot\mathrm{d}\mathbf{s}=\mu_0 I_{\mathrm{enc}}\)</span></td>
+</tr>
+<tr>
+<td>无限长直导线 &#x2F; 螺线管</td>
+<td><span class="math-inline">\(B = \dfrac{\mu_0 I}{2\pi r}\)</span>；无限长螺线管 <span class="math-inline">\(B = \mu_0 nI\)</span>（外 <span class="math-inline">\(0\)</span>）</td>
+</tr>
+<tr>
+<td>四维流洛伦兹变换</td>
+<td><span class="math-inline">\(j'_x = \gamma(j_x - v\rho)\)</span>，<span class="math-inline">\(\rho' = \gamma(\rho - vj_x/c^2)\)</span></td>
+</tr>
+<tr>
+<td>磁矢势与库仑规范</td>
+<td><span class="math-inline">\(\mathbf{B}=\nabla\times\mathbf{A}\)</span>，<span class="math-inline">\(\nabla\cdot\mathbf{A}=0 \implies \nabla^2\mathbf{A}=-\mu_0\mathbf{j}\)</span></td>
+</tr>
+<tr>
+<td>矢势积分与毕奥-萨伐尔定律</td>
+<td><span class="math-inline">\(\mathbf{A}=\dfrac{\mu_0}{4\pi}\iiint\dfrac{\mathbf{j}\,\mathrm{d}V_2}{r_{12}}\)</span>，<span class="math-inline">\(\mathbf{B}=\dfrac{\mu_0 I}{4\pi}\int\dfrac{\mathrm{d}\mathbf{l}_2\times\hat{\mathbf{e}}_{12}}{r_{12}^2}\)</span></td>
+</tr>
+<tr>
+<td>圆环轴上 &#x2F; 有限直线段</td>
+<td><span class="math-inline">\(B=\dfrac{\mu_0 I a^2}{2(a^2+z^2)^{3/2}}\)</span>；<span class="math-inline">\(B=\dfrac{\mu_0 I}{4\pi r_0}(\cos\theta_1-\cos\theta_2)\)</span></td>
+</tr>
+<tr>
+<td>磁偶极子（<span class="math-inline">\(\boldsymbol{\mu}=I\mathbf{S}\)</span>）</td>
+<td><span class="math-inline">\(\mathbf{A}=\dfrac{\mu_0}{4\pi}\dfrac{\boldsymbol{\mu}\times\hat{\mathbf{R}}}{R^2}\)</span>，<span class="math-inline">\(\mathbf{B}=\dfrac{\mu_0}{4\pi R^3}[3(\boldsymbol{\mu}\cdot\hat{\mathbf{R}})\hat{\mathbf{R}}-\boldsymbol{\mu}]\)</span></td>
+</tr>
+</tbody></table>
+
+      
+    </div>
+    <footer class="article-footer">
+      <button type="button" data-url="https://mars-dingdang.github.io/notes/phys2/09/" data-id="cuidhphH6ajlGjrA6Pr3L78qo" data-title="PHYS2 09: 静磁学 (Magnetostatics)" class="article-share-link"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#arrow-up-right"></use></svg>
+<span>Share</span></button>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Biot-Savart-Law/" rel="tag">Biot-Savart Law</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Electromagnetism/" rel="tag">Electromagnetism</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Lecture-Notes/" rel="tag">Lecture Notes</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Magnetostatics/" rel="tag">Magnetostatics</a></li></ul>
+
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+    <a href="/notes/phys2/10/" id="article-nav-newer" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">Newer</strong>
+      <div class="article-nav-title">
+        
+          PHYS2 10: 磁矢势与法拉第电磁感应 (Vector Potential &amp; Faraday&#39;s Inductance)
+        
+      </div>
+    </a>
+  
+  
+    <a href="/notes/ml/12/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">Older</strong>
+      <div class="article-nav-title">ML 12: 范畴论基础（二）：预层、Yoneda 引理与泛化视角</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+
+
+<section id="comments" class="giscus-comments">
+  <div class="comments-heading">
+    <span>Discussion</span>
+    <h2>Comments</h2>
+    <p>Sign in with GitHub to join the conversation.</p>
+  </div>
+  
+    <script src="https://giscus.app/client.js"
+      data-repo="Mars-Dingdang/Mars-Dingdang.github.io"
+      data-repo-id="R_kgDOTJkbMw"
+      data-category="Announcements"
+      data-category-id="DIC_kwDOTJkbM84DAxF_"
+      data-mapping="pathname"
+      data-strict="0"
+      data-reactions-enabled="1"
+      data-emit-metadata="0"
+      data-input-position="bottom"
+      data-theme="preferred_color_scheme"
+      data-lang="en"
+      data-loading="lazy"
+      crossorigin="anonymous"
+      async>
+    </script>
+  
+</section>
+
+
+  </div>
+  <aside class="article-reader-side" aria-label="Article navigation" hidden>
+    <div class="article-outline tex2jax_ignore" id="article-outline">
+      <header>
+        <h2>On this page</h2>
+        <button type="button" class="outline-collapse" aria-label="Collapse article navigation" aria-controls="article-outline-content" aria-expanded="true">
+          <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#arrow-right"></use></svg>
+
+        </button>
+        <button type="button" class="outline-close" aria-label="Close contents">
+          <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#close"></use></svg>
+
+        </button>
+      </header>
+      <div class="outline-jump" aria-label="Jump within article navigation" role="group" hidden></div>
+      <div class="article-outline-content" id="article-outline-content">
+        <nav aria-label="Section headings">
+          <ol class="outline-headings"></ol>
+        </nav>
+        <section class="outline-media" data-outline-media="figures" hidden>
+          <h3>Figures</h3>
+          <ol></ol>
+        </section>
+        <section class="outline-media" data-outline-media="tables" hidden>
+          <h3>Tables</h3>
+          <ol></ol>
+        </section>
+      </div>
+    </div>
+  </aside>
+  <button type="button" class="outline-trigger" aria-controls="article-outline-dialog" aria-expanded="false" hidden>
+    <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#notes"></use></svg>
+<span>Contents</span>
+  </button>
+  <dialog class="article-outline-dialog" id="article-outline-dialog" aria-label="Article contents"></dialog>
+</div>
+<script defer src="/js/article-outline.js"></script>
+</div>
+          </div>
+          <footer id="footer">
+  
+  <div class="outer footer-outer">
+    <div class="footer-card">
+      <div id="footer-info" class="inner">
+        
+        <span>&copy; 2026 Mars Dingdang</span>
+        <span>Powered by <a href="https://hexo.io/" target="_blank">Hexo</a></span>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        
+          <a href="/">Home</a>
+        
+          <a href="/notes/">Notes</a>
+        
+          <a href="/research/">Research</a>
+        
+          <a href="/projects/">Projects</a>
+        
+          <a href="/archives/">Archives</a>
+        
+          <a href="/tags/">Tags</a>
+        
+          <a href="/categories/">Categories</a>
+        
+          <a href="/friends/">Friends</a>
+        
+          <a href="/about/">About</a>
+        
+      </nav>
+    </div>
+  </div>
+</footer>
+
+        </main>
+      </div>
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/notes/" class="mobile-nav-link">Notes</a>
+  
+    <a href="/research/" class="mobile-nav-link">Research</a>
+  
+    <a href="/projects/" class="mobile-nav-link">Projects</a>
+  
+    <a href="/archives/" class="mobile-nav-link">Archives</a>
+  
+    <a href="/tags/" class="mobile-nav-link">Tags</a>
+  
+    <a href="/categories/" class="mobile-nav-link">Categories</a>
+  
+    <a href="/friends/" class="mobile-nav-link">Friends</a>
+  
+    <a href="/about/" class="mobile-nav-link">About</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>

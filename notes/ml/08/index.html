@@ -4,22 +4,24 @@
   <meta charset="utf-8">
   
   
-  <title>ML 08: Decision Trees, Random Forests, and Boosting | Mars Dingdang</title>
+  <title>ML 08: 决策树、随机森林与 Boosting | Mars Dingdang</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-  <meta name="description" content="Compute a greedy tree split, derive AdaBoost’s training and margin bounds, and connect gradient boosting to functional descent.">
+  <meta name="description" content="完整推导决策树 Gini 分裂、随机森林方差缩减公式、AdaBoost 训练误差与间隔上界及 KL 镜像下降等价性、Gradient Boosting 泛函梯度下降，含 HW6 详解与解题技巧。">
 <meta property="og:type" content="article">
-<meta property="og:title" content="ML 08: Decision Trees, Random Forests, and Boosting">
+<meta property="og:title" content="ML 08: 决策树、随机森林与 Boosting">
 <meta property="og:url" content="https://mars-dingdang.github.io/notes/ml/08/index.html">
 <meta property="og:site_name" content="Mars Dingdang">
-<meta property="og:description" content="Compute a greedy tree split, derive AdaBoost’s training and margin bounds, and connect gradient boosting to functional descent.">
-<meta property="og:locale" content="en_US">
+<meta property="og:description" content="完整推导决策树 Gini 分裂、随机森林方差缩减公式、AdaBoost 训练误差与间隔上界及 KL 镜像下降等价性、Gradient Boosting 泛函梯度下降，含 HW6 详解与解题技巧。">
+<meta property="og:locale">
 <meta property="og:image" content="https://mars-dingdang.github.io/images/posts/ml-08/figure.png">
-<meta property="article:published_time" content="2026-11-13T16:08:00.000Z">
-<meta property="article:modified_time" content="2026-11-14T03:08:27.351Z">
+<meta property="article:published_time" content="2026-12-22T17:08:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T18:08:32.938Z">
 <meta property="article:author" content="Mars Dingdang">
+<meta property="article:tag" content="AdaBoost">
+<meta property="article:tag" content="Boosting">
 <meta property="article:tag" content="Decision Trees">
-<meta property="article:tag" content="Ensemble Learning">
 <meta property="article:tag" content="Lecture Notes">
+<meta property="article:tag" content="Random Forest">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://mars-dingdang.github.io/images/posts/ml-08/figure.png">
   
@@ -93,9 +95,9 @@
           <div class="rail-username">Mars-Dingdang</div>
           <div class="rail-tagline">Learning in public. Notes on code, systems, and building.</div>
           <div class="rail-stats">
-            <a href="/archives/"><strong>26</strong><span>Posts</span></a>
-            <a href="/tags/"><strong>47</strong><span>Tags</span></a>
-            <a href="/categories/"><strong>6</strong><span>Categories</span></a>
+            <a href="/archives/"><strong>33</strong><span>Posts</span></a>
+            <a href="/tags/"><strong>68</strong><span>Tags</span></a>
+            <a href="/categories/"><strong>7</strong><span>Categories</span></a>
           </div>
           <div class="rail-profile" aria-label="Profile details">
             <div><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#school"></use></svg>
@@ -204,7 +206,7 @@
   
   <div class="article-meta">
     <a href="/notes/ml/08/" class="article-date">
-  <time class="dt-published" datetime="2026-11-13T16:08:00.000Z" itemprop="datePublished">2026-11-14</time>
+  <time class="dt-published" datetime="2026-12-22T17:08:00.000Z" itemprop="datePublished">2026-12-23</time>
 </a>
     
   <div class="article-category">
@@ -216,111 +218,405 @@
   <div class="article-inner">
     
     
-      <header class="article-header" lang="en">
+      <header class="article-header" lang="zh">
         
   
     <h1 class="p-name article-title" itemprop="headline name">
-      ML 08: Decision Trees, Random Forests, and Boosting
+      ML 08: 决策树、随机森林与 Boosting
     </h1>
   
 
       </header>
     
-    <div class="e-content article-entry" itemprop="articleBody" lang="en">
+    <div class="e-content article-entry" itemprop="articleBody" lang="zh">
       
-        <p>Compute a greedy tree split, derive AdaBoost’s training and margin bounds, and connect gradient boosting to functional descent.</p>
+        <p>本讲围绕树模型与集成学习（Ensemble Learning）展开，系统梳理单棵决策树的贪心基尼（Gini）分裂与过拟合控制、随机森林通过 Bagging 与特征随机化降低相关性并缩减方差的理论、AdaBoost 的指数级训练误差与间隔上界证明及 KL 散度镜像下降等价性，以及 Gradient Boosting 的泛函梯度下降框架，并附 HW6 完整解答与解题技巧。</p>
 <span id="more"></span>
 
-<p><img src="/images/posts/ml-08/figure.png" alt="Parent and child class counts and Gini impurities for a decision-tree split"></p>
-<p><em>The weighted post-split impurity is about 0.317, below the parent impurity of 0.480.</em></p>
-<h2 id="Greedy-splits-and-bagging"><a href="#Greedy-splits-and-bagging" class="headerlink" title="Greedy splits and bagging"></a>Greedy splits and bagging</h2><p>For class proportions <span class="math-inline">\(p_c\)</span>, Gini impurity is <span class="math-inline">\(I(p)=1-\sum_c p_c^2\)</span>, the chance of different labels in two independent draws. A split maximizes parent impurity minus the sample-count weighted impurity of its children. The illustrated root has 6 blue and 4 orange examples. Its left child has 5 blue and 1 orange, giving <span class="math-inline">\(5/18\)</span>, and its right child has 1 blue and 3 orange, giving <span class="math-inline">\(3/8\)</span>. The weighted child value is <span class="math-inline">\((6/10)(5/18)+(4/10)(3/8)=19/60\)</span>. Each node optimizes one split. Depth limits, minimum leaf counts, and pruning control the eventual tree size. Replacing Gini by entropy gives information gain.</p>
-<p>A bootstrap sample draws <span class="math-inline">\(n\)</span> times with replacement from <span class="math-inline">\(n\)</span> cases. A specific case is absent with probability <span class="math-inline">\((1-1/n)^n\to e^{-1}\)</span>, so the trees that leave it out can supply its out-of-bag prediction. A random forest also samples feature candidates at each split. For conditional prediction variance <span class="math-inline">\(\sigma^2\)</span> and pairwise correlation <span class="math-inline">\(\rho\)</span> in an ensemble model, expanding the variance of the mean over <span class="math-inline">\(B\)</span> trees gives <span class="math-inline">\(\sigma^2(\rho+(1-\rho)/B)\)</span>. The correlation term survives as the number of trees increases.</p>
-<p>For the ten observations on slides 6–9, the root’s up&#x2F;down counts are <span class="math-inline">\((4,6)\)</span> and its Gini impurity is <span class="math-inline">\(12/25\)</span>. The three candidates have the following root scores:</p>
+<p><img src="/images/posts/ml-08/figure.png" alt="决策树 Gini 分裂与 AdaBoost 误差衰减"></p>
+<p><em>左图：10 条股票收益样本上的贪心 Gini 分裂决策树；右图：AdaBoost 训练误差上界 <span class="math-inline">\(\prod_t Z_t \le e^{-2T\gamma^2}\)</span> 随迭代轮数 <span class="math-inline">\(T\)</span> 的指数衰减曲线。</em></p>
+<h2 id="1-决策树与基尼指数（Gini-Index）"><a href="#1-决策树与基尼指数（Gini-Index）" class="headerlink" title="1. 决策树与基尼指数（Gini Index）"></a>1. 决策树与基尼指数（Gini Index）</h2><h3 id="1-1-优缺点与过拟合机制"><a href="#1-1-优缺点与过拟合机制" class="headerlink" title="1.1 优缺点与过拟合机制"></a>1.1 优缺点与过拟合机制</h3><p>决策树（Decision Tree）通过沿坐标轴的递归特征划分将输入空间分割为若干互不相交的矩形区域，并在叶节点输出预测：</p>
+<ul>
+<li><strong>核心优点</strong>：极佳的可解释性（good interpretability），每条从根到叶的路径都对应清晰的 <code>if-then</code> 规则，显著区别于黑盒式的深度神经网络。</li>
+<li><strong>主要缺点</strong>：结构容易变得庞大而深（big &amp; deep）；采用硬开关路径（hard switch paths），决策边界分段常数且不光滑；<strong>极易过拟合</strong>（overfits easily）。</li>
+</ul>
+<p>理论上，只要树足够深且样本特征不完全重合，决策树可以对任意训练集实现 <span class="math-inline">\(0\)</span> 训练误差（把每个样本单独分到一个叶节点），从而严重记忆噪声。实践中常通过两类剪枝抑制过拟合：</p>
+<ol>
+<li><strong>预剪枝（Pre-pruning）</strong>：限制最大深度、最小分裂样本数、叶节点最小样本数或最小不纯度下降阈值；</li>
+<li><strong>后剪枝（Post-pruning）</strong>：先生长深树，再通过代价复杂度剪枝（Cost-Complexity Pruning）最小化 <span class="math-inline">\(\sum_{\ell} N_\ell G(\ell) + \alpha |T|\)</span>。</li>
+</ol>
+<h3 id="1-2-贪心分裂与基尼不纯度"><a href="#1-2-贪心分裂与基尼不纯度" class="headerlink" title="1.2 贪心分裂与基尼不纯度"></a>1.2 贪心分裂与基尼不纯度</h3><p>构建全局最优决策树是 NP-hard 问题，因此采用自顶向下的贪心策略，在每个节点选择使划分后子节点最“纯净”的特征。</p>
+<p><strong>定义（基尼指数 &#x2F; Gini Impurity）</strong>：设节点样本集 <span class="math-inline">\(S\)</span> 包含 <span class="math-inline">\(C\)</span> 个类别，第 <span class="math-inline">\(i\)</span> 类占比为 <span class="math-inline">\(p_i\)</span>（<span class="math-inline">\(\sum_{i=1}^C p_i = 1\)</span>），则</p>
+<div class="math-display">\[G(S) = 1 - \sum_{i=1}^{C} p_i^2 \in \left[0,\; 1 - \frac{1}{C}\right] \subseteq [0,1].\]</div>
+<p>若按特征 <span class="math-inline">\(A\)</span> 将 <span class="math-inline">\(S\)</span> 划分为互斥子集 <span class="math-inline">\(S_1,\dots,S_K\)</span>，则该分裂的<strong>加权基尼指数</strong>为</p>
+<div class="math-display">\[G(S, A) = \sum_{k=1}^{K} \frac{|S_k|}{|S|}\, G(S_k).\]</div>
+<ul>
+<li><span class="math-inline">\(G(S)=0\)</span> 当且仅当节点完全纯净（所有样本同属一类）；</li>
+<li><span class="math-inline">\(G(S)=1-\frac{1}{C}\)</span> 当且仅当各类别完全均匀混合（二分类最大值为 <span class="math-inline">\(0.5\)</span>，<span class="math-inline">\(C\to\infty\)</span> 时趋近 <span class="math-inline">\(1\)</span>）；</li>
+<li><strong>概率直觉</strong>：从 <span class="math-inline">\(S\)</span> 中独立随机抽取两个样本，它们不同类的概率恰好为 <span class="math-inline">\(1-\sum_i p_i^2 = G(S)\)</span>；</li>
+<li><strong>分裂准则</strong>：每次贪心选取使<strong>加权基尼指数 <span class="math-inline">\(G(S,A)\)</span> 最小</strong>（即基尼下降量 <span class="math-inline">\(\Delta G = G(S)-G(S,A)\)</span> 最大）的特征。</li>
+</ul>
+<h3 id="1-3-课堂完整算例：股票收益预测"><a href="#1-3-课堂完整算例：股票收益预测" class="headerlink" title="1.3 课堂完整算例：股票收益预测"></a>1.3 课堂完整算例：股票收益预测</h3><p>考虑课件中的 10 条股票数据（总体 4 条 Up：#1,3,4,10；6 条 Down：#2,5,6,7,8,9；根节点 <span class="math-inline">\(G(S)=1-0.4^2-0.6^2=0.48\)</span>）：</p>
 <table>
 <thead>
 <tr>
-<th>Split</th>
-<th>Child up&#x2F;down counts</th>
-<th>Weighted Gini</th>
+<th align="center">#</th>
+<th align="center">Past Trend</th>
+<th align="center">Open Interest</th>
+<th align="center">Trading Volume</th>
+<th align="center">Return</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Past trend</td>
-<td><span class="math-inline">\((4,2)\)</span> and <span class="math-inline">\((0,4)\)</span></td>
-<td><span class="math-inline">\(4/15\)</span></td>
+<td align="center">1</td>
+<td align="center">Positive</td>
+<td align="center">Low</td>
+<td align="center">High</td>
+<td align="center">Up</td>
 </tr>
 <tr>
-<td>Open interest</td>
-<td><span class="math-inline">\((2,2)\)</span> and <span class="math-inline">\((2,4)\)</span></td>
-<td><span class="math-inline">\(7/15\)</span></td>
+<td align="center">2</td>
+<td align="center">Negative</td>
+<td align="center">High</td>
+<td align="center">Low</td>
+<td align="center">Down</td>
 </tr>
 <tr>
-<td>Trading volume</td>
-<td><span class="math-inline">\((4,3)\)</span> and <span class="math-inline">\((0,3)\)</span></td>
-<td><span class="math-inline">\(12/35\)</span></td>
+<td align="center">3</td>
+<td align="center">Positive</td>
+<td align="center">Low</td>
+<td align="center">High</td>
+<td align="center">Up</td>
+</tr>
+<tr>
+<td align="center">4</td>
+<td align="center">Positive</td>
+<td align="center">High</td>
+<td align="center">High</td>
+<td align="center">Up</td>
+</tr>
+<tr>
+<td align="center">5</td>
+<td align="center">Negative</td>
+<td align="center">Low</td>
+<td align="center">High</td>
+<td align="center">Down</td>
+</tr>
+<tr>
+<td align="center">6</td>
+<td align="center">Positive</td>
+<td align="center">Low</td>
+<td align="center">Low</td>
+<td align="center">Down</td>
+</tr>
+<tr>
+<td align="center">7</td>
+<td align="center">Negative</td>
+<td align="center">High</td>
+<td align="center">High</td>
+<td align="center">Down</td>
+</tr>
+<tr>
+<td align="center">8</td>
+<td align="center">Negative</td>
+<td align="center">Low</td>
+<td align="center">High</td>
+<td align="center">Down</td>
+</tr>
+<tr>
+<td align="center">9</td>
+<td align="center">Positive</td>
+<td align="center">Low</td>
+<td align="center">Low</td>
+<td align="center">Down</td>
+</tr>
+<tr>
+<td align="center">10</td>
+<td align="center">Positive</td>
+<td align="center">High</td>
+<td align="center">High</td>
+<td align="center">Up</td>
 </tr>
 </tbody></table>
-<p>Past trend therefore gives the lowest weighted impurity, equivalently the greatest gain. Its negative branch is pure. On the positive branch, open interest gives <span class="math-inline">\((2,0)\)</span> and <span class="math-inline">\((2,2)\)</span>, with weighted impurity <span class="math-inline">\(1/3\)</span>. Volume gives <span class="math-inline">\((4,0)\)</span> and <span class="math-inline">\((0,2)\)</span>, both pure. The finished tree predicts up exactly when trend is positive and volume high. Splitting on a continuous feature works similarly after sorting its distinct values and trying thresholds between successive values. For <span class="math-inline">\(C\)</span> classes, Gini is maximized at the uniform distribution with value <span class="math-inline">\(1-1/C\)</span>, by Cauchy–Schwarz.</p>
-<h2 id="AdaBoost-from-exponential-loss"><a href="#AdaBoost-from-exponential-loss" class="headerlink" title="AdaBoost from exponential loss"></a>AdaBoost from exponential loss</h2><p>For labels and weak predictions in <span class="math-inline">\(\{-1,1\}\)</span>, write <span class="math-inline">\(F_t=F_{t-1}+\alpha_t h_t\)</span>. At round <span class="math-inline">\(t\)</span>, set <span class="math-inline">\(D_t(i)\propto e^{-y_iF_{t-1}(x_i)}\)</span> and let <span class="math-inline">\(\epsilon_t\)</span> be the error of <span class="math-inline">\(h_t\)</span> under <span class="math-inline">\(D_t\)</span>. For fixed <span class="math-inline">\(h_t\)</span>, adding the new learner multiplies the empirical exponential loss by</p>
-<div class="math-display">\[Z_t(\alpha)=(1-\epsilon_t)e^{-\alpha}+\epsilon_t e^\alpha.\]</div>
-<p>Differentiation gives the minimum at <span class="math-inline">\(\alpha_t=\tfrac12\log((1-\epsilon_t)/\epsilon_t)\)</span> when <span class="math-inline">\(0&lt;\epsilon_t&lt;1/2\)</span>. Substituting gives <span class="math-inline">\(Z_t=2\sqrt{\epsilon_t(1-\epsilon_t)}\)</span>. The new sample weight is <span class="math-inline">\(D_{t+1}(i)=D_t(i)e^{-\alpha_t y_i h_t(x_i)}/Z_t\)</span>. A perfect weak rule can terminate boosting, and error <span class="math-inline">\(1/2\)</span> gives zero coefficient.</p>
-<p>With <span class="math-inline">\(F_0=0\)</span>, unrolling the weight recurrence gives <span class="math-inline">\(D_{T+1}(i)=e^{-y_iF_T(x_i)}/(n\prod_t Z_t)\)</span>, since the initial weight is <span class="math-inline">\(1/n\)</span>. Summing over <span class="math-inline">\(i\)</span> gives the empirical exponential loss <span class="math-inline">\(\prod_t Z_t\)</span>. Misclassification implies <span class="math-inline">\(y_iF_T(x_i)\le0\)</span>, and then its exponential term is at least 1. Writing <span class="math-inline">\(\epsilon_t=1/2-\gamma_t\)</span> gives</p>
-<div class="math-display">\[\widehat R(\operatorname{sign}F_T)\le\prod_t\sqrt{1-4\gamma_t^2}\le e^{-2\sum_t\gamma_t^2}.\]</div>
-<p>Moreover, for the normalized margin <span class="math-inline">\(m_i=y_iF_T(x_i)/\sum_t\alpha_t\)</span>, a threshold <span class="math-inline">\(\theta\)</span> gives</p>
-<div class="math-display">\[\widehat P(m_i\le\theta)
-\le e^{\theta\sum_t\alpha_t}\prod_t Z_t
-=\prod_t 2\,\epsilon_t^{(1-\theta)/2}(1-\epsilon_t)^{(1+\theta)/2}.\]</div>
-<p>The first inequality compares an indicator at threshold <span class="math-inline">\(\theta\)</span> with <span class="math-inline">\(\exp(\theta\sum_t\alpha_t-y_iF_T(x_i))\)</span>. Suppose <span class="math-inline">\(\epsilon_t\le1/2-\gamma\)</span> for all <span class="math-inline">\(t\)</span>, with <span class="math-inline">\(0&lt;\gamma&lt;1/2\)</span>. The factor on the right is increasing in <span class="math-inline">\(\epsilon_t\)</span> for <span class="math-inline">\(\epsilon_t&lt;(1-\theta)/2\)</span>, as differentiating its logarithm shows. For <span class="math-inline">\(0\le\theta&lt;\gamma\)</span>, each factor is thus bounded by <span class="math-inline">\((1-2\gamma)^{(1-\theta)/2}(1+2\gamma)^{(1+\theta)/2}&lt;1\)</span>. To see the strict inequality, set <span class="math-inline">\(u=2\gamma\)</span>. The log of this upper bound is <span class="math-inline">\(\tfrac12\log(1-u^2)+\theta\operatorname{atanh}(u)\)</span>. The inequality <span class="math-inline">\(-\log(1-u^2)\ge u\operatorname{atanh}(u)\)</span> follows since their difference has derivative <span class="math-inline">\(u/(1-u^2)-\operatorname{atanh}(u)\ge0\)</span> and vanishes at zero. Since <span class="math-inline">\(\theta&lt;u/2\)</span>, the log is negative. This gives the exponential decay in slides 33–35. For the zero-margin bound, <span class="math-inline">\(\sum_t\gamma_t^2=\infty\)</span> suffices for convergence to zero, in particular when every edge is at least <span class="math-inline">\(\gamma&gt;0\)</span>.</p>
-<p>The weight update is also mirror descent on the sample simplex, as asked on slide 19. Fix <span class="math-inline">\(h_t\)</span> and put <span class="math-inline">\(g_i=y_i h_t(x_i)\)</span>. The update minimizes <span class="math-inline">\(\alpha_t g^\top D+D_{\rm KL}(D\|D_t)\)</span>. Its interior stationarity condition is <span class="math-inline">\(\alpha_t g_i+\log(D_i/D_t(i))+1+\nu=0\)</span>, where <span class="math-inline">\(\nu\)</span> enforces <span class="math-inline">\(\sum_iD_i=1\)</span>. Exponentiating and normalizing gives the AdaBoost weights. Thus correctly classified examples lose relative weight and mistakes gain it.</p>
-<p>On slides 20–24, the first of three stumps misses 3 of 10 samples, giving <span class="math-inline">\(\epsilon_1=3/10\)</span> and <span class="math-inline">\(\alpha_1=\log(7/3)/2\)</span>. Under <span class="math-inline">\(D_2\)</span>, those three each weigh <span class="math-inline">\(1/6\)</span> and the remaining seven each weigh <span class="math-inline">\(1/14\)</span>. The second stump misses three of the latter, so <span class="math-inline">\(\epsilon_2=3/14\)</span> and <span class="math-inline">\(\alpha_2=\log(11/3)/2\)</span>. The update divides correct weights by <span class="math-inline">\(2(1-\epsilon_2)=11/7\)</span> and incorrect weights by <span class="math-inline">\(2\epsilon_2=3/7\)</span>. The third stump misses three samples of weight <span class="math-inline">\(1/22\)</span> each, giving <span class="math-inline">\(\epsilon_3=3/22\)</span> and <span class="math-inline">\(\alpha_3=\log(19/3)/2\)</span>. Since the three positive coefficients satisfy the strict triangle inequalities, every pair’s total exceeds the third coefficient. Their final weighted vote therefore agrees with the majority of the three stumps in this example.</p>
-<h2 id="Functional-gradient-boosting"><a href="#Functional-gradient-boosting" class="headerlink" title="Functional gradient boosting"></a>Functional gradient boosting</h2><p>Treat the predictions <span class="math-inline">\(F(x_i)\)</span> as coordinates. With squared loss, the negative gradient is the observed residual <span class="math-inline">\(y_i-F(x_i)\)</span>. With a general differentiable loss, set</p>
-<div class="math-display">\[r_i=-\left.\frac{\partial\ell(y_i,u)}{\partial u}\right|_{u=F(x_i)}.\]</div>
-<p>Fit a weak regressor to <span class="math-inline">\((x_i,r_i)\)</span>, line-search its coefficient, and update the predictions. A tree fits an allowable approximation to the descent direction. For squared loss and a fixed tree partition, minimizing <span class="math-inline">\(\sum_{i\in A}(r_i-c_A)^2/2\)</span> on a leaf gives <span class="math-inline">\(c_A=\sum_{i\in A}r_i/|A|\)</span> by differentiation. The normal equations for that orthogonal projection also give <span class="math-inline">\(r^\top h=\|h\|_2^2\)</span>. Hence shrinking the tree by <span class="math-inline">\(0&lt;\eta\le1\)</span> decreases the squared loss by <span class="math-inline">\(\eta(1-\eta/2)\|h\|_2^2\)</span> unless <span class="math-inline">\(h=0\)</span>. The lecture’s sample predictions <span class="math-inline">\((0.8,1.4)\)</span> and targets <span class="math-inline">\((0.9,1.3)\)</span> give residual targets <span class="math-inline">\((0.1,-0.1)\)</span> for the next tree.</p>
-<h3 id="A-uniform-margin-bound-with-constants"><a href="#A-uniform-margin-bound-with-constants" class="headerlink" title="A uniform margin bound, with constants"></a>A uniform margin bound, with constants</h3><p>Fix a margin threshold <span class="math-inline">\(0&lt;\theta\le1\)</span>. For a normalized vote <span class="math-inline">\(f\)</span>, draw <span class="math-inline">\(N\)</span> independent base hypotheses from its weights, and write <span class="math-inline">\(g\)</span> for their average. When <span class="math-inline">\(yf(x)\le0\)</span>, Hoeffding gives <span class="math-inline">\(\Pr_g(yg(x)&gt;\theta/2)\le a=e^{-N\theta^2/8}\)</span>. When <span class="math-inline">\(yf(x)&gt;\theta\)</span>, it gives <span class="math-inline">\(\Pr_g(yg(x)\le\theta/2)\le a\)</span>. Therefore</p>
-<div class="math-display">\[P(yf\le0)\le \mathbb E_g P(yg\le\theta/2)+a,\qquad
-\mathbb E_g P_S(yg\le\theta/2)\le P_S(yf\le\theta)+a.\]</div>
-<p>For every one of the at most <span class="math-inline">\(|\mathcal H|^N\)</span> possible ordered sampled votes, apply the one-sided Hoeffding bound to its binary thresholded loss over <span class="math-inline">\(n\)</span> independent training examples. A union bound gives, with probability at least <span class="math-inline">\(1-\delta\)</span>, <span class="math-inline">\(P(yg\le\theta/2)\le P_S(yg\le\theta/2)+b\)</span> simultaneously, where <span class="math-inline">\(b=\sqrt{(N\log|\mathcal H|+\log(1/\delta))/(2n)}\)</span>. The event does not depend on the vote weights. Combining the two displays yields the uniform gap <span class="math-inline">\(2a+b\)</span>. For <span class="math-inline">\(n\ge2\)</span>, choose <span class="math-inline">\(N=\lceil4\log n/\theta^2\rceil\)</span> so <span class="math-inline">\(a\le1/\sqrt n\)</span>.</p>
-<p>Slide 32 states the result simultaneously for all margins. To recover that quantifier, first apply the bound at <span class="math-inline">\(\theta_j=2^{-j}\)</span> for <span class="math-inline">\(j\ge0\)</span>, giving the <span class="math-inline">\(j\)</span>th event failure budget <span class="math-inline">\(\delta/((j+1)(j+2))\)</span>. These budgets sum to <span class="math-inline">\(\delta\)</span>. For an arbitrary <span class="math-inline">\(0&lt;\theta\le1\)</span>, choose <span class="math-inline">\(\theta_j\le\theta&lt;2\theta_j\)</span>. Then <span class="math-inline">\(P_S(yf\le\theta_j)\le P_S(yf\le\theta)\)</span>, and <span class="math-inline">\(\theta_j^{-2}\le4\theta^{-2}\)</span>. For <span class="math-inline">\(\theta\ge n^{-1/2}\)</span> the extra confidence cost is only <span class="math-inline">\(O(\log(1+\log n))\)</span>, absorbed by the leading term when <span class="math-inline">\(|\mathcal H|\ge2\)</span>. For smaller <span class="math-inline">\(\theta\)</span> the displayed big-<span class="math-inline">\(O\)</span> bound is already at least one with a universal constant. The single-base-rule case is ordinary Hoeffding. This proves the margin theorem with order <span class="math-inline">\(\sqrt{(\log|\mathcal H|\log n/\theta^2+\log(1/\delta))/n}\)</span>. <a target="_blank" rel="noopener" href="https://cseweb.ucsd.edu/~yfreund/papers/BoostingtheMargin.pdf">Schapire et al., “Boosting the Margin,” Theorem 1</a></p>
-<h2 id="Challenge"><a href="#Challenge" class="headerlink" title="Challenge"></a>Challenge</h2><p>Show that for finite base class, the first AdaBoost round is a greedy coordinate minimization of exponential loss, and give the exact objective improvement when the selected rule has weighted error <span class="math-inline">\(\epsilon\)</span>. What changes if the class contains each sign-flipped rule?</p>
-<details>
-<summary>Show solution</summary>
-
-<p>For coordinate <span class="math-inline">\(h\)</span>, the minimized multiplicative ratio is <span class="math-inline">\(2\sqrt{\epsilon(1-\epsilon)}\)</span> when the new coefficient is unconstrained. If coefficients may only increase, its optimum is at zero whenever <span class="math-inline">\(\epsilon\ge1/2\)</span>. On <span class="math-inline">\([0,1/2]\)</span> the ratio increases with <span class="math-inline">\(\epsilon\)</span>, so the best permitted coordinate is the lowest-error rule. The decrease is current loss times <span class="math-inline">\(1-2\sqrt{\epsilon(1-\epsilon)}\)</span>. With a closed-under-sign-flip class, a negative coefficient on <span class="math-inline">\(h\)</span> has the same effect as a positive coefficient on <span class="math-inline">\(-h\)</span>, whose weighted error is <span class="math-inline">\(1-\epsilon\)</span>.</p>
-</details>
-
-<p><strong>Second challenge.</strong> Derive the optimal second-order score for a new tree split when leaf weights have an <span class="math-inline">\(\ell_2\)</span> penalty.</p>
-<details>
-<summary>Show solution to the second challenge</summary>
-
-<p>For a leaf let <span class="math-inline">\(G\)</span> and <span class="math-inline">\(H\)</span> be the sums of sample gradients and Hessians at the current predictions. Its quadratic term is <span class="math-inline">\(Gw+\tfrac12(H+\lambda)w^2\)</span>. If <span class="math-inline">\(H+\lambda&gt;0\)</span>, the minimizer is <span class="math-inline">\(-G/(H+\lambda)\)</span> and the fitted contribution is <span class="math-inline">\(-G^2/(2(H+\lambda))\)</span>. Thus split gain is half the sum of the two new <span class="math-inline">\(G^2/(H+\lambda)\)</span> scores minus half the old score and minus the extra leaf penalty. A large Newton weight alone gives no guarantee of a large gain.</p>
-</details>
-
-<h3 id="Paper-challenge-·-When-a-Newton-split-improves-the-tree"><a href="#Paper-challenge-·-When-a-Newton-split-improves-the-tree" class="headerlink" title="Paper challenge · When a Newton split improves the tree"></a>Paper challenge · When a Newton split improves the tree</h3><p>In the XGBoost quadratic fit, let the two child nodes have gradient sums <span class="math-inline">\(G_L,G_R\)</span> and positive Hessian sums <span class="math-inline">\(H_L,H_R\)</span>. First set the leaf ridge penalty <span class="math-inline">\(\lambda=0\)</span> and prove that the unpenalized gain before the extra leaf cost is a weighted square of the difference of the two Newton steps. Then construct a split with <span class="math-inline">\(\lambda&gt;0\)</span> that has strictly negative gain even when the extra leaf cost vanishes. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/1603.02754">Chen and Guestrin, “XGBoost,” §2.2, equations (5)–(7)</a></p>
-<details>
-<summary>Show paper solution</summary>
-
-<p>Put <span class="math-inline">\(a=G_L/H_L\)</span> and <span class="math-inline">\(b=G_R/H_R\)</span>. These ratios are the negatives of the separate Newton steps. Twice the score improvement at <span class="math-inline">\(\lambda=0\)</span> equals</p>
-<div class="math-display">\[H_L a^2+H_R b^2-\frac{(H_La+H_Rb)^2}{H_L+H_R}
-=\frac{H_LH_R}{H_L+H_R}(a-b)^2.\]</div>
-<p>This is nonnegative, with equality exactly when one weight fits both child Newton steps. For <span class="math-inline">\(\lambda&gt;0\)</span>, choose identically sized children with <span class="math-inline">\(G_L=G_R=1\)</span> and <span class="math-inline">\(H_L=H_R=1\)</span>. Twice the gain is <span class="math-inline">\(2/(1+\lambda)-4/(2+\lambda)\)</span>, which is strictly negative. Duplicating a nonzero fitted parent weight on its children incurs the ridge penalty twice, so the two-leaf model has a different regularized objective even before the split cost is included.</p>
-</details>
-
-<h2 id="Sources"><a href="#Sources" class="headerlink" title="Sources"></a>Sources</h2><ul>
-<li>Yang Yuan, <em>Machine Learning</em>, legacy Lecture 8, slides 4–12 for tree split calculations and bootstrap aggregation, 14–24 for boosting and its example, 25–28 for training error, 31–35 for margin bounds, and 37–43 for functional descent.</li>
-<li>Robert E. Schapire, Yoav Freund, Peter Bartlett, and Wee Sun Lee, <em>Boosting the Margin: A New Explanation for the Effectiveness of Voting Methods</em>, Theorems 1–2. <a target="_blank" rel="noopener" href="https://cseweb.ucsd.edu/~yfreund/papers/BoostingtheMargin.pdf">Annals of Statistics paper</a></li>
-<li>Leo Breiman, <em>Random Forests</em>. Jerome H. Friedman, <em>Greedy Function Approximation: A Gradient Boosting Machine</em>, §§2–4. Tianqi Chen and Carlos Guestrin, <em>XGBoost: A Scalable Tree Boosting System</em>, §2.2. <a target="_blank" rel="noopener" href="https://doi.org/10.1023/a%3A1010933404324">Random Forests</a> · <a target="_blank" rel="noopener" href="https://doi.org/10.1214/aos/1013203451">Gradient Boosting</a> · <a target="_blank" rel="noopener" href="https://arxiv.org/abs/1603.02754">XGBoost</a></li>
+<p><strong>第一步（根节点分裂）</strong>：计算按 <strong>Past Trend</strong> 分裂的加权基尼指数：</p>
+<ul>
+<li><code>Past Trend = Positive</code>（6 条：#1,3,4,6,9,10，含 4 Up、2 Down）：</li>
 </ul>
-<p><a href="/notes/ml/07/">Previous lecture</a> · <a href="/notes/">Course notes</a> · <a href="/notes/ml/09/">Next lecture</a></p>
+<div class="math-display">\[G_{\text{Pos}} = 1 - \left(\frac{4}{6}\right)^2 - \left(\frac{2}{6}\right)^2 = \frac{4}{9} \approx 0.4444.\]</div>
+<ul>
+<li><code>Past Trend = Negative</code>（4 条：#2,5,7,8，含 0 Up、4 Down）：</li>
+</ul>
+<div class="math-display">\[G_{\text{Neg}} = 1 - 0^2 - 1^2 = 0.\]</div>
+<ul>
+<li>加权基尼指数：</li>
+</ul>
+<div class="math-display">\[G(S, \text{PT}) = \frac{6}{10}\cdot\frac{4}{9} + \frac{4}{10}\cdot 0 = \frac{4}{15} \approx 0.2667\]</div>
+<p>  （课件中将 <span class="math-inline">\(4/9\)</span> 近似取 <span class="math-inline">\(0.45\)</span>，算得 <span class="math-inline">\(0.6\times 0.45 = 0.27\)</span>）。</p>
+<p>对比 HW6 Q1 算出的另外两个特征：<span class="math-inline">\(G(S,\text{TV}) = \frac{12}{35}\approx 0.3429\)</span>、<span class="math-inline">\(G(S,\text{OI}) = \frac{7}{15}\approx 0.4667\)</span>。Past Trend 最小，故根节点选 <strong>Past Trend</strong>；其 <code>Negative</code> 分支已纯净（<span class="math-inline">\(G=0\)</span>），直接预测 <code>Down</code>。</p>
+<p><strong>第二步（对 <code>Past Trend = Positive</code> 的 6 条样本继续分裂）</strong>：</p>
+<ul>
+<li>按 <strong>Open Interest</strong>：<code>High</code>（2 条：#4,10，全 Up，<span class="math-inline">\(G=0\)</span>），<code>Low</code>（4 条：#1,3,6,9，2 Up 2 Down，<span class="math-inline">\(G=0.5\)</span>），加权基尼 <span class="math-inline">\(= \frac{2}{6}\cdot 0 + \frac{4}{6}\cdot 0.5 = \frac{1}{3} \approx 0.3333\)</span>。</li>
+<li>按 <strong>Trading Volume</strong>：<code>High</code>（4 条：#1,3,4,10，全 Up，<span class="math-inline">\(G=0\)</span>），<code>Low</code>（2 条：#6,9，全 Down，<span class="math-inline">\(G=0\)</span>），加权基尼 <span class="math-inline">\(= 0\)</span>。</li>
+</ul>
+<p>因此第二层选 <strong>Trading Volume</strong>，所有叶节点均达到 <span class="math-inline">\(G=0\)</span>（<code>High -&gt; Up</code>，<code>Low -&gt; Down</code>），建树完成。</p>
+<hr>
+<h2 id="2-Bagging-与随机森林（Random-Forest）"><a href="#2-Bagging-与随机森林（Random-Forest）" class="headerlink" title="2. Bagging 与随机森林（Random Forest）"></a>2. Bagging 与随机森林（Random Forest）</h2><h3 id="2-1-Bootstrap-自助采样与袋外概率（OOB）"><a href="#2-1-Bootstrap-自助采样与袋外概率（OOB）" class="headerlink" title="2.1 Bootstrap 自助采样与袋外概率（OOB）"></a>2.1 Bootstrap 自助采样与袋外概率（OOB）</h3><p>单棵深决策树低偏差但高方差。<strong>Bagging</strong>（Bootstrap Aggregating）从大小为 <span class="math-inline">\(n\)</span> 的训练集有放回随机抽样 <span class="math-inline">\(n\)</span> 次，独立生成 <span class="math-inline">\(B\)</span> 个自助数据集 <span class="math-inline">\((X_b, Y_b)\)</span> 并训练 <span class="math-inline">\(B\)</span> 棵树 <span class="math-inline">\(T_1,\dots,T_B\)</span>，最终取平均：</p>
+<div class="math-display">\[\hat{f}_{\mathrm{RF}}(x) = \frac{1}{B}\sum_{b=1}^{B} T_b(x).\]</div>
+<p>对任意给定样本 <span class="math-inline">\((x_i,y_i)\)</span>，单次抽样未抽中它的概率为 <span class="math-inline">\(1-\frac{1}{n}\)</span>，全部 <span class="math-inline">\(n\)</span> 次都未被抽中的<strong>袋外（Out-of-Bag, OOB）概率</strong>为：</p>
+<div class="math-display">\[\Pr\big[(x_i,y_i)\notin(X_b,Y_b)\big] = \left(1 - \frac{1}{n}\right)^n \xrightarrow{n\to\infty} \frac{1}{e} \approx 36.8\%.\]</div>
+<p>每棵树大约仅使用 <span class="math-inline">\(63.2\%\)</span> 的不同样本，剩余约 <span class="math-inline">\(36.8\%\)</span> 的 OOB 样本天然可用于无偏验证泛化性能。</p>
+<h3 id="2-2-特征-Bagging-与方差缩减定理"><a href="#2-2-特征-Bagging-与方差缩减定理" class="headerlink" title="2.2 特征 Bagging 与方差缩减定理"></a>2.2 特征 Bagging 与方差缩减定理</h3><p>若仅做样本 Bagging，当存在少数极强特征时，几乎每棵树都会在顶部按相同特征分裂，树之间高度正相关。随机森林进一步引入<strong>特征 Bagging</strong>（每棵树或每次分裂仅使用随机特征子集），强迫模型发掘所有潜在特征以降低树间相关系数 <span class="math-inline">\(\rho\)</span>。</p>
+<p><strong>定理（随机森林方差公式）</strong>：固定测试点 <span class="math-inline">\(x\)</span>，设每棵树方差 <span class="math-inline">\(\operatorname{Var}(T_b(x))=\sigma^2\)</span>，任意不同两棵树的相关系数 <span class="math-inline">\(\operatorname{Corr}(T_i(x),T_j(x))=\rho\)</span>（<span class="math-inline">\(i\ne j\)</span>），则</p>
+<div class="math-display">\[\operatorname{Var}\big(\hat{f}_{\mathrm{RF}}(x)\big)
+= \sigma^2\left(\rho + \frac{1-\rho}{B}\right).\]</div>
+<p><strong>证明</strong>：由 <span class="math-inline">\(\operatorname{Cov}(T_i(x),T_j(x))=\rho\sigma^2\)</span>（<span class="math-inline">\(i\ne j\)</span>）直接展开：</p>
+<div class="math-display">\[\begin{aligned}
+\operatorname{Var}\!\left(\frac{1}{B}\sum_{b=1}^{B} T_b(x)\right)
+&amp;= \frac{1}{B^2}\left(\sum_{b=1}^{B}\operatorname{Var}(T_b(x)) + \sum_{i\ne j}\operatorname{Cov}(T_i(x),T_j(x))\right) \\
+&amp;= \frac{1}{B^2}\Big(B\sigma^2 + B(B-1)\rho\sigma^2\Big)
+= \sigma^2\left(\rho + \frac{1-\rho}{B}\right).
+\end{aligned}\]</div>
+<p>当 <span class="math-inline">\(B\to\infty\)</span> 时，第一项 <span class="math-inline">\(\frac{1-\rho}{B}\sigma^2\to 0\)</span>，但总方差受限于不可消除的下界 <span class="math-inline">\(\rho\sigma^2\)</span>。特征 Bagging 的意义正是压低 <span class="math-inline">\(\rho\)</span>，从而显著突破标准 Bagging 的方差瓶颈。</p>
+<hr>
+<h2 id="3-Boosting-与-AdaBoost"><a href="#3-Boosting-与-AdaBoost" class="headerlink" title="3. Boosting 与 AdaBoost"></a>3. Boosting 与 AdaBoost</h2><p>随机森林并行组合深树重在降方差，而 <strong>Boosting</strong> 串行组合大量弱学习器（weak learners，仅需略优于随机猜测）重在降偏差。相比“交叉验证选最优弱学习器”或“固定权重的堆叠学习器（Stacked Learner）”，AdaBoost 的关键在于<strong>根据历史错误自适应地调整样本权重分布</strong>。</p>
+<h3 id="3-1-AdaBoost-算法流程"><a href="#3-1-AdaBoost-算法流程" class="headerlink" title="3.1 AdaBoost 算法流程"></a>3.1 AdaBoost 算法流程</h3><p>给定二分类训练集 <span class="math-inline">\(\{(x_i, y_i)\}_{i=1}^m\)</span>，<span class="math-inline">\(y_i\in\{-1,+1\}\)</span>：</p>
+<ol>
+<li><strong>初始化分布</strong>：<span class="math-inline">\(D_1(i) = \frac{1}{m}\)</span>，<span class="math-inline">\(i=1,\dots,m\)</span>。</li>
+<li><strong>对 <span class="math-inline">\(t = 1, \dots, T\)</span></strong>：<ul>
+<li>在分布 <span class="math-inline">\(D_t\)</span> 下寻找弱分类器 <span class="math-inline">\(h_t:\mathcal{X}\to\{-1,+1\}\)</span>，其加权错误率为</li>
+</ul>
+</li>
+</ol>
+<div class="math-display">\[\epsilon_t = \Pr_{i\sim D_t}[h_t(x_i)\ne y_i] = \sum_{i: h_t(x_i)\ne y_i} D_t(i) = \frac{1}{2} - \gamma_t &lt; \frac{1}{2}.\]</div>
+<ul>
+<li>计算该弱学习器权重：</li>
+</ul>
+<div class="math-display">\[\alpha_t = \frac{1}{2}\ln\frac{1-\epsilon_t}{\epsilon_t} &gt; 0.\]</div>
+<ul>
+<li>更新样本权重分布：</li>
+</ul>
+<div class="math-display">\[D_{t+1}(i) = \frac{D_t(i)}{Z_t}\exp\big(-\alpha_t y_i h_t(x_i)\big), \qquad Z_t = \sum_{i=1}^{m} D_t(i)\exp\big(-\alpha_t y_i h_t(x_i)\big).\]</div>
+<pre><code> 分对的样本权重乘以 <span class="math-inline">\(e^{-\alpha_t}&lt;1\)</span>（缩小），分错的样本权重乘以 <span class="math-inline">\(e^{\alpha_t}&gt;1\)</span>（放大）。
+</code></pre>
+<ol start="3">
+<li><strong>最终分类器</strong>：记加权打分 <span class="math-inline">\(f(x)=\sum_{t=1}^T \alpha_t h_t(x)\)</span>，输出</li>
+</ol>
+<div class="math-display">\[H_{\mathrm{final}}(x) = \operatorname{sign}\big(f(x)\big) = \operatorname{sign}\!\left(\sum_{t=1}^{T}\alpha_t h_t(x)\right).\]</div>
+<p><strong>二维 10 点玩具例题直观（Slides 20–24）</strong>：使用水平&#x2F;竖直决策树桩进行 3 轮迭代：第 1 轮竖直划分错分 3 个 <code>+</code> 点并放大其权重；第 2 轮竖直划分被迫向右覆盖这 3 个放大了的 <code>+</code> 点，错分 3 个 <code>-</code> 点并放大之；第 3 轮用水平划分兼顾双方高权重样本；最终三者加权投票拼接出折线边界，达到 <span class="math-inline">\(0\)</span> 训练误差。</p>
+<h3 id="3-2-训练误差指数衰减定理与完整三步证明"><a href="#3-2-训练误差指数衰减定理与完整三步证明" class="headerlink" title="3.2 训练误差指数衰减定理与完整三步证明"></a>3.2 训练误差指数衰减定理与完整三步证明</h3><p><strong>定理（AdaBoost 训练误差上界）</strong>：记 <span class="math-inline">\(\epsilon_t = \frac{1}{2}-\gamma_t\)</span>（<span class="math-inline">\(\gamma_t\in(0,\frac{1}{2})\)</span>），则</p>
+<div class="math-display">\[\mathrm{err}_S(H_{\mathrm{final}})
+\le \prod_{t=1}^{T} Z_t
+= \prod_{t=1}^{T} 2\sqrt{\epsilon_t(1-\epsilon_t)}
+= \prod_{t=1}^{T} \sqrt{1-4\gamma_t^2}
+\le \exp\!\left(-2\sum_{t=1}^{T}\gamma_t^2\right).\]</div>
+<p>特别地，若对所有 <span class="math-inline">\(t\)</span> 有 <span class="math-inline">\(\gamma_t \ge \gamma &gt; 0\)</span>，则 <span class="math-inline">\(\mathrm{err}_S(H_{\mathrm{final}})\le e^{-2\gamma^2 T}\)</span>。</p>
+<p><strong>完整证明</strong>：</p>
+<ul>
+<li><strong>第一步（展开递推）</strong>：从 <span class="math-inline">\(D_1(i)=\frac{1}{m}\)</span> 连续迭代 <span class="math-inline">\(T\)</span> 次，得最终分布 <span class="math-inline">\(D_{T+1}\)</span>（课件记为 <span class="math-inline">\(D_{\mathrm{final}}\)</span>）：</li>
+</ul>
+<div class="math-display">\[D_{T+1}(i) = \frac{1}{m}\cdot\frac{\prod_{t=1}^{T}\exp(-\alpha_t y_i h_t(x_i))}{\prod_{t=1}^{T} Z_t} = \frac{\exp(-y_i f(x_i))}{m\prod_{t=1}^{T} Z_t},\]</div>
+<p>  即 <span class="math-inline">\(\frac{1}{m}\exp(-y_i f(x_i)) = D_{T+1}(i)\prod_{t=1}^T Z_t\)</span>。</p>
+<ul>
+<li><strong>第二步（指数函数上界 0-1 损失）</strong>：对任意 <span class="math-inline">\(z\in\mathbb{R}\)</span>，均有 <span class="math-inline">\(\mathbf{1}\{z\le 0\} \le e^{-z}\)</span>。由于误分对应 <span class="math-inline">\(y_i f(x_i)\le 0\)</span>，利用 <span class="math-inline">\(\sum_{i=1}^m D_{T+1}(i)=1\)</span> 得：</li>
+</ul>
+<div class="math-display">\[\begin{aligned}
+  \mathrm{err}_S(H_{\mathrm{final}})
+  &amp;\le \frac{1}{m}\sum_{i=1}^{m}\mathbf{1}\{y_i f(x_i)\le 0\}
+   \le \frac{1}{m}\sum_{i=1}^{m}\exp\big(-y_i f(x_i)\big) \\
+  &amp;= \sum_{i=1}^{m} D_{T+1}(i)\prod_{t=1}^{T} Z_t
+   = \prod_{t=1}^{T} Z_t.
+  \end{aligned}\]</div>
+<ul>
+<li><strong>第三步（精确极小化 <span class="math-inline">\(Z_t\)</span> 与指数不等式）</strong>：按是否误分拆分求和：</li>
+</ul>
+<div class="math-display">\[Z_t(\alpha) = \sum_{i: y_i\ne h_t(x_i)} D_t(i)e^{\alpha} + \sum_{i: y_i=h_t(x_i)} D_t(i)e^{-\alpha} = \epsilon_t e^{\alpha} + (1-\epsilon_t)e^{-\alpha}.\]</div>
+<p>  因为 <span class="math-inline">\(Z_t''(\alpha) = Z_t(\alpha) &gt; 0\)</span>（严格凸），令 <span class="math-inline">\(Z_t'(\alpha) = \epsilon_t e^\alpha - (1-\epsilon_t)e^{-\alpha} = 0\)</span> 得唯一全局极小点恰为 <span class="math-inline">\(\alpha_t = \frac{1}{2}\ln\frac{1-\epsilon_t}{\epsilon_t}\)</span>。代回化简：</p>
+<div class="math-display">\[Z_t = \epsilon_t\sqrt{\frac{1-\epsilon_t}{\epsilon_t}} + (1-\epsilon_t)\sqrt{\frac{\epsilon_t}{1-\epsilon_t}} = 2\sqrt{\epsilon_t(1-\epsilon_t)} = \sqrt{1-4\gamma_t^2}.\]</div>
+<p>  最后对任意 <span class="math-inline">\(x\in[0,\frac{1}{4}]\)</span>，由 <span class="math-inline">\(e^{-2x} \ge 1-2x \ge 0\)</span> 及 <span class="math-inline">\((1-2x)^2 = 1-4x+4x^2 \ge 1-4x\)</span> 得 <span class="math-inline">\(\sqrt{1-4x}\le 1-2x\le e^{-2x}\)</span>（或由 <span class="math-inline">\(1-4x\le e^{-4x}\)</span> 开方即得）。取 <span class="math-inline">\(x=\gamma_t^2\)</span> 连乘即得 <span class="math-inline">\(\prod_{t=1}^T Z_t \le \exp\!\left(-2\sum_{t=1}^T \gamma_t^2\right)\)</span>。<span class="math-inline">\(\square\)</span></p>
+<h3 id="3-3-泛化谜团与间隔（Margin）理论解释"><a href="#3-3-泛化谜团与间隔（Margin）理论解释" class="headerlink" title="3.3 泛化谜团与间隔（Margin）理论解释"></a>3.3 泛化谜团与间隔（Margin）理论解释</h3><p>实验上，AdaBoost 在训练误差降为 <span class="math-inline">\(0\)</span> 之后继续增大 <span class="math-inline">\(T\)</span>，测试误差往往继续下降而不会迅速过拟合。定义归一化打分 <span class="math-inline">\(\tilde{f}(x) = \frac{\sum_{t=1}^T \alpha_t h_t(x)}{\sum_{t=1}^T \alpha_t}\in[-1,1]\)</span>，称 <span class="math-inline">\(y\tilde{f}(x)\)</span> 为样本的<strong>归一化间隔（Margin）</strong>。</p>
+<ol>
+<li><strong>间隔泛化定理（Schapire et al., 1998）</strong>：若训练集上小间隔样本比例 <span class="math-inline">\(\Pr_S[y\tilde{f}(x)\le\theta]\)</span> 很小，则总体测试误差满足</li>
+</ol>
+<div class="math-display">\[\Pr_D\big[y\tilde{f}(x)\le 0\big] \le \Pr_S\big[y\tilde{f}(x)\le\theta\big] + \tilde{O}\!\left(\sqrt{\frac{d_{\mathrm{VC}}(\mathcal{H})}{m\theta^2}}\right),\]</div>
+<p>   关键在于泛化复杂度项<strong>与迭代轮数 <span class="math-inline">\(T\)</span> 无关</strong>！<br>2. <strong>AdaBoost 持续增大间隔</strong>：记 <span class="math-inline">\(A = \sum_{t=1}^T \alpha_t\)</span>，由 <span class="math-inline">\(y_i\tilde{f}(x_i)\le\theta \iff \theta A - y_i f(x_i)\ge 0\)</span> 及 <span class="math-inline">\(\mathbf{1}\{z\ge 0\}\le e^z\)</span>，立即推出：</p>
+<div class="math-display">\[\begin{aligned}
+   \Pr_S\big[y\tilde{f}(x)\le\theta\big]
+   &amp;\le \frac{1}{m}\sum_{i=1}^{m}\exp\big(\theta A - y_i f(x_i)\big)
+    = \prod_{t=1}^{T}\big(e^{\theta\alpha_t} Z_t\big) \\
+   &amp;= \prod_{t=1}^{T} 2\sqrt{\epsilon_t^{1-\theta}(1-\epsilon_t)^{1+\theta}}
+    = \prod_{t=1}^{T} \sqrt{(1-2\gamma_t)^{1-\theta}(1+2\gamma_t)^{1+\theta}}.
+   \end{aligned}\]</div>
+<p>   当 <span class="math-inline">\(\gamma_t \ge \gamma &gt; 0\)</span> 且 <span class="math-inline">\(0\le\theta\le\gamma\)</span> 时，令 <span class="math-inline">\(x=2\gamma_t\in(0,1)\)</span>，有 <span class="math-inline">\((1-\theta)\ln(1-x)+(1+\theta)\ln(1+x) \le \ln(1-x^2)+\frac{x}{2}\ln\frac{1+x}{1-x} = \sum_{k=1}^\infty x^{2k}(\frac{1}{2k-1}-\frac{1}{k}) &lt; 0\)</span>，故每个因子严格小于 <span class="math-inline">\(1\)</span>，小间隔比例随 <span class="math-inline">\(T\to\infty\)</span> 指数衰减至 <span class="math-inline">\(0\)</span>！</p>
+<hr>
+<h2 id="4-梯度提升（Gradient-Boosting）"><a href="#4-梯度提升（Gradient-Boosting）" class="headerlink" title="4. 梯度提升（Gradient Boosting）"></a>4. 梯度提升（Gradient Boosting）</h2><h3 id="4-1-从-AdaBoost-的坐标下降到函数空间梯度下降"><a href="#4-1-从-AdaBoost-的坐标下降到函数空间梯度下降" class="headerlink" title="4.1 从 AdaBoost 的坐标下降到函数空间梯度下降"></a>4.1 从 AdaBoost 的坐标下降到函数空间梯度下降</h3><p>由 <span class="math-inline">\(\prod_{t=1}^T Z_t = \frac{1}{m}\sum_{i=1}^m \exp(-y_i f(x_i))\)</span> 可知，AdaBoost 本质上是在所有弱学习器构成的超高维字典 <span class="math-inline">\(\{g_1,\dots,g_N\}\)</span> 上，通过**贪心坐标下降（Coordinate Descent）**最小化指数损失 <span class="math-inline">\(L(\lambda_1,\dots,\lambda_N)=\sum_i \exp(-y_i\sum_j \lambda_j g_j(x_i))\)</span>（类比我们学过的 <strong>Lasso 回归</strong>也常用坐标下降求解）。</p>
+<p>为了推广到回归和任意可微损失 <span class="math-inline">\(L(y, F(x))\)</span>，Gradient Boosting 将模型在 <span class="math-inline">\(n\)</span> 个训练样本上的预测视为一个 <span class="math-inline">\(n\)</span> 维向量 <span class="math-inline">\(\mathbf{F}=(F(x_1),\dots,F(x_n))^\top\in\mathbb{R}^n\)</span>。以平方损失 <span class="math-inline">\(L(Y,F)=\sum_{i=1}^n \frac{1}{2}(y_i-F(x_i))^2\)</span> 为例：</p>
+<div class="math-display">\[-\frac{\partial L}{\partial F(x_i)} = y_i - F(x_i),\]</div>
+<p>负梯度恰好是当前的<strong>残差</strong>！由于不能直接自由修改历史模型 <span class="math-inline">\(F\)</span>，Gradient Boosting 每轮用一棵弱回归树 <span class="math-inline">\(h_t(x)\)</span> 去拟合<strong>伪残差（pseudo-residuals）</strong></p>
+<div class="math-display">\[r_{ti} = -\left.\frac{\partial L\big(y_i, F(x_i)\big)}{\partial F(x_i)}\right|_{F=F_{t-1}},\]</div>
+<p>再乘以较小的学习率（shrinkage）<span class="math-inline">\(\eta\in(0,1]\)</span>（因为 <span class="math-inline">\(h_t\)</span> 只是精确负梯度的近似方向，小步长可防止震荡与过拟合）进行加法更新：</p>
+<div class="math-display">\[F_t(x) = F_{t-1}(x) + \eta\, h_t(x).\]</div>
+<hr>
+<h2 id="5-作业详解（HW6-Q1–Q4）"><a href="#5-作业详解（HW6-Q1–Q4）" class="headerlink" title="5. 作业详解（HW6 Q1–Q4）"></a>5. 作业详解（HW6 Q1–Q4）</h2><h3 id="Question-1：Open-Interest-与-Trading-Volume-的基尼指数计算"><a href="#Question-1：Open-Interest-与-Trading-Volume-的基尼指数计算" class="headerlink" title="Question 1：Open Interest 与 Trading Volume 的基尼指数计算"></a>Question 1：Open Interest 与 Trading Volume 的基尼指数计算</h3><p>基于上文 10 条股票收益数据，分别计算根节点按 <code>Open Interest</code> 与 <code>Trading Volume</code> 分裂的加权基尼指数。</p>
+<details>
+<summary>展开解答</summary>
+
+<ol>
+<li><strong>按 Open Interest 分裂</strong>：<ul>
+<li><code>Low</code>（6 条：#1,3,5,6,8,9；含 2 Up、4 Down）：</li>
+</ul>
+</li>
+</ol>
+<div class="math-display">\[G_{\text{Low}} = 1 - \left(\frac{2}{6}\right)^2 - \left(\frac{4}{6}\right)^2 = 1 - \frac{1}{9} - \frac{4}{9} = \frac{4}{9}.\]</div>
+<ul>
+<li><code>High</code>（4 条：#2,4,7,10；含 2 Up、2 Down）：</li>
+</ul>
+<div class="math-display">\[G_{\text{High}} = 1 - \left(\frac{2}{4}\right)^2 - \left(\frac{2}{4}\right)^2 = \frac{1}{2}.\]</div>
+<ul>
+<li>加权基尼指数：</li>
+</ul>
+<div class="math-display">\[G_{\text{OpenInterest}} = \frac{6}{10}\cdot\frac{4}{9} + \frac{4}{10}\cdot\frac{1}{2} = \frac{4}{15} + \frac{1}{5} = \frac{7}{15} \approx 0.4667.\]</div>
+<ol start="2">
+<li><strong>按 Trading Volume 分裂</strong>：<ul>
+<li><code>Low</code>（3 条：#2,6,9；含 0 Up、3 Down）：</li>
+</ul>
+</li>
+</ol>
+<div class="math-display">\[G_{\text{Low}} = 1 - 0^2 - 1^2 = 0.\]</div>
+<ul>
+<li><code>High</code>（7 条：#1,3,4,5,7,8,10；含 4 Up、3 Down）：</li>
+</ul>
+<div class="math-display">\[G_{\text{High}} = 1 - \left(\frac{4}{7}\right)^2 - \left(\frac{3}{7}\right)^2 = 1 - \frac{16}{49} - \frac{9}{49} = \frac{24}{49}.\]</div>
+<ul>
+<li>加权基尼指数：</li>
+</ul>
+<div class="math-display">\[G_{\text{TradingVolume}} = \frac{3}{10}\cdot 0 + \frac{7}{10}\cdot\frac{24}{49} = \frac{12}{35} \approx 0.3429.\]</div>
+<p>两者均大于 Past Trend 的 <span class="math-inline">\(\frac{4}{15}\approx 0.2667\)</span>，故根节点应选 Past Trend。</p>
+</details>
+
+<h3 id="Question-2：随机森林的方差缩减分析"><a href="#Question-2：随机森林的方差缩减分析" class="headerlink" title="Question 2：随机森林的方差缩减分析"></a>Question 2：随机森林的方差缩减分析</h3><p>(a) 设 <span class="math-inline">\(Z_1,\dots,Z_B\)</span> i.i.d.，均值为 <span class="math-inline">\(\mu\)</span>、方差为 <span class="math-inline">\(\sigma^2\)</span>，证明 <span class="math-inline">\(\operatorname{Var}(\bar{Z}) = \frac{\sigma^2}{B}\)</span>。<br>(b) 设 <span class="math-inline">\(\hat{f}_{\mathrm{RF}}(x)=\frac{1}{B}\sum_{b=1}^B T_b(x)\)</span>，其中 <span class="math-inline">\(\operatorname{Var}(T_b(x))=\sigma^2\)</span> 且对 <span class="math-inline">\(i\ne j\)</span> 有 <span class="math-inline">\(\operatorname{Corr}(T_i(x),T_j(x))=\rho\)</span>，证明 <span class="math-inline">\(\operatorname{Var}(\hat{f}_{\mathrm{RF}}(x))=\sigma^2(\frac{1-\rho}{B}+\rho)\)</span>。<br>(c) 结合 (b) 说明随机森林为何引入随机特征选择，对比标准 Bagging。</p>
+<details>
+<summary>展开解答</summary>
+
+<p><strong>(a)</strong> 由独立随机变量和的方差可加性与 <span class="math-inline">\(\operatorname{Var}(cX)=c^2\operatorname{Var}(X)\)</span>：</p>
+<div class="math-display">\[\operatorname{Var}(\bar{Z}) = \operatorname{Var}\!\left(\frac{1}{B}\sum_{b=1}^{B} Z_b\right)
+= \frac{1}{B^2}\sum_{b=1}^{B}\operatorname{Var}(Z_b)
+= \frac{B\sigma^2}{B^2} = \frac{\sigma^2}{B}.\]</div>
+<p><strong>(b)</strong> 因为 <span class="math-inline">\(\operatorname{Cov}(T_i(x),T_j(x)) = \rho\sqrt{\sigma^2\cdot\sigma^2} = \rho\sigma^2\)</span>（<span class="math-inline">\(i\ne j\)</span>），展开平均值的方差：</p>
+<div class="math-display">\[\begin{aligned}
+\operatorname{Var}\big(\hat{f}_{\mathrm{RF}}(x)\big)
+&amp;= \frac{1}{B^2}\left(\sum_{b=1}^{B}\operatorname{Var}(T_b(x)) + \sum_{i=1}^{B}\sum_{j\ne i}\operatorname{Cov}(T_i(x),T_j(x))\right) \\
+&amp;= \frac{1}{B^2}\Big(B\sigma^2 + B(B-1)\rho\sigma^2\Big)
+= \sigma^2\left(\frac{1-\rho}{B} + \rho\right).
+\end{aligned}\]</div>
+<p><strong>(c)</strong> 当 <span class="math-inline">\(B\to\infty\)</span> 时，总方差收敛到 <span class="math-inline">\(\rho\sigma^2\)</span>，不再随 <span class="math-inline">\(B\)</span> 增大而消失。标准 Bagging 在每次分裂时都允许使用全部 <span class="math-inline">\(p\)</span> 个特征，若有少数主导强特征，所有树都会反复选用它们，导致树间高度正相关（<span class="math-inline">\(\rho\)</span> 较大），方差降不下去。随机森林在分裂时只允许从随机子集中挑特征，迫使不同树探索差异化的特征组合，显著压低相关性 <span class="math-inline">\(\rho\)</span>，从而在整体上获得更低方差。</p>
+</details>
+
+<h3 id="Question-3：证明-AdaBoost-等价于-KL-散度下的镜像下降（Mirror-Descent）"><a href="#Question-3：证明-AdaBoost-等价于-KL-散度下的镜像下降（Mirror-Descent）" class="headerlink" title="Question 3：证明 AdaBoost 等价于 KL 散度下的镜像下降（Mirror Descent）"></a>Question 3：证明 AdaBoost 等价于 KL 散度下的镜像下降（Mirror Descent）</h3><p>已知第 <span class="math-inline">\(t\)</span> 轮分布向量 <span class="math-inline">\(D_t\in\Delta_m \triangleq \{x\in[0,1]^m : \|x\|_1=1\}\)</span>，证明采用 KL 散度作为 Bregman 散度时，AdaBoost 等价于镜像下降。</p>
+<details>
+<summary>展开解答</summary>
+
+<p>取负熵镜像映射 <span class="math-inline">\(\Phi(D) = \sum_{i=1}^m D(i)\ln D(i)\)</span>，其在 <span class="math-inline">\(\Delta_m\)</span> 上诱导的 Bregman 散度恰好是 KL 散度：</p>
+<div class="math-display">\[B_\Phi(D\,\|\,D_t) = \Phi(D) - \Phi(D_t) - \langle\nabla\Phi(D_t), D-D_t\rangle = \sum_{i=1}^{m} D(i)\ln\frac{D(i)}{D_t(i)} = D_{\mathrm{KL}}(D\,\|\,D_t).\]</div>
+<p>在第 <span class="math-inline">\(t\)</span> 轮定义线性目标损失 <span class="math-inline">\(\ell_t(D) = \sum_{i=1}^m D(i)\,y_i h_t(x_i) = \langle g_t, D\rangle\)</span>，其中 <span class="math-inline">\(g_t(i)=y_i h_t(x_i)\)</span>（最小化 <span class="math-inline">\(\ell_t(D)\)</span> 相当于把分布权重向错分样本集中）。以步长 <span class="math-inline">\(\eta_t = \alpha_t &gt; 0\)</span> 执行 KL 镜像下降：</p>
+<div class="math-display">\[D_{t+1} = \operatorname*{arg\,min}_{D\in\Delta_m}\Big\{\alpha_t\langle g_t, D\rangle + D_{\mathrm{KL}}(D\,\|\,D_t)\Big\}.\]</div>
+<p>引入约束 <span class="math-inline">\(\sum_{i=1}^m D(i)=1\)</span> 的拉格朗日乘子 <span class="math-inline">\(\nu\in\mathbb{R}\)</span>：</p>
+<div class="math-display">\[\mathcal{L}(D,\nu) = \sum_{i=1}^{m}\left(\alpha_t g_t(i) D(i) + D(i)\ln\frac{D(i)}{D_t(i)}\right) + \nu\left(\sum_{i=1}^{m} D(i)-1\right).\]</div>
+<p>令 <span class="math-inline">\(\frac{\partial\mathcal{L}}{\partial D(i)} = \alpha_t g_t(i) + \ln\frac{D(i)}{D_t(i)} + 1 + \nu = 0\)</span>，解得</p>
+<div class="math-display">\[D(i) = D_t(i)\exp\big(-\alpha_t g_t(i)\big)\cdot e^{-(1+\nu)}.\]</div>
+<p>由 <span class="math-inline">\(\sum_{i=1}^m D(i)=1\)</span> 定出 <span class="math-inline">\(e^{1+\nu} = \sum_{j=1}^m D_t(j)\exp(-\alpha_t y_j h_t(x_j)) = Z_t\)</span>（且 <span class="math-inline">\(D(i)&gt;0\)</span> 自动满足非负约束），从而</p>
+<div class="math-display">\[D_{t+1}(i) = \frac{D_t(i)}{Z_t}\exp\big(-\alpha_t y_i h_t(x_i)\big).\]</div>
+<p>这与 AdaBoost 的分布更新公式以及乘法权重更新（MWU，取学习率 <span class="math-inline">\(\eta=\alpha_t\)</span>、损失向量 <span class="math-inline">\(g_t=y\odot h_t(x)\)</span>）完全一致。</p>
+</details>
+
+<h3 id="Question-4：一般损失函数下的-Gradient-Boosting-负梯度"><a href="#Question-4：一般损失函数下的-Gradient-Boosting-负梯度" class="headerlink" title="Question 4：一般损失函数下的 Gradient Boosting 负梯度"></a>Question 4：一般损失函数下的 Gradient Boosting 负梯度</h3><p>分别推导以下损失函数关于 <span class="math-inline">\(F\)</span> 的负梯度 <span class="math-inline">\(-\frac{\partial L}{\partial F}\)</span> 并回答问题：<br>(a) <span class="math-inline">\(L_1\)</span> 绝对值损失 <span class="math-inline">\(L(y,F)=|y-F|\)</span>；<br>(b) 二元交叉熵（LogitBoost）<span class="math-inline">\(L(y,F)=-[y\ln\sigma(F)+(1-y)\ln(1-\sigma(F))]\)</span>，<span class="math-inline">\(y\in\{0,1\}\)</span>，<span class="math-inline">\(\sigma(F)=\frac{1}{1+e^{-F}}\)</span>；<br>(c) 指数损失（AdaBoost）<span class="math-inline">\(L(y,F)=e^{-yF}\)</span>，<span class="math-inline">\(y\in\{-1,1\}\)</span>，并对比负梯度与 AdaBoost 样本权重的关系。</p>
+<details>
+<summary>展开解答</summary>
+
+<p><strong>(a) 绝对值损失</strong>：当 <span class="math-inline">\(F&lt;y\)</span> 时 <span class="math-inline">\(L=y-F\)</span>，当 <span class="math-inline">\(F&gt;y\)</span> 时 <span class="math-inline">\(L=F-y\)</span>，在 <span class="math-inline">\(F=y\)</span> 处取次梯度 <span class="math-inline">\(0\)</span>，故</p>
+<div class="math-display">\[-\frac{\partial L}{\partial F} = \operatorname{sign}(y - F) = \begin{cases}
++1, &amp; F &lt; y, \\
+0,  &amp; F = y, \\
+-1, &amp; F &gt; y.
+\end{cases}\]</div>
+<p><strong>(b) 二元交叉熵（LogitBoost）</strong>：利用 <span class="math-inline">\(\sigma'(F)=\sigma(F)(1-\sigma(F))\)</span> 及链式法则：</p>
+<div class="math-display">\[\begin{aligned}
+-\frac{\partial L}{\partial F}
+&amp;= \left(\frac{y}{\sigma(F)} - \frac{1-y}{1-\sigma(F)}\right)\sigma'(F) \\
+&amp;= y\big(1-\sigma(F)\big) - (1-y)\sigma(F) = y - \sigma(F).
+\end{aligned}\]</div>
+<p><strong>(c) 指数损失（AdaBoost）</strong>：</p>
+<ul>
+<li>(i) 直接求导得：</li>
+</ul>
+<div class="math-display">\[-\frac{\partial L}{\partial F} = y\, e^{-yF}.\]</div>
+<ul>
+<li>(ii) 因为 <span class="math-inline">\(y_i\in\{-1,+1\}\)</span>，负梯度 <span class="math-inline">\(y_i e^{-y_i F(x_i)}\)</span> 的<strong>符号</strong>正是真实标签 <span class="math-inline">\(y_i\)</span>，而其<strong>幅值</strong> <span class="math-inline">\(e^{-y_i F(x_i)}\)</span> 恰好正比于 AdaBoost 的样本权重 <span class="math-inline">\(D_{t+1}(i)\propto e^{-y_i F(x_i)}\)</span>！因此，拟合负梯度（最大化 <span class="math-inline">\(\sum_i h_t(x_i) y_i e^{-y_i F(x_i)}\)</span>）等价于最小化 AdaBoost 的加权分类错误率，从而将 AdaBoost 统一纳入 Gradient Boosting 框架。</li>
+</ul>
+</details>
+
+<hr>
+<h2 id="6-常见解题技巧与易错点"><a href="#6-常见解题技巧与易错点" class="headerlink" title="6. 常见解题技巧与易错点"></a>6. 常见解题技巧与易错点</h2><ol>
+<li><strong>加权基尼勿忘权重</strong>：分裂比较时必须按子节点样本比例加权求平均 <span class="math-inline">\(\sum_k \frac{|S_k|}{|S|}G(S_k)\)</span>，并取<strong>最小值</strong>。</li>
+<li><strong>随机森林方差不是 <span class="math-inline">\(\sigma^2/B\)</span></strong>：只有在 <span class="math-inline">\(\rho=0\)</span> 时才退化为 <span class="math-inline">\(\sigma^2/B\)</span>；答题分析随机特征选择时必须指出它通过压低 <span class="math-inline">\(\rho\)</span> 来突破极限下界 <span class="math-inline">\(\rho\sigma^2\)</span>。</li>
+<li><strong>AdaBoost 指数上界别写错平方位置</strong>：连乘 <span class="math-inline">\(\prod_t e^{-2\gamma_t^2} = \exp\!\left(-2\sum_t \gamma_t^2\right)\)</span>，不是 <span class="math-inline">\(\exp(-2(\sum_t \gamma_t)^2)\)</span>。</li>
+<li><strong>AdaBoost 弱学习器错误率条件</strong>：需要 <span class="math-inline">\(\epsilon_t &lt; 1/2\)</span>；若某个分类器 <span class="math-inline">\(\epsilon_t &gt; 1/2\)</span>，将其预测取反 <span class="math-inline">\(-h_t\)</span> 即可化为 <span class="math-inline">\(1-\epsilon_t &lt; 1/2\)</span>。</li>
+<li><strong>Gradient Boosting 拟合负梯度</strong>：新树拟合的是 <span class="math-inline">\(-\frac{\partial L}{\partial F}\)</span> 而非正梯度，不同损失对应不同的伪残差（<span class="math-inline">\(L_2\)</span>: <span class="math-inline">\(y-F\)</span>，<span class="math-inline">\(L_1\)</span>: <span class="math-inline">\(\operatorname{sign}(y-F)\)</span>，BCE: <span class="math-inline">\(y-\sigma(F)\)</span>，Exp: <span class="math-inline">\(ye^{-yF}\)</span>）。</li>
+</ol>
+<hr>
+<h2 id="7-本讲核心公式速查"><a href="#7-本讲核心公式速查" class="headerlink" title="7. 本讲核心公式速查"></a>7. 本讲核心公式速查</h2><table>
+<thead>
+<tr>
+<th align="left">主题</th>
+<th align="left">核心公式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">基尼不纯度</td>
+<td align="left"><span class="math-inline">\(G(S)=1-\sum_{i=1}^C p_i^2 \in [0,\,1-\frac{1}{C}]\)</span></td>
+</tr>
+<tr>
+<td align="left">加权基尼分裂</td>
+<td align="left"><span class="math-inline">\(G(S,A)=\sum_k \frac{|S_k|}{|S|}G(S_k)\)</span>（取最小）</td>
+</tr>
+<tr>
+<td align="left">Bootstrap 袋外率</td>
+<td align="left"><span class="math-inline">\((1-\frac{1}{n})^n \to e^{-1}\approx 36.8\%\)</span></td>
+</tr>
+<tr>
+<td align="left">随机森林方差</td>
+<td align="left"><span class="math-inline">\(\operatorname{Var}(\hat{f}_{\mathrm{RF}})=\sigma^2\left(\rho+\frac{1-\rho}{B}\right)\)</span></td>
+</tr>
+<tr>
+<td align="left">AdaBoost 权重与更新</td>
+<td align="left"><span class="math-inline">\(\alpha_t=\frac{1}{2}\ln\frac{1-\epsilon_t}{\epsilon_t},\; D_{t+1}(i)=\frac{D_t(i)}{Z_t}e^{-\alpha_t y_i h_t(x_i)}\)</span></td>
+</tr>
+<tr>
+<td align="left">AdaBoost 训练误差界</td>
+<td align="left"><span class="math-inline">\(\mathrm{err}_S \le \prod_t Z_t = \prod_t 2\sqrt{\epsilon_t(1-\epsilon_t)} \le \exp(-2\sum_t \gamma_t^2)\)</span></td>
+</tr>
+<tr>
+<td align="left">AdaBoost 间隔上界</td>
+<td align="left"><span class="math-inline">\(\Pr_S[y\tilde{f}(x)\le\theta] \le \prod_t 2\sqrt{\epsilon_t^{1-\theta}(1-\epsilon_t)^{1+\theta}}\)</span></td>
+</tr>
+<tr>
+<td align="left">KL 镜像下降等价</td>
+<td align="left"><span class="math-inline">\(D_{t+1}=\operatorname*{arg\,min}_{D\in\Delta_m}\{\alpha_t\langle y\odot h_t,D\rangle+D_{\mathrm{KL}}(D\|D_t)\}\)</span></td>
+</tr>
+<tr>
+<td align="left">Gradient Boosting</td>
+<td align="left"><span class="math-inline">\(r_{ti}=-\frac{\partial L(y_i,F(x_i))}{\partial F(x_i)},\quad F_t(x)=F_{t-1}(x)+\eta h_t(x)\)</span></td>
+</tr>
+</tbody></table>
 
       
     </div>
     <footer class="article-footer">
-      <button type="button" data-url="https://mars-dingdang.github.io/notes/ml/08/" data-id="cuidHcZMRi7HkAhqvACBKnd8Q" data-title="ML 08: Decision Trees, Random Forests, and Boosting" class="article-share-link"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#arrow-up-right"></use></svg>
+      <button type="button" data-url="https://mars-dingdang.github.io/notes/ml/08/" data-id="cuidwJQd-zUZOEcxieMw0jT8x" data-title="ML 08: 决策树、随机森林与 Boosting" class="article-share-link"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#arrow-up-right"></use></svg>
 <span>Share</span></button>
       
       
       
-  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Decision-Trees/" rel="tag">Decision Trees</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Ensemble-Learning/" rel="tag">Ensemble Learning</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Lecture-Notes/" rel="tag">Lecture Notes</a></li></ul>
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/AdaBoost/" rel="tag">AdaBoost</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Boosting/" rel="tag">Boosting</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Decision-Trees/" rel="tag">Decision Trees</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Lecture-Notes/" rel="tag">Lecture Notes</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Random-Forest/" rel="tag">Random Forest</a></li></ul>
 
     </footer>
   </div>
@@ -332,15 +628,15 @@
       <strong class="article-nav-caption">Newer</strong>
       <div class="article-nav-title">
         
-          ML 09: PCA, Nearest Neighbors, and Metric Learning
+          ML 09: PCA、最近邻搜索、局部敏感哈希与 t-SNE
         
       </div>
     </a>
   
   
-    <a href="/notes/acg/07/" id="article-nav-older" class="article-nav-link-wrap">
+    <a href="/posts/dimension-free-theorems-in-geometry/" id="article-nav-older" class="article-nav-link-wrap">
       <strong class="article-nav-caption">Older</strong>
-      <div class="article-nav-title">ACG 07: Ray Intersection, Acceleration, and Light Transport</div>
+      <div class="article-nav-title">Dimension Free Theorems in Geometry</div>
     </a>
   
 </nav>

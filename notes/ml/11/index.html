@@ -4,23 +4,23 @@
   <meta charset="utf-8">
   
   
-  <title>ML 11: SimCLR, t-SNE, and Rotary Position Embeddings | Mars Dingdang</title>
+  <title>ML 11: 范畴论基础（一）：范畴、函子与自然变换 | Mars Dingdang</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-  <meta name="description" content="Derive the contrastive and t-SNE gradients, connect augmentation pairs to graph energy, and prove why RoPE depends explicitly on relative position.">
+  <meta name="description" content="从零构建范畴论语言：范畴公理、同构与泛性质、协变与逆变函子、自然变换与自然性交换图，含完整逐步证明与 HW8 Q1 详解。">
 <meta property="og:type" content="article">
-<meta property="og:title" content="ML 11: SimCLR, t-SNE, and Rotary Position Embeddings">
+<meta property="og:title" content="ML 11: 范畴论基础（一）：范畴、函子与自然变换">
 <meta property="og:url" content="https://mars-dingdang.github.io/notes/ml/11/index.html">
 <meta property="og:site_name" content="Mars Dingdang">
-<meta property="og:description" content="Derive the contrastive and t-SNE gradients, connect augmentation pairs to graph energy, and prove why RoPE depends explicitly on relative position.">
-<meta property="og:locale" content="en_US">
+<meta property="og:description" content="从零构建范畴论语言：范畴公理、同构与泛性质、协变与逆变函子、自然变换与自然性交换图，含完整逐步证明与 HW8 Q1 详解。">
+<meta property="og:locale">
 <meta property="og:image" content="https://mars-dingdang.github.io/images/posts/ml-11/figure.png">
-<meta property="article:published_time" content="2026-11-13T16:11:00.000Z">
-<meta property="article:modified_time" content="2026-11-14T03:09:57.908Z">
+<meta property="article:published_time" content="2026-12-22T17:11:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T17:57:22.544Z">
 <meta property="article:author" content="Mars Dingdang">
-<meta property="article:tag" content="Contrastive Learning">
+<meta property="article:tag" content="Category Theory">
+<meta property="article:tag" content="Functors">
 <meta property="article:tag" content="Lecture Notes">
-<meta property="article:tag" content="Representation Learning">
-<meta property="article:tag" content="Transformers">
+<meta property="article:tag" content="Natural Transformations">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://mars-dingdang.github.io/images/posts/ml-11/figure.png">
   
@@ -94,9 +94,9 @@
           <div class="rail-username">Mars-Dingdang</div>
           <div class="rail-tagline">Learning in public. Notes on code, systems, and building.</div>
           <div class="rail-stats">
-            <a href="/archives/"><strong>26</strong><span>Posts</span></a>
-            <a href="/tags/"><strong>47</strong><span>Tags</span></a>
-            <a href="/categories/"><strong>6</strong><span>Categories</span></a>
+            <a href="/archives/"><strong>33</strong><span>Posts</span></a>
+            <a href="/tags/"><strong>68</strong><span>Tags</span></a>
+            <a href="/categories/"><strong>7</strong><span>Categories</span></a>
           </div>
           <div class="rail-profile" aria-label="Profile details">
             <div><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#school"></use></svg>
@@ -205,7 +205,7 @@
   
   <div class="article-meta">
     <a href="/notes/ml/11/" class="article-date">
-  <time class="dt-published" datetime="2026-11-13T16:11:00.000Z" itemprop="datePublished">2026-11-14</time>
+  <time class="dt-published" datetime="2026-12-22T17:11:00.000Z" itemprop="datePublished">2026-12-23</time>
 </a>
     
   <div class="article-category">
@@ -217,159 +217,257 @@
   <div class="article-inner">
     
     
-      <header class="article-header" lang="en">
+      <header class="article-header" lang="zh">
         
   
     <h1 class="p-name article-title" itemprop="headline name">
-      ML 11: SimCLR, t-SNE, and Rotary Position Embeddings
+      ML 11: 范畴论基础（一）：范畴、函子与自然变换
     </h1>
   
 
       </header>
     
-    <div class="e-content article-entry" itemprop="articleBody" lang="en">
+    <div class="e-content article-entry" itemprop="articleBody" lang="zh">
       
-        <p>Derive the contrastive and t-SNE gradients, connect augmentation pairs to graph energy, and prove why RoPE depends explicitly on relative position.</p>
+        <p>从现代大语言模型挑战传统统计学习理论的困境出发，本讲系统引入范畴论的核心语言——范畴公理、对偶范畴、同构与泛性质、协变与逆变函子、自然变换与函子范畴，并初探 Yoneda 嵌入与“智能即定位（Intelligence is positioning）”的范畴学习视角，附完整逐步证明与 HW8 Q1 详解。</p>
 <span id="more"></span>
 
-<p><img src="/images/posts/ml-11/figure.png" alt="Two vector pairs show the original angle and the angle after position rotations"></p>
-<p><em>A two-dimensional query and key rotate at a shared frequency. Their relative angle changes by the difference of the position rotations.</em></p>
-<h2 id="SimCLR-and-positive-pair-graphs"><a href="#SimCLR-and-positive-pair-graphs" class="headerlink" title="SimCLR and positive-pair graphs"></a>SimCLR and positive-pair graphs</h2><p><em>Lecture 11, slides 3–7 and 10–15. The full-vocabulary model below follows Tan et al., Sections 3–4.</em></p>
-<p>Recall why spectral clustering uses the eigenvectors of smallest eigenvalue. For a symmetric nonnegative weight matrix <span class="math-inline">\(A\)</span> and <span class="math-inline">\(L=\operatorname{diag}(A\mathbf 1)-A\)</span>, write <span class="math-inline">\(L=V\Lambda V^\top\)</span>, with <span class="math-inline">\(\lambda_1\le\cdots\le\lambda_n\)</span>. For <span class="math-inline">\(U^\top U=I_k\)</span>, let <span class="math-inline">\(r_\ell\)</span> be the squared norm of row <span class="math-inline">\(\ell\)</span> of <span class="math-inline">\(V^\top U\)</span>. Then <span class="math-inline">\(0\le r_\ell\le1\)</span> because <span class="math-inline">\(V^\top UU^\top V\)</span> is an orthogonal projection, <span class="math-inline">\(\sum_\ell r_\ell=k\)</span> by its trace, and <span class="math-inline">\(\operatorname{tr}(U^\top LU)=\sum_\ell\lambda_\ell r_\ell\)</span>. Moving mass from any larger occupied <span class="math-inline">\(\lambda_\ell\)</span> to a smaller unsaturated one cannot increase this sum. Its minimum is <span class="math-inline">\(\sum_{\ell=1}^k\lambda_\ell\)</span>, attained by taking the corresponding eigenvectors. The row of <span class="math-inline">\(U\)</span> for object <span class="math-inline">\(i\)</span> is a <span class="math-inline">\(k\)</span>-dimensional embedding. Apply <span class="math-inline">\(k\)</span>-means to those rows and transfer the resulting labels to the original objects.</p>
-<p>Apply two independent random augmentations to each image. Each such pair consists of positive views, while the other images in the batch supply negative views. An encoder provides <span class="math-inline">\(h_i\)</span>, and a projection head provides unit embeddings <span class="math-inline">\(z_i\)</span>. For anchor <span class="math-inline">\(i\)</span> and its positive partner <span class="math-inline">\(j\)</span>, define</p>
-<div class="math-display">\[\ell_{i,j}=-\log\frac{\exp(z_i^\top z_j/\tau)}{\sum_{k\ne i}\exp(z_i^\top z_k/\tau)}.\]</div>
-<p>Write <span class="math-inline">\(s_{ik}=z_i^\top z_k\)</span> and <span class="math-inline">\(p_{ik}\)</span> for the temperature softmax. Differentiating the positive linear term and the log normalizer gives <span class="math-inline">\(\partial\ell_{i,j}/\partial s_{ik}=(p_{ik}-\mathbf1\{k=j\})/\tau\)</span>. High-similarity negative examples receive a larger repulsive derivative. The actual encoder gradient couples many pairs through shared parameters. SimCLR uses both directions of each positive pair and commonly uses the encoder’s pre-projection representation downstream.</p>
-<p>In a finite vocabulary of possible augmented views, put a symmetric edge weight on each positive pair proportional to its frequency. With embedding matrix <span class="math-inline">\(Z\)</span> and Laplacian <span class="math-inline">\(L\)</span>, expanding squared edge differences gives</p>
-<div class="math-display">\[\tfrac12\sum_{i,j}w_{ij}\|z_i-z_j\|^2=\operatorname{tr}(Z^\top LZ).\]</div>
-<p>With unit embeddings, minimizing this term is equivalent to maximizing the weighted dot products over positive edges. The InfoNCE normalizer adds a second term. For example, with ordered positive-pair probabilities <span class="math-inline">\(\pi_{ij}\)</span> and marginals <span class="math-inline">\(\pi_i=\sum_j\pi_{ij}\)</span>, the full-vocabulary loss is <span class="math-inline">\(-\tau^{-1}\sum_{ij}\pi_{ij}s_{ij}+\sum_i\pi_i\log\sum_{k\ne i}e^{s_{ik}/\tau}\)</span>. The graph energy accounts for the attraction term. Spectral equivalence for a complete contrastive objective depends on how subgraphs, kernel probabilities, and normalization are modeled. Image–text contrastive learning instead uses a bipartite positive graph.</p>
-<h3 id="From-an-RKHS-Gram-matrix-to-a-subgraph-distribution"><a href="#From-an-RKHS-Gram-matrix-to-a-subgraph-distribution" class="headerlink" title="From an RKHS Gram matrix to a subgraph distribution"></a>From an RKHS Gram matrix to a subgraph distribution</h3><p>Let <span class="math-inline">\(K_{ij}=k(z_i,z_j)=\langle\varphi(z_i),\varphi(z_j)\rangle_{\mathcal H}\)</span> for a positive semidefinite kernel <span class="math-inline">\(k\)</span>. In its RKHS one can take <span class="math-inline">\(\varphi(z)=k(z,\cdot)\)</span>, since reproducing function evaluation gives <span class="math-inline">\(\langle k(z,\cdot),k(z',\cdot)\rangle=k(z,z')\)</span>. For any coefficient vector <span class="math-inline">\(c\)</span>, <span class="math-inline">\(c^\top Kc=\|\sum_i c_i\varphi(z_i)\|_{\mathcal H}^2\ge0\)</span>. The finite Gram matrix remains computable even when <span class="math-inline">\(\mathcal H\)</span> is infinite-dimensional. The graph probability also requires nonnegative allowed edge weights. Positive semidefiniteness alone does not ensure nonnegative entries.</p>
-<p>For the Gaussian weights used here, nonnegativity is immediate. Positive semidefiniteness follows from</p>
-<div class="math-display">\[e^{-\|z-z'\|^2/(2\tau)}
-=e^{-\|z\|^2/(2\tau)}e^{-\|z'\|^2/(2\tau)}
-\sum_{r=0}^{\infty}\frac{\langle z,z'\rangle^r}{r!\tau^r}.\]</div>
-<p>Each dot-product power is the inner product of <span class="math-inline">\(r\)</span>-fold tensor powers, and scaling a feature vector by the leading exponential gives the outside factors. Directly summing these weighted tensor features proves the Gram property. SimCLR uses unit vectors, so <span class="math-inline">\(\exp(-\|z-z'\|^2/(2\tau))=\exp(-1/\tau)\exp(z^\top z'/\tau)\)</span>. The constant cancels in each ratio.</p>
-<h3 id="Deriving-InfoNCE-from-the-graph-cross-entropy"><a href="#Deriving-InfoNCE-from-the-graph-cross-entropy" class="headerlink" title="Deriving InfoNCE from the graph cross-entropy"></a>Deriving InfoNCE from the graph cross-entropy</h3><p>For each directed edge from <span class="math-inline">\(i\)</span> to <span class="math-inline">\(j\)</span>, let <span class="math-inline">\(w_{ij}\)</span> be its nonnegative score and exclude self-edges. Impose the constraint that every row selects one outgoing edge. A graph is then determined by its choices <span class="math-inline">\(j(i)\)</span>, and its unnormalized probability is <span class="math-inline">\(\prod_i w_{i,j(i)}\)</span>. Since the constraint on one row is independent of the other rows, summing this product over all graphs gives <span class="math-inline">\(\prod_i\sum_{k\ne i}w_{ik}\)</span>. The resulting probability of the graph factors into the product of its row probabilities.</p>
-<p>Take the positive-pair weights to be <span class="math-inline">\(\pi_{ij}\)</span> and the embedding weights to be <span class="math-inline">\(w_{ij}=\exp(z_i^\top z_j/\tau)\)</span>. Write <span class="math-inline">\(\pi(j\mid i)=\pi_{ij}/\sum_{k\ne i}\pi_{ik}\)</span> for every row with positive total weight. The negative log probability under the embedding distribution, averaged over the positive-pair graph, is</p>
-<div class="math-display">\[-\sum_i\sum_{j\ne i}\pi(j\mid i)
-\log\frac{\exp(z_i^\top z_j/\tau)}{\sum_{k\ne i}\exp(z_i^\top z_k/\tau)}.\]</div>
-<p>This is the sum of per-anchor InfoNCE objectives, averaged over each anchor’s positives. Weighting the rows by their anchor frequencies gives the ordered-pair objective above. The derivation requires the one-outgoing-edge constraint and these exponential weights. For a graph model that couples row choices, the partition function need not factor.</p>
-<h3 id="Recovering-the-Laplacian-term-and-the-role-of-the-partition-function"><a href="#Recovering-the-Laplacian-term-and-the-role-of-the-partition-function" class="headerlink" title="Recovering the Laplacian term and the role of the partition function"></a>Recovering the Laplacian term and the role of the partition function</h3><p>For either graph, write the full law as</p>
-<div class="math-display">\[P_B(W)=\frac{\Omega(W)\prod_{i,j\ne i}B_{ij}^{W_{ij}}}{\mathcal Z_B},
-\qquad \mathcal Z_B=\prod_i\sum_{j\ne i}B_{ij}.\]</div>
-<p>Here <span class="math-inline">\(B=\pi\)</span> produces the augmentation graph, <span class="math-inline">\(B=K\)</span> produces the embedding graph, and <span class="math-inline">\(\Omega\)</span> enforces one outgoing edge per row. Only used edges enter the product. Put <span class="math-inline">\(P_{ij}=\mathbb E_{\pi} W_{ij}=\pi(j\mid i)\)</span>, and use Gaussian <span class="math-inline">\(K_{ij}\)</span>. Taking the negative logarithm and then expectation under <span class="math-inline">\(P_\pi\)</span> gives</p>
-<div class="math-display">\[H(P_\pi,P_K)=\frac{1}{2\tau}\sum_{i,j\ne i}P_{ij}\|z_i-z_j\|^2
-+\sum_i\log\sum_{k\ne i}e^{-\|z_i-z_k\|^2/(2\tau)}.\]</div>
-<p>The distance is symmetric in the edge endpoints, hence we may replace <span class="math-inline">\(P\)</span> in the first sum by <span class="math-inline">\(A=(P+P^\top)/2\)</span>. Expanding the square gives that sum as <span class="math-inline">\(2\operatorname{tr}(Z^\top L_A Z)\)</span>, so the first term is <span class="math-inline">\(\operatorname{tr}(Z^\top L_A Z)/\tau\)</span>. For symmetric <span class="math-inline">\(P\)</span>, <span class="math-inline">\(A=P\)</span> exactly. This is Tan et al.’s regularized spectral formulation in the finite full-vocabulary setting. The log partition function still depends on <span class="math-inline">\(Z\)</span>, and ordinary Laplacian eigendecomposition minimizes only a relaxed trace objective. At collapse the trace term is zero, but every row predicts a uniform neighbor and its loss is <span class="math-inline">\(\log(n-1)\)</span>.</p>
-<h3 id="CLIP-uses-a-bipartite-candidate-graph"><a href="#CLIP-uses-a-bipartite-candidate-graph" class="headerlink" title="CLIP uses a bipartite candidate graph"></a>CLIP uses a bipartite candidate graph</h3><p><em>Lecture 11, slide 16. Tan et al., Section 5.</em></p>
-<p>Let <span class="math-inline">\(M_{ij}\)</span> count the observed pairings of image <span class="math-inline">\(i\)</span> and text <span class="math-inline">\(j\)</span>. Image anchors draw texts with probabilities <span class="math-inline">\(M_{ij}/\sum_j M_{ij}\)</span>. Text anchors use <span class="math-inline">\(M_{ij}/\sum_i M_{ij}\)</span>. Use kernel weights only between the two modalities. On each image row the kernel partition sums over all texts, and on each text row it sums over all images. The graph cross-entropy therefore splits into the two directional contrastive losses. On a batch of <span class="math-inline">\(N\)</span> paired and indexed image&#x2F;text views, averaging their <span class="math-inline">\(2N\)</span> row losses gives CLIP’s symmetric contrastive objective. A vocabulary of deduplicated objects can have unequal degrees. Uniform objects and uniform edges induce different anchor frequencies, so the finite theory needs the sampling convention stated.</p>
-<h2 id="t-SNE-preserves-a-distribution-over-neighbors"><a href="#t-SNE-preserves-a-distribution-over-neighbors" class="headerlink" title="t-SNE preserves a distribution over neighbors"></a>t-SNE preserves a distribution over neighbors</h2><p><em>Lecture 11, slides 18–25. The original objective and gradient are in van der Maaten and Hinton, Sections 2–3.</em></p>
-<p>For high-dimensional inputs use</p>
-<div class="math-display">\[p_{j\mid i}=
-\frac{e^{-\|x_i-x_j\|^2/(2\sigma_i^2)}}{\sum_{k\ne i}e^{-\|x_i-x_k\|^2/(2\sigma_i^2)}},\qquad
-p_{ij}=\frac{p_{j\mid i}+p_{i\mid j}}{2n}.\]</div>
-<p>Tune <span class="math-inline">\(\sigma_i\)</span> so that the row perplexity, <span class="math-inline">\(2\)</span> raised to its base-2 entropy, matches the desired effective neighborhood size. For low-dimensional coordinates let <span class="math-inline">\(w_{ij}=(1+\|y_i-y_j\|^2)^{-1}\)</span> and <span class="math-inline">\(q_{ij}=w_{ij}/Z\)</span>, <span class="math-inline">\(Z=\sum_{a\ne b}w_{ab}\)</span>. Self-pairs have probability zero. The heavy tail leaves room for moderate and large distances and reduces crowding in the embedding.</p>
-<p>To differentiate <span class="math-inline">\(D_{\rm KL}(P\|Q)\)</span>, omit the constant <span class="math-inline">\(\sum p_{ij}\log p_{ij}\)</span> and write the remainder as <span class="math-inline">\(\log Z-\sum p_{ij}\log w_{ij}\)</span>. For <span class="math-inline">\(j\ne i\)</span>, <span class="math-inline">\(\nabla_{y_i}\log w_{ij}=-2w_{ij}(y_i-y_j)\)</span>. Each unordered pair appears twice. The two terms therefore combine to</p>
-<div class="math-display">\[\nabla_{y_i}D_{\rm KL}(P\|Q)=4\sum_{j\ne i}(p_{ij}-q_{ij})w_{ij}(y_i-y_j).\]</div>
-<p>A pair with <span class="math-inline">\(p_{ij}&gt;q_{ij}\)</span> attracts under gradient descent. Distances between clusters and relative cluster areas can vary considerably with the initialization and perplexity.</p>
-<p>For the original SNE, the low-dimensional conditional distribution uses Gaussian weights <span class="math-inline">\(q_{j\mid i}\propto e^{-\|y_i-y_j\|^2}\)</span>, and the loss is <span class="math-inline">\(\sum_i D_{\mathrm{KL}}(p_{\cdot\mid i}\|q_{\cdot\mid i})\)</span>. In symmetric t-SNE each conditional row sums to one, so summing the displayed <span class="math-inline">\(p_{ij}\)</span> over ordered distinct pairs gives <span class="math-inline">\((n+n)/(2n)=1\)</span>. This is why the symmetric KL and its derivative use a single global normalizer.</p>
-<p>To see the geometric source of crowding, note that a radius-<span class="math-inline">\(r\)</span> ball in <span class="math-inline">\(D\)</span> dimensions has volume proportional to <span class="math-inline">\(r^D\)</span> by the Jacobian of scaling. Doubling radius multiplies local capacity by <span class="math-inline">\(2^{10}\)</span> in ten dimensions and by <span class="math-inline">\(4\)</span> in two. Uniform local density is an illustration, and the exponent describes how rapidly available space expands. At distance <span class="math-inline">\(r\)</span>, t-SNE’s unnormalized weight is asymptotic to <span class="math-inline">\(r^{-2}\)</span>, while the Gaussian weight decays as <span class="math-inline">\(e^{-r^2}\)</span>. Thus a distant pair can move much farther for a given small relative weight under the heavy-tailed kernel. At the origin <span class="math-inline">\((1+r^2)^{-1}=1-r^2+O(r^4)\)</span> has finite weight and zero slope. The distribution works for a chosen embedding dimension above two as well.</p>
-<h2 id="RoPE-is-a-representation-of-position-offsets"><a href="#RoPE-is-a-representation-of-position-offsets" class="headerlink" title="RoPE is a representation of position offsets"></a>RoPE is a representation of position offsets</h2><p><em>Lecture 11, slides 26–33. Su et al., Sections 3.2–3.4.</em></p>
-<p>Represent a real block <span class="math-inline">\((a,b)\)</span> by <span class="math-inline">\(a+ib\)</span>. Then</p>
-<div class="math-display">\[\overline{(a+ib)}(c+id)=(ac+bd)+i(ad-bc),\]</div>
-<p>so the ordinary dot product is its real part. Multiplying by <span class="math-inline">\(e^{im\theta}=\cos(m\theta)+i\sin(m\theta)\)</span> acts on real coordinates via the rotation matrix below. For complex query and key blocks <span class="math-inline">\(q,k\)</span>, their rotated Euclidean dot product is <span class="math-inline">\(\operatorname{Re}(\overline q\,k\,e^{i(n-m)\theta})\)</span> because conjugation reverses the query rotation. This derives the relative-offset form without losing the distinction between the complex product and the real score.</p>
-<p>In each two-dimensional coordinate block, apply <span class="math-inline">\(R(m\theta_j)\)</span> to query at position <span class="math-inline">\(m\)</span> and <span class="math-inline">\(R(n\theta_j)\)</span> to key at position <span class="math-inline">\(n\)</span>. Here <span class="math-inline">\(R(\alpha)\)</span> is the rotation with rows <span class="math-inline">\((\cos\alpha,-\sin\alpha)\)</span> and <span class="math-inline">\((\sin\alpha,\cos\alpha)\)</span>. Since <span class="math-inline">\(R(\alpha)^\top=R(-\alpha)\)</span> and <span class="math-inline">\(R(a)R(b)=R(a+b)\)</span>,</p>
-<div class="math-display">\[(R(m\theta_j)q)^\top R(n\theta_j)k=q^\top R((n-m)\theta_j)k.\]</div>
-<p>Thus the positional action on the dot product is a function of the relative position. The content vectors can still depend on the surrounding context. Multiple blocks use different frequencies, for example <span class="math-inline">\(\theta_j=10000^{-2j/d}\)</span>, so they encode different offset scales.</p>
-<p>In dimension <span class="math-inline">\(d\)</span> even, let <span class="math-inline">\(\mathcal R_m=\operatorname{diag}(R(m\theta_1),\dots,R(m\theta_{d/2}))\)</span> and <span class="math-inline">\(\theta_j=10000^{-2(j-1)/d}\)</span>. Matrices in different blocks act independently, so <span class="math-inline">\(\mathcal R_m^\top\mathcal R_n=\mathcal R_{n-m}\)</span>. The full score is <span class="math-inline">\(x_m^\top W_q^\top\mathcal R_{n-m}W_kx_n\)</span> and each rotation preserves norm. With <span class="math-inline">\(d=100\)</span>, the first three frequencies are <span class="math-inline">\(1\)</span>, approximately <span class="math-inline">\(0.8318\)</span>, and approximately <span class="math-inline">\(0.6918\)</span>. Large frequencies change quickly with position, and small frequencies have longer periods. An individual block wraps modulo <span class="math-inline">\(2\pi\)</span>. Multiple frequencies can still distinguish offsets after a single block wraps, and even a single irrational frequency need not repeat exactly on integer offsets.</p>
-<h2 id="Challenge"><a href="#Challenge" class="headerlink" title="Challenge"></a>Challenge</h2><p>Prove row perplexity is nondecreasing as Gaussian bandwidth grows. Under what conditions is it strictly increasing?</p>
+<p><img src="/images/posts/ml-11/figure.png" alt="函子与自然变换交换图"></p>
+<p><em>图：左侧展示协变函子 <span class="math-inline">\(F:\mathcal{C}\to\mathcal{D}\)</span> 保持态射复合 <span class="math-inline">\(F(g\circ f)=F(g)\circ F(f)\)</span>；右侧展示自然变换 <span class="math-inline">\(\alpha:F\Rightarrow G\)</span> 的自然性交换方图 <span class="math-inline">\(G(f)\circ\alpha_X = \alpha_Y\circ F(f)\)</span>。</em></p>
+<hr>
+<h2 id="1-动机：为什么机器学习需要范畴论？"><a href="#1-动机：为什么机器学习需要范畴论？" class="headerlink" title="1. 动机：为什么机器学习需要范畴论？"></a>1. 动机：为什么机器学习需要范畴论？</h2><blockquote>
+<p><strong>对应课件</strong>：Lecture 11, Slides 2–5, 19–23。</p>
+</blockquote>
+<p>传统机器学习将学习抽象为在输入集合 <span class="math-inline">\(\mathcal{X}\)</span> 与标签集合 <span class="math-inline">\(\mathcal{Y}\)</span> 之间拟合函数 <span class="math-inline">\(f:\mathcal{X}\to\mathcal{Y}\)</span>。但在 GPT-3.5 等大语言模型出现之后，传统统计学习框架暴露出两大根本裂痕：</p>
+<ol>
+<li><strong>无标签预训练为何更有效？</strong> 现代基础模型的预训练并不使用人工任务标签（属于无监督&#x2F;自监督学习），却能涌现强大的跨任务泛化。若仅仅把数据看作“集合”，集合本身内部没有任何结构，因此“学习一个集合”毫无意义，也就无从解释无监督学习为何有用。</li>
+<li><strong>No Free Lunch 定理与人类智能的悖论</strong>：若 No Free Lunch（NFL）定理对一切学习问题成立，为何人类依然能凭有限经验去攻克黎曼猜想等极端困难的问题？</li>
+</ol>
+<p>我们需要一套具备三项能力的新理论框架：<strong>语言（Language）</strong>（精确描述大模型涌现与表征现象）、<strong>边界（Boundary）</strong>（明晰新理论与传统监督学习的分界所在）以及<strong>预测力（Predictive）</strong>（预言 AI 的未来潜力与本质上限）。</p>
+<h3 id="集合学习视角与-No-Free-Lunch-定理"><a href="#集合学习视角与-No-Free-Lunch-定理" class="headerlink" title="集合学习视角与 No Free Lunch 定理"></a>集合学习视角与 No Free Lunch 定理</h3><p>为了赋予“学习两个集合间函数”以泛化含义，统计学习在集合上加入概率分布 <span class="math-inline">\(\mathcal{D}\)</span>，但随即遭遇 NFL 定理的刚性壁垒：</p>
+<blockquote>
+<p><strong>定理（No Free Lunch 定理，Slides 22）</strong>：设 <span class="math-inline">\(A\)</span> 为针对定义域 <span class="math-inline">\(\mathcal{X}\)</span> 上二分类任务（<span class="math-inline">\(0\text{--}1\)</span> 损失）的任意学习算法，样本量 <span class="math-inline">\(m &lt; |\mathcal{X}|/2\)</span>。则存在 <span class="math-inline">\(\mathcal{X}\times\{0,1\}\)</span> 上的分布 <span class="math-inline">\(\mathcal{D}\)</span>，使得：</p>
+<ol>
+<li>存在完美目标函数 <span class="math-inline">\(f:\mathcal{X}\to\{0,1\}\)</span> 满足真实误差 <span class="math-inline">\(L_{\mathcal{D}}(f)=0\)</span>；</li>
+<li>对 <span class="math-inline">\(S\sim\mathcal{D}^m\)</span>，至少以 <span class="math-inline">\(1/7\)</span> 的概率成立 <span class="math-inline">\(L_{\mathcal{D}}(A(S)) \ge 1/8\)</span>。</li>
+</ol>
+</blockquote>
+<p>因为纯集合本身无法施加结构约束，传统理论唯一能做的就是在集合间的函数上强加限制——引入假设类（hypothesis class）<span class="math-inline">\(\mathcal{H}\)</span>（如可实现&#x2F;不可知 PAC 学习）。这类假设过强且重度依赖人工标签。范畴论则给出一条完全不同的道路：<strong>不去学习孤立集合，而是直接学习对象与态射（关系）共同构成的范畴</strong>。</p>
+<hr>
+<h2 id="2-范畴、对偶范畴与同构"><a href="#2-范畴、对偶范畴与同构" class="headerlink" title="2. 范畴、对偶范畴与同构"></a>2. 范畴、对偶范畴与同构</h2><blockquote>
+<p><strong>对应课件</strong>：Lecture 11, Slides 6–9。</p>
+</blockquote>
+<h3 id="2-1-范畴的定义与公理"><a href="#2-1-范畴的定义与公理" class="headerlink" title="2.1 范畴的定义与公理"></a>2.1 范畴的定义与公理</h3><p><strong>定义（范畴，Category）</strong>：一个范畴 <span class="math-inline">\(\mathcal{C}\)</span> 由以下三项数据构成：</p>
+<ol>
+<li>对象集（或对象类）<span class="math-inline">\(\operatorname{Obj}(\mathcal{C})\)</span>，元素 <span class="math-inline">\(X\in\operatorname{Obj}(\mathcal{C})\)</span> 称为<strong>对象（object）</strong>，常简记 <span class="math-inline">\(X\in\mathcal{C}\)</span>；</li>
+<li>对任意对象 <span class="math-inline">\(X,Y\in\operatorname{Obj}(\mathcal{C})\)</span>，一个集合 <span class="math-inline">\(\operatorname{Hom}_{\mathcal{C}}(X,Y)\)</span>，其元素 <span class="math-inline">\(f\)</span> 称为从 <span class="math-inline">\(X\)</span> 到 <span class="math-inline">\(Y\)</span> 的<strong>态射（morphism）</strong>，记作 <span class="math-inline">\(f:X\to Y\)</span> 或 <span class="math-inline">\(f:Y\leftarrow X\)</span>；</li>
+<li>对任意三个对象 <span class="math-inline">\(X,Y,Z\in\operatorname{Obj}(\mathcal{C})\)</span>，<strong>复合映射（composition）</strong></li>
+</ol>
+<div class="math-display">\[\operatorname{Hom}_{\mathcal{C}}(X,Y)\times\operatorname{Hom}_{\mathcal{C}}(Y,Z)\to\operatorname{Hom}_{\mathcal{C}}(X,Z),\qquad (f,g)\mapsto g\circ f.\]</div>
+<p>上述数据必须满足两条公理：</p>
+<ul>
+<li><strong>结合律（Associativity）</strong>：对任意 <span class="math-inline">\(f:X\to Y\)</span>、<span class="math-inline">\(g:Y\to Z\)</span>、<span class="math-inline">\(h:Z\to W\)</span>，有</li>
+</ul>
+<div class="math-display">\[(h\circ g)\circ f = h\circ (g\circ f).\]</div>
+<ul>
+<li><strong>单位律（Identity）</strong>：对每个对象 <span class="math-inline">\(X\in\operatorname{Obj}(\mathcal{C})\)</span>，存在<strong>恒等态射</strong> <span class="math-inline">\(\operatorname{id}_X\in\operatorname{Hom}_{\mathcal{C}}(X,X)\)</span>，使得对一切 <span class="math-inline">\(f:X\to Y\)</span> 与 <span class="math-inline">\(g:Y\to X\)</span> 均有</li>
+</ul>
+<div class="math-display">\[f\circ\operatorname{id}_X = f,\qquad \operatorname{id}_X\circ g = g.\]</div>
+<p><strong>命题（恒等态射的唯一性）</strong>：每个对象 <span class="math-inline">\(X\)</span> 的恒等态射 <span class="math-inline">\(\operatorname{id}_X\)</span> 唯一。<br><strong>证明</strong>：若 <span class="math-inline">\(e,e'\in\operatorname{Hom}_{\mathcal{C}}(X,X)\)</span> 均满足单位律，则 <span class="math-inline">\(e = e\circ e' = e'\)</span>（第一个等号因 <span class="math-inline">\(e'\)</span> 是右单位，第二个等号因 <span class="math-inline">\(e\)</span> 是左单位）。<span class="math-inline">\(\square\)</span></p>
+<p><strong>常见具体范畴</strong>：</p>
+<ul>
+<li>集合范畴 <span class="math-inline">\(\mathrm{Set}\)</span>：对象为集合，态射为函数；</li>
+<li>群范畴 <span class="math-inline">\(\mathbf{Grp}\)</span>：对象为群，态射为群同态；</li>
+<li>向量空间范畴 <span class="math-inline">\(\mathbf{Vect}_K\)</span>：对象为域 <span class="math-inline">\(K\)</span> 上向量空间，态射为线性映射；</li>
+<li>偏序集范畴 <span class="math-inline">\(\mathbf{Poset}_P\)</span>：对象为偏序集 <span class="math-inline">\((P,\le)\)</span> 的元素，<span class="math-inline">\(x\le y\)</span> 时 <span class="math-inline">\(\operatorname{Hom}(x,y)\)</span> 含唯一态射，否则为空集；</li>
+<li>幺半群作为单对象范畴：任意幺半群 <span class="math-inline">\((M,\cdot,1)\)</span> 对应仅有一个对象 <span class="math-inline">\(*\)</span>、<span class="math-inline">\(\operatorname{Hom}(*,*)=M\)</span> 的范畴。</li>
+</ul>
+<h3 id="2-2-对偶范畴"><a href="#2-2-对偶范畴" class="headerlink" title="2.2 对偶范畴"></a>2.2 对偶范畴</h3><p><strong>定义（对偶范畴，Opposite Category）</strong>：给定范畴 <span class="math-inline">\(\mathcal{C}\)</span>，其对偶范畴 <span class="math-inline">\(\mathcal{C}^{\mathrm{op}}\)</span> 保留相同对象并将所有箭头反向：</p>
+<div class="math-display">\[\operatorname{Obj}(\mathcal{C}^{\mathrm{op}})=\operatorname{Obj}(\mathcal{C}),\qquad \operatorname{Hom}_{\mathcal{C}^{\mathrm{op}}}(X,Y)=\operatorname{Hom}_{\mathcal{C}}(Y,X),\]</div>
+<p>复合定义为 <span class="math-inline">\(g\circ^{\mathrm{op}} f \triangleq f\circ g\)</span>（不致混淆时仍简记为 <span class="math-inline">\(\circ\)</span>）。易验证 <span class="math-inline">\(\mathcal{C}^{\mathrm{op}}\)</span> 满足结合律与单位律，且 <span class="math-inline">\((\mathcal{C}^{\mathrm{op}})^{\mathrm{op}}=\mathcal{C}\)</span>。</p>
+<h3 id="2-3-同构、交换图与泛性质"><a href="#2-3-同构、交换图与泛性质" class="headerlink" title="2.3 同构、交换图与泛性质"></a>2.3 同构、交换图与泛性质</h3><p><strong>定义（同构，Isomorphism）</strong>：称态射 <span class="math-inline">\(f:X\to Y\)</span> 为同构，若存在 <span class="math-inline">\(g:Y\to X\)</span> 使得</p>
+<div class="math-display">\[f\circ g = \operatorname{id}_Y,\qquad g\circ f = \operatorname{id}_X.\]</div>
+<p>此时称 <span class="math-inline">\(X\)</span> 与 <span class="math-inline">\(Y\)</span> 同构，记作 <span class="math-inline">\(X\simeq Y\)</span>，记 <span class="math-inline">\(g=f^{-1}\)</span>。</p>
+<p><strong>命题（逆态射唯一性与等价关系）</strong>：同构 <span class="math-inline">\(f\)</span> 的逆态射唯一，且 <span class="math-inline">\(\simeq\)</span> 是对象上的等价关系。<br><strong>证明</strong>：若 <span class="math-inline">\(g,g':Y\to X\)</span> 均为 <span class="math-inline">\(f\)</span> 的逆，则</p>
+<div class="math-display">\[g = g\circ\operatorname{id}_Y = g\circ(f\circ g') = (g\circ f)\circ g' = \operatorname{id}_X\circ g' = g'.\]</div>
+<p>自反性由 <span class="math-inline">\(\operatorname{id}_X\)</span> 给出，对称性由互换 <span class="math-inline">\(f,g\)</span> 给出；若 <span class="math-inline">\(f:X\to Y\)</span> 与 <span class="math-inline">\(h:Y\to Z\)</span> 为同构，则 <span class="math-inline">\((h\circ f)^{-1}=f^{-1}\circ h^{-1}\)</span> 给出传递性。<span class="math-inline">\(\square\)</span></p>
+<p><strong>交换图（Commutative Diagram）</strong>：图中任意两点间沿不同有向路径复合得到的态射均相等，则称图交换。例如四角形 <span class="math-inline">\(g\circ f = k\circ h\)</span> 与三角形 <span class="math-inline">\(g\circ f = l\)</span>。</p>
+<p><strong>拓展补充（单态射&#x2F;满态射与始对象&#x2F;终对象）</strong>：</p>
+<ul>
+<li>左可消去的态射称为<strong>单态射（monomorphism）</strong>，右可消去的态射称为<strong>满态射（epimorphism）</strong>。</li>
+<li>若对任意 <span class="math-inline">\(X\in\mathcal{C}\)</span>，<span class="math-inline">\(\operatorname{Hom}_{\mathcal{C}}(I,X)\)</span> 恰有唯一态射，称 <span class="math-inline">\(I\)</span> 为<strong>始对象</strong>（如 <span class="math-inline">\(\mathrm{Set}\)</span> 中的 <span class="math-inline">\(\varnothing\)</span>）；若 <span class="math-inline">\(\operatorname{Hom}_{\mathcal{C}}(X,T)\)</span> 恰有唯一态射，称 <span class="math-inline">\(T\)</span> 为<strong>终对象</strong>（如 <span class="math-inline">\(\mathrm{Set}\)</span> 中的单点集 <span class="math-inline">\(\{*\}\)</span>）。</li>
+<li><strong>命题（终对象在唯一同构意义下唯一）</strong>：设 <span class="math-inline">\(T,T'\)</span> 均为终对象，则存在唯一态射 <span class="math-inline">\(f:T\to T'\)</span> 与 <span class="math-inline">\(g:T'\to T\)</span>；由于 <span class="math-inline">\(\operatorname{Hom}_{\mathcal{C}}(T,T)\)</span> 仅有唯一态射且含 <span class="math-inline">\(\operatorname{id}_T\)</span>，故必有 <span class="math-inline">\(g\circ f=\operatorname{id}_T\)</span>，同理 <span class="math-inline">\(f\circ g=\operatorname{id}_{T'}\)</span>，因此 <span class="math-inline">\(f\)</span> 为唯一同构。始对象及积 <span class="math-inline">\(A\times B\)</span>、余积 <span class="math-inline">\(A\sqcup B\)</span> 的泛性质唯一性同理可证。</li>
+</ul>
+<hr>
+<h2 id="3-函子与自然变换"><a href="#3-函子与自然变换" class="headerlink" title="3. 函子与自然变换"></a>3. 函子与自然变换</h2><blockquote>
+<p><strong>对应课件</strong>：Lecture 11, Slides 10–12。</p>
+</blockquote>
+<h3 id="3-1-协变函子与逆变函子"><a href="#3-1-协变函子与逆变函子" class="headerlink" title="3.1 协变函子与逆变函子"></a>3.1 协变函子与逆变函子</h3><p><strong>定义（函子，Functor）</strong>：设 <span class="math-inline">\(\mathcal{C},\mathcal{C}'\)</span> 为两个范畴。一个<strong>协变函子</strong> <span class="math-inline">\(F:\mathcal{C}\to\mathcal{C}'\)</span> 由对象映射 <span class="math-inline">\(F:\operatorname{Obj}(\mathcal{C})\to\operatorname{Obj}(\mathcal{C}')\)</span> 与态射映射 <span class="math-inline">\(F:\operatorname{Hom}_{\mathcal{C}}(X,Y)\to\operatorname{Hom}_{\mathcal{C}'}(F(X),F(Y))\)</span> 构成，满足：</p>
+<div class="math-display">\[F(\operatorname{id}_X)=\operatorname{id}_{F(X)},\qquad F(g\circ f)=F(g)\circ F(f).\]</div>
+<p>一个<strong>逆变函子</strong>定义为协变函子 <span class="math-inline">\(F:\mathcal{C}^{\mathrm{op}}\to\mathcal{C}'\)</span>，即把 <span class="math-inline">\(f:X\to Y\)</span> 映为反向态射 <span class="math-inline">\(F(f):F(Y)\to F(X)\)</span>，并满足</p>
+<div class="math-display">\[F(\operatorname{id}_X)=\operatorname{id}_{F(X)},\qquad F(g\circ f)=F(f)\circ F(g).\]</div>
+<p><strong>命题（函子保持同构）</strong>：若 <span class="math-inline">\(f:X\to Y\)</span> 为同构，逆为 <span class="math-inline">\(g=f^{-1}\)</span>，则对任意函子 <span class="math-inline">\(F\)</span>，<span class="math-inline">\(F(f)\)</span> 也是同构且 <span class="math-inline">\(F(f)^{-1}=F(f^{-1})\)</span>。<br><strong>证明</strong>：</p>
+<ul>
+<li>协变情形：<span class="math-inline">\(F(f)\circ F(g)=F(f\circ g)=F(\operatorname{id}_Y)=\operatorname{id}_{F(Y)}\)</span>，同理 <span class="math-inline">\(F(g)\circ F(f)=\operatorname{id}_{F(X)}\)</span>；</li>
+<li>逆变情形：<span class="math-inline">\(F(f)\circ F(g)=F(g\circ f)=F(\operatorname{id}_X)=\operatorname{id}_{F(X)}\)</span>，同理 <span class="math-inline">\(F(g)\circ F(f)=\operatorname{id}_{F(Y)}\)</span>。<span class="math-inline">\(\square\)</span></li>
+</ul>
+<h3 id="3-2-自然变换与函子范畴"><a href="#3-2-自然变换与函子范畴" class="headerlink" title="3.2 自然变换与函子范畴"></a>3.2 自然变换与函子范畴</h3><p><strong>定义（自然变换，Natural Transformation）</strong>：设 <span class="math-inline">\(F_1,F_2:\mathcal{C}\to\mathcal{C}'\)</span> 为两个协变函子。一个<strong>自然变换</strong> <span class="math-inline">\(\theta:F_1\Rightarrow F_2\)</span> 对每个对象 <span class="math-inline">\(X\in\mathcal{C}\)</span> 指定一个分量态射 <span class="math-inline">\(\theta_X:F_1(X)\to F_2(X)\)</span>，使得对任意态射 <span class="math-inline">\(f:X\to Y\)</span>，自然性方图交换：</p>
+<div class="math-display">\[\begin{array}{ccc} F_1(X) &amp; \xrightarrow{\ \theta_X\ } &amp; F_2(X) \\ \Big\downarrow\scriptstyle F_1(f) &amp; &amp; \Big\downarrow\scriptstyle F_2(f) \\ F_1(Y) &amp; \xrightarrow{\ \theta_Y\ } &amp; F_2(Y) \end{array} \qquad\Longleftrightarrow\qquad F_2(f)\circ\theta_X = \theta_Y\circ F_1(f).\]</div>
+<blockquote>
+<p><strong>注意</strong>：若 <span class="math-inline">\(F_1,F_2:\mathcal{C}^{\mathrm{op}}\to\mathcal{C}'\)</span> 为逆变函子，则 <span class="math-inline">\(F_1(f),F_2(f)\)</span> 箭头向上反转，自然性条件变为 <span class="math-inline">\(F_2(f)\circ\theta_Y = \theta_X\circ F_1(f)\)</span>。</p>
+</blockquote>
+<p><strong>直观例子（课件地铁图，Slide 12）</strong>：对象 <span class="math-inline">\(X,Y\)</span> 是真实世界中的地点，态射 <span class="math-inline">\(f:X\to Y\)</span> 是真实行程；<span class="math-inline">\(F_1,F_2\)</span> 是两种不同的地图表示（如真实地理坐标图与地铁线路拓扑图），<span class="math-inline">\(\theta_X\)</span> 是地点 <span class="math-inline">\(X\)</span> 在两种地图间的对照。自然性方图说明：“先在地图 <span class="math-inline">\(F_1\)</span> 上走 <span class="math-inline">\(F_1(f)\)</span> 再对照到地图 <span class="math-inline">\(F_2\)</span>”与“先对照起点再在地图 <span class="math-inline">\(F_2\)</span> 上走 <span class="math-inline">\(F_2(f)\)</span>”到达完全相同的终点。</p>
+<p><strong>垂直复合与函子范畴 <span class="math-inline">\(\operatorname{Fct}(\mathcal{C},\mathcal{D})\)</span></strong>：给定自然变换 <span class="math-inline">\(\alpha:F\Rightarrow G\)</span> 与 <span class="math-inline">\(\beta:G\Rightarrow H\)</span>，定义其<strong>垂直复合</strong> <span class="math-inline">\((\beta\circ\alpha)_X \triangleq \beta_X\circ\alpha_X\)</span>。对任意 <span class="math-inline">\(f:X\to Y\)</span>：</p>
+<div class="math-display">\[H(f)\circ(\beta\circ\alpha)_X = (H(f)\circ\beta_X)\circ\alpha_X = \beta_Y\circ(G(f)\circ\alpha_X) = (\beta_Y\circ\alpha_Y)\circ F(f) = (\beta\circ\alpha)_Y\circ F(f).\]</div>
+<p>因此垂直复合仍是自然变换，从而所有从 <span class="math-inline">\(\mathcal{C}\)</span> 到 <span class="math-inline">\(\mathcal{D}\)</span> 的函子（对象）与自然变换（态射）构成<strong>函子范畴</strong> <span class="math-inline">\(\operatorname{Fct}(\mathcal{C},\mathcal{D})\)</span>。</p>
+<p><strong>命题（自然同构等价刻画）</strong>：<span class="math-inline">\(\alpha:F\Rightarrow G\)</span> 是 <span class="math-inline">\(\operatorname{Fct}(\mathcal{C},\mathcal{D})\)</span> 中的同构，当且仅当每个分量 <span class="math-inline">\(\alpha_X\)</span> 都是 <span class="math-inline">\(\mathcal{D}\)</span> 中的同构。<br><strong>证明</strong>：必要性逐分量显然。充分性：令 <span class="math-inline">\(\beta_X=\alpha_X^{-1}\)</span>，在 <span class="math-inline">\(G(f)\circ\alpha_X=\alpha_Y\circ F(f)\)</span> 左乘 <span class="math-inline">\(\alpha_Y^{-1}\)</span>、右乘 <span class="math-inline">\(\alpha_X^{-1}\)</span> 即得 <span class="math-inline">\(\beta_Y\circ G(f)=F(f)\circ\beta_X\)</span>，故 <span class="math-inline">\(\beta\)</span> 是自然变换且与 <span class="math-inline">\(\alpha\)</span> 互逆。<span class="math-inline">\(\square\)</span></p>
+<hr>
+<h2 id="4-Yoneda-嵌入与-Yoneda-引理初探"><a href="#4-Yoneda-嵌入与-Yoneda-引理初探" class="headerlink" title="4. Yoneda 嵌入与 Yoneda 引理初探"></a>4. Yoneda 嵌入与 Yoneda 引理初探</h2><blockquote>
+<p><strong>对应课件</strong>：Lecture 11, Slides 13–18。</p>
+</blockquote>
+<p>定义两个核心函子范畴：</p>
+<div class="math-display">\[\widehat{\mathcal{C}} \triangleq \operatorname{Fct}(\mathcal{C}^{\mathrm{op}},\mathrm{Set}),\qquad \mathcal{C}^{\vee} \triangleq \big(\operatorname{Fct}(\mathcal{C},\mathrm{Set})\big)^{\mathrm{op}}.\]</div>
+<p>为什么必须引入 <span class="math-inline">\(\mathrm{op}\)</span>？检查态射复合方向即可一目了然：</p>
+<ol>
+<li><strong>对 <span class="math-inline">\(h_{\mathcal{C}}(X)\triangleq\operatorname{Hom}_{\mathcal{C}}(-,X)\)</span></strong>：给定 <span class="math-inline">\(f:A\to B\)</span>，我们无法把 <span class="math-inline">\(f:A\to B\)</span> 与 <span class="math-inline">\(g:A\to X\)</span> 拼成 <span class="math-inline">\(B\to X\)</span>；反过来，对 <span class="math-inline">\(g:B\to X\)</span> 做前复合 <span class="math-inline">\(g\mapsto g\circ f\)</span> 恰好得到 <span class="math-inline">\(A\to X\)</span>！故 <span class="math-inline">\(h_{\mathcal{C}}(X)\)</span> 必须是逆变函子 <span class="math-inline">\(\mathcal{C}^{\mathrm{op}}\to\mathrm{Set}\)</span>，从而 <span class="math-inline">\(h_{\mathcal{C}}:\mathcal{C}\to\widehat{\mathcal{C}}\)</span> 是协变函子。</li>
+<li><strong>对 <span class="math-inline">\(k_{\mathcal{C}}(X)\triangleq\operatorname{Hom}_{\mathcal{C}}(X,-)\)</span></strong>（课件常简记为 <span class="math-inline">\(h_{\mathcal{C}}:\mathcal{C}\to\mathcal{C}^{\vee}\)</span>）：它本身是协变函子 <span class="math-inline">\(\mathcal{C}\to\mathrm{Set}\)</span>，但当 <span class="math-inline">\(X\)</span> 沿 <span class="math-inline">\(u:X\to Y\)</span> 变化时，前复合产生反向自然变换 <span class="math-inline">\(\operatorname{Hom}_{\mathcal{C}}(Y,-)\Rightarrow\operatorname{Hom}_{\mathcal{C}}(X,-)\)</span>。将外层目标范畴取对偶 <span class="math-inline">\(\mathcal{C}^{\vee}=(\operatorname{Fct}(\mathcal{C},\mathrm{Set}))^{\mathrm{op}}\)</span> 恰好抵消这一反向，使 <span class="math-inline">\(k_{\mathcal{C}}:\mathcal{C}\to\mathcal{C}^{\vee}\)</span> 也成为协变函子。</li>
+</ol>
+<blockquote>
+<p><strong>引理（双向 Yoneda 引理，Slide 16）</strong>：对任意局部小范畴 <span class="math-inline">\(\mathcal{C}\)</span> 及对象 <span class="math-inline">\(X\in\mathcal{C}\)</span>：</p>
+<ol>
+<li>对任意预层 <span class="math-inline">\(A\in\widehat{\mathcal{C}}\)</span>，有自然同构 <span class="math-inline">\(\operatorname{Hom}_{\widehat{\mathcal{C}}}(h_{\mathcal{C}}(X),A)\simeq A(X)\)</span>；</li>
+<li>对任意 <span class="math-inline">\(B\in\mathcal{C}^{\vee}\)</span>，有自然同构 <span class="math-inline">\(\operatorname{Hom}_{\mathcal{C}^{\vee}}(B,k_{\mathcal{C}}(X))\simeq B(X)\)</span>。</li>
+</ol>
+</blockquote>
+<p>（完整逐步证明见 <strong>ML 12</strong> 与 <strong>HW8 Q3</strong>。）哲学上，这正是马克思所说的“人的本质是一切社会关系的总和”与《孟子》所说的“有诸内，必形诸外”——对象完全由其与一切对象的关系所决定。</p>
+<p><strong>非正式直观：微信距离（Slide 17）</strong>：设 4 个人为 Teacher、Friend、Boss、<span class="math-inline">\(\mathrm{VIP}(X)\)</span>，<span class="math-inline">\(X\)</span> 到每人的距离为 <span class="math-inline">\(h_{\mathcal{C}}(X)=(5,1,4,0)\)</span>，“我”到每人的微信距离为 <span class="math-inline">\(A=(2,1,6,2)\)</span>。通过中间人 <span class="math-inline">\(Y\)</span> 联系 <span class="math-inline">\(X\)</span> 的最小距离为</p>
+<div class="math-display">\[\min_{Y}\big(A(Y)+d(Y,X)\big)=\min\{2+5,\ 1+1,\ 6+4,\ 2+0\}=2=A(X),\]</div>
+<p>在 <span class="math-inline">\(Y=\text{Friend}\)</span> 处取得。这直观预示了第 12 讲的 Lawvere 度量空间富集范畴。</p>
+<p><strong>完全忠实性（Slide 18）</strong>：若函子 <span class="math-inline">\(F:\mathcal{C}\to\mathcal{C}'\)</span> 在每对对象的态射集映射 <span class="math-inline">\(\operatorname{Hom}_{\mathcal{C}}(X,Y)\to\operatorname{Hom}_{\mathcal{C}'}(F(X),F(Y))\)</span> 上均为单射，称 <span class="math-inline">\(F\)</span> <strong>忠实（faithful）</strong>；若均为双射，称 <span class="math-inline">\(F\)</span> <strong>完全忠实（fully faithful）</strong>。在 Yoneda 引理中令 <span class="math-inline">\(A=h_{\mathcal{C}}(Y)\)</span> 与 <span class="math-inline">\(B=k_{\mathcal{C}}(X)\)</span> 即得</p>
+<div class="math-display">\[\operatorname{Hom}_{\widehat{\mathcal{C}}}\big(h_{\mathcal{C}}(X),h_{\mathcal{C}}(Y)\big)\simeq h_{\mathcal{C}}(Y)(X)=\operatorname{Hom}_{\mathcal{C}}(X,Y),\]</div>
+<p>同理 <span class="math-inline">\(\operatorname{Hom}_{\mathcal{C}^{\vee}}(k_{\mathcal{C}}(X),k_{\mathcal{C}}(Y))\simeq\operatorname{Hom}_{\mathcal{C}}(X,Y)\)</span>，故两个 Yoneda 嵌入均<strong>完全忠实</strong>。</p>
+<hr>
+<h2 id="5-从集合学习到范畴学习：智能即定位"><a href="#5-从集合学习到范畴学习：智能即定位" class="headerlink" title="5. 从集合学习到范畴学习：智能即定位"></a>5. 从集合学习到范畴学习：智能即定位</h2><blockquote>
+<p><strong>对应课件</strong>：Lecture 11, Slides 24–33。</p>
+</blockquote>
+<p>如何学习一个范畴？即同时学习对象与态射：</p>
+<ul>
+<li><strong>“自然方式”</strong>：尝试直接学习 <span class="math-inline">\(X\mapsto \operatorname{Hom}_{\mathcal{C}}(X,-)\)</span>。与普通监督学习不同，这里的“标签”并非彼此孤立，而是受制于同一个范畴的复合一致性。</li>
+<li><strong>“非自然方式”与“疯狂的一步”</strong>：由完全忠实性，<span class="math-inline">\(\operatorname{Hom}_{\mathcal{C}}(X,Y)\simeq\operatorname{Hom}_{\mathcal{C}^{\vee}}(k_{\mathcal{C}}(X),k_{\mathcal{C}}(Y))\)</span>。作为 AI 科学家，我们不必精确存储无穷维的 <span class="math-inline">\(\operatorname{Hom}_{\mathcal{C}}(X,-)\)</span>，而是<strong>用特征空间中的单个点（位置）<span class="math-inline">\(p_X\)</span> 来近似编码整个关系函子</strong>，并预设关系计算函数 <span class="math-inline">\(k(\cdot,\cdot)\)</span> 使</li>
+</ul>
+<div class="math-display">\[k(p_X,p_Y) \approx \operatorname{Hom}_{\mathcal{C}}(X,Y).\]</div>
+<p>  这就是 <strong>Intelligence is positioning（智能即定位）</strong>！</p>
+<p><strong>教室座位例（Slides 29–30）</strong>：单凭姓名（Alice, Bob, Dave）无法得知谁是老师、谁是同桌；但一旦给出座位坐标——Alice 在 <span class="math-inline">\((1,1)\)</span>、Bob 在 <span class="math-inline">\((1,2)\)</span>、Dave 在 <span class="math-inline">\((2,1)\)</span>——固定规则 <span class="math-inline">\(k\)</span> 立刻算出 <span class="math-inline">\(k((1,1),(1,2))=\text{同桌}\)</span>、<span class="math-inline">\(k((1,1),(2,1))=\text{前后桌}\)</span>。<strong>位置一致且完整地编码了全体关系。</strong></p>
+<p><strong>神经网络训练轨迹与伪范畴（Slides 31–33）</strong>：用神经网络 <span class="math-inline">\(f_{W_t}\)</span> 将对象 <span class="math-inline">\(x\)</span> 映到位置 <span class="math-inline">\(p_X=f_{W_t}(x)\)</span>。每一组权重 <span class="math-inline">\(W_t\)</span> 都自动诱导出一个自洽范畴 <span class="math-inline">\(\mathcal{C}_t\)</span>，于是训练过程形成范畴演化序列：</p>
+<div class="math-display">\[\mathcal{C}_0 \to \mathcal{C}_1 \to \mathcal{C}_2 \to \cdots \to \mathcal{C}_T.\]</div>
+<p>而真实数据集提供的观测往往只是<strong>伪范畴（pseudo-category）</strong>——它可能局部自相矛盾，例如 <span class="math-inline">\(d(x_1,x_2)=1,\ d(x_1,x_3)=1,\ d(x_2,x_3)=100\)</span>（违反三角不等式）。训练神经网络的目标，正是寻找最佳的自洽诱导范畴去拟合数据的伪范畴观测。</p>
+<hr>
+<h2 id="6-作业精讲：HW8-Q1"><a href="#6-作业精讲：HW8-Q1" class="headerlink" title="6. 作业精讲：HW8 Q1"></a>6. 作业精讲：HW8 Q1</h2><p><strong>题目（HW8 Q1 — Natural Transformations）</strong>：给出一个日常生活中的非平凡自然变换 <span class="math-inline">\(\alpha:F\Rightarrow G\)</span>，其中 <span class="math-inline">\(F,G:\mathcal{C}\to\mathcal{D}\)</span> 为函子。明确指定 <span class="math-inline">\(\mathcal{C},\mathcal{D}\)</span>、函子 <span class="math-inline">\(F,G\)</span>（对象与态射上的作用）以及分量 <span class="math-inline">\(\alpha_X:F(X)\to G(X)\)</span>，证明对任意态射 <span class="math-inline">\(f:X\to Y\)</span> 均有 <span class="math-inline">\(G(f)\circ\alpha_X = \alpha_Y\circ F(f)\)</span>，并解释交换图的直观含义。</p>
 <details>
-<summary>Show solution</summary>
+<summary>展开解答</summary>
 
-<p>Write <span class="math-inline">\(\beta=1/(2\sigma_i^2)\)</span>, <span class="math-inline">\(a_j=\|x_i-x_j\|^2\)</span>, and <span class="math-inline">\(p_j=e^{-\beta a_j}/Z\)</span>. In natural units <span class="math-inline">\(H=\log Z+\beta\mathbb E_pa\)</span>. Differentiate: <span class="math-inline">\((\log Z)'=-\mathbb E_pa\)</span> and <span class="math-inline">\((\mathbb E_pa)'=-\operatorname{Var}_p(a)\)</span>. Therefore <span class="math-inline">\(dH/d\beta=-\beta\operatorname{Var}_p(a)\)</span>. Increasing <span class="math-inline">\(\sigma_i\)</span> decreases <span class="math-inline">\(\beta\)</span>, so <span class="math-inline">\(e^H\)</span> is nondecreasing. For finite positive bandwidth and at least two unequal distances the variance is positive, making the increase strict. If all distances are equal, the distribution is always uniform.</p>
+<ol>
+<li><p><strong>指定范畴 <span class="math-inline">\(\mathcal{C}\)</span> 与 <span class="math-inline">\(\mathcal{D}\)</span></strong>：<br>令 <span class="math-inline">\(\mathcal{C}=\mathbf{FinSet}\)</span>（有限集合与函数构成的范畴），<span class="math-inline">\(\mathcal{D}=\mathrm{Set}\)</span>（集合与函数构成的范畴）。</p>
+</li>
+<li><p><strong>定义函子 <span class="math-inline">\(F,G:\mathcal{C}\to\mathcal{D}\)</span> 并验证函子公理</strong>：</p>
+<ul>
+<li><strong>列表函子 <span class="math-inline">\(F\)</span></strong>：对有限集 <span class="math-inline">\(X\)</span>，令 <span class="math-inline">\(F(X)=\mathrm{List}(X)\)</span> 为 <span class="math-inline">\(X\)</span> 中元素构成的所有有限列表的集合；对函数 <span class="math-inline">\(f:X\to Y\)</span> 及列表 <span class="math-inline">\(L=[x_1,\dots,x_n]\in F(X)\)</span>，令</li>
+</ul>
+</li>
+</ol>
+<div class="math-display">\[F(f)(L) = [f(x_1),\dots,f(x_n)].\]</div>
+<ul>
+<li><strong>幂集函子 <span class="math-inline">\(G\)</span></strong>：对有限集 <span class="math-inline">\(X\)</span>，令 <span class="math-inline">\(G(X)=\mathcal{P}(X)\)</span> 为 <span class="math-inline">\(X\)</span> 的幂集；对函数 <span class="math-inline">\(f:X\to Y\)</span> 及子集 <span class="math-inline">\(S\subseteq X\)</span>，令</li>
+</ul>
+<div class="math-display">\[G(f)(S) = \{f(x):x\in S\}.\]</div>
+<p>   验证恒等律：<span class="math-inline">\(F(\operatorname{id}_X)([x_1,\dots,x_n])=[x_1,\dots,x_n]\)</span>，故 <span class="math-inline">\(F(\operatorname{id}_X)=\operatorname{id}_{F(X)}\)</span>；<span class="math-inline">\(G(\operatorname{id}_X)(S)=\{x:x\in S\}=S\)</span>，故 <span class="math-inline">\(G(\operatorname{id}_X)=\operatorname{id}_{G(X)}\)</span>。</p>
+<p>   验证复合律：对任意 <span class="math-inline">\(f:X\to Y\)</span> 与 <span class="math-inline">\(g:Y\to Z\)</span>，</p>
+<div class="math-display">\[\begin{aligned}
+   F(g\circ f)(L) &amp;= [g(f(x_1)),\dots,g(f(x_n))] = (F(g)\circ F(f))(L),\\
+   G(g\circ f)(S) &amp;= \{g(f(x)):x\in S\} = (G(g)\circ G(f))(S).
+   \end{aligned}\]</div>
+<p>   故 <span class="math-inline">\(F,G\)</span> 均为良定义的协变函子。</p>
+<ol start="3">
+<li><strong>构造自然变换 <span class="math-inline">\(\alpha:F\Rightarrow G\)</span> 并验证自然性方图</strong>：<br>对每个 <span class="math-inline">\(X\in\operatorname{Obj}(\mathcal{C})\)</span>，定义“去重并忘掉顺序”映射 <span class="math-inline">\(\alpha_X:F(X)\to G(X)\)</span> 为</li>
+</ol>
+<div class="math-display">\[\alpha_X([x_1,\dots,x_n]) = \{x_1,\dots,x_n\}.\]</div>
+<p>   对任意态射 <span class="math-inline">\(f:X\to Y\)</span> 及列表 <span class="math-inline">\(L=[x_1,\dots,x_n]\in F(X)\)</span>：</p>
+<div class="math-display">\[\begin{aligned}
+   (G(f)\circ\alpha_X)(L) &amp;= G(f)(\{x_1,\dots,x_n\}) = \{f(x_1),\dots,f(x_n)\},\\
+   (\alpha_Y\circ F(f))(L) &amp;= \alpha_Y([f(x_1),\dots,f(x_n)]) = \{f(x_1),\dots,f(x_n)\}.
+   \end{aligned}\]</div>
+<p>   因此 <span class="math-inline">\(G(f)\circ\alpha_X = \alpha_Y\circ F(f)\)</span> 恒成立，自然性交换方图成立，故 <span class="math-inline">\(\alpha:F\Rightarrow G\)</span> 为自然变换。</p>
+<ol start="4">
+<li><strong>日常生活直观</strong>：<br>设 <span class="math-inline">\(X\)</span> 为歌曲集合，<span class="math-inline">\(Y\)</span> 为歌手集合，<span class="math-inline">\(f:X\to Y\)</span> 将每首歌映射到演唱它的歌手，<span class="math-inline">\(L\in F(X)\)</span> 是一份允许单曲重复的播放歌单。自然性方图说明：<strong>先把歌单去重再查出对应歌手集合，与先把歌单中每首歌都替换成歌手列表再对歌手列表去重，得到的歌手集合永远完全一致</strong>。</li>
+</ol>
 </details>
 
-<p><strong>Second challenge.</strong> Suppose a single RoPE block uses angle <span class="math-inline">\(\theta\)</span> with <span class="math-inline">\(\theta/2\pi\)</span> irrational. Can two integer offsets give exactly the same rotation? Can their rotations be arbitrarily close?</p>
-<details>
-<summary>Show solution to the second challenge</summary>
-
-<p>Equality would require <span class="math-inline">\((m-n)\theta\in2\pi\mathbb Z\)</span>, which is impossible for different integer offsets. For closeness, divide the circle into <span class="math-inline">\(N\)</span> intervals and place the <span class="math-inline">\(N+1\)</span> angles <span class="math-inline">\(0,\theta,\ldots,N\theta\)</span> into them modulo <span class="math-inline">\(2\pi\)</span>. Two fall into the same interval, so the nonzero difference has angular distance at most <span class="math-inline">\(2\pi/N\)</span> from zero. Exact injectivity therefore gives no uniform numerical separation over unbounded positions.</p>
-</details>
-
-<h2 id="Research-challenge-—-the-large-negative-limit-of-contrastive-learning"><a href="#Research-challenge-—-the-large-negative-limit-of-contrastive-learning" class="headerlink" title="Research challenge — the large-negative limit of contrastive learning"></a>Research challenge — the large-negative limit of contrastive learning</h2><p>In Wang and Isola’s Theorem 1, embeddings lie on the unit sphere. In this exercise the encoder and temperature <span class="math-inline">\(\tau&gt;0\)</span> are fixed. Draw <span class="math-inline">\((X,Y)\)</span> from a positive-pair distribution with common marginal <span class="math-inline">\(\mu\)</span>, and draw <span class="math-inline">\(X_1^-,\ldots,X_M^-\)</span> independently from <span class="math-inline">\(\mu\)</span>, independent of the pair. Let <span class="math-inline">\(s(x,y)=f(x)^\top f(y)/\tau\)</span>. Prove that</p>
-<div class="math-display">\[\lim_{M\to\infty}\left[
-\mathbb E\left(-s(X,Y)+\log\left(e^{s(X,Y)}+
-\sum_{j=1}^M e^{s(X,X_j^-)}\right)\right)-\log M
-\right]
-=-\mathbb E s(X,Y)+\mathbb E_X\log\mathbb E_{Z\sim\mu} e^{s(X,Z)}.\]</div>
-<p>Give a direct <span class="math-inline">\(O(M^{-1/2})\)</span> bound at fixed <span class="math-inline">\(\tau\)</span> and rewrite the two limiting terms using squared distances. Why does the second term contain an expectation of a logarithm?</p>
-<details>
-<summary>Show research challenge solution</summary>
-
-<p>Condition on <span class="math-inline">\(X,Y\)</span> and write <span class="math-inline">\(Y_j=e^{s(X,X_j^-)}\)</span>, <span class="math-inline">\(m(X)=\mathbb E[Y_j\mid X]\)</span>. All these random variables lie in <span class="math-inline">\([a,b]\)</span> where <span class="math-inline">\(a=e^{-1/\tau}\)</span> and <span class="math-inline">\(b=e^{1/\tau}\)</span>. The normalized sum <span class="math-inline">\(Q_M=M^{-1}\sum_jY_j+e^{s(X,Y)}/M\)</span> is at least <span class="math-inline">\(a\)</span>, as is <span class="math-inline">\(m(X)\)</span>. The derivative of <span class="math-inline">\(\log\)</span> is bounded by <span class="math-inline">\(1/a\)</span> on this interval. Independence gives</p>
-<div class="math-display">\[\mathbb E\left|\frac1M\sum_jY_j-m(X)\right|
-\le\sqrt{\mathbb E\operatorname{Var}\!\left(M^{-1}\sum_jY_j\mid X\right)}
-\le\frac{b-a}{2\sqrt M}.\]</div>
-<p>The variance bound uses that the squared deviation from the midpoint of <span class="math-inline">\([a,b]\)</span> is at most <span class="math-inline">\((b-a)^2/4\)</span>, and variance minimizes mean squared deviation from a constant. Therefore</p>
-<div class="math-display">\[\left|\mathbb E\log Q_M-\mathbb E\log m(X)\right|
-\le a^{-1}\left(\frac{b-a}{2\sqrt M}+\frac bM\right).\]</div>
-<p>The positive-pair term is independent of <span class="math-inline">\(M\)</span>. This proves convergence and its rate. For unit embeddings <span class="math-inline">\(s=1/\tau-\|f(x)-f(y)\|^2/(2\tau)\)</span>. The constants cancel, leaving</p>
-<div class="math-display">\[\frac{\mathbb E\|f(X)-f(Y)\|^2}{2\tau}
-+\mathbb E_X\log\mathbb E_Z e^{-\|f(X)-f(Z)\|^2/(2\tau)}.\]</div>
-<p>The negative sample average converges for each anchor first. Jensen’s inequality gives <span class="math-inline">\(\mathbb E_X\log m(X)\le\log\mathbb E_X m(X)\)</span>, with equality precisely when <span class="math-inline">\(m(X)\)</span> is almost surely constant. A pooled negative average inside a single logarithm therefore changes the objective in general.</p>
-</details>
-
-<p>Source of the challenge: Wang and Isola, <em>Understanding Contrastive Representation Learning through Alignment and Uniformity on the Hypersphere</em>, Theorem 1 and Appendix A.1. <a target="_blank" rel="noopener" href="https://proceedings.mlr.press/v119/wang20k/wang20k.pdf#page=6">Original paper</a></p>
-<h2 id="Sources"><a href="#Sources" class="headerlink" title="Sources"></a>Sources</h2><table>
+<hr>
+<h2 id="7-常见解题技巧与易错点"><a href="#7-常见解题技巧与易错点" class="headerlink" title="7. 常见解题技巧与易错点"></a>7. 常见解题技巧与易错点</h2><ol>
+<li><strong>自然变换构造题的四步标准流程</strong>：明确范畴 <span class="math-inline">\(\mathcal{C},\mathcal{D}\)</span> <span class="math-inline">\(\to\)</span> 写出 <span class="math-inline">\(F,G\)</span> 在对象与态射上的定义并验证恒等律与复合律 <span class="math-inline">\(\to\)</span> 给出分量 <span class="math-inline">\(\alpha_X\)</span> <span class="math-inline">\(\to\)</span> 对任意 <span class="math-inline">\(f:X\to Y\)</span> 逐元素证明 <span class="math-inline">\(G(f)\circ\alpha_X=\alpha_Y\circ F(f)\)</span>。</li>
+<li><strong>协变与逆变复合顺序易错</strong>：逆变函子反转复合 <span class="math-inline">\(F(g\circ f)=F(f)\circ F(g)\)</span>，且逆变自然性方图为 <span class="math-inline">\(F_2(f)\circ\theta_Y=\theta_X\circ F_1(f)\)</span>，画图先标起止点最稳妥。</li>
+<li><strong>同构不等于集合双射</strong>：在一般范畴（如拓扑空间或偏序集）中，双射态射未必有态射逆，必须严格检验双向逆条件 <span class="math-inline">\(f\circ g=\operatorname{id}_Y\)</span> 与 <span class="math-inline">\(g\circ f=\operatorname{id}_X\)</span>。</li>
+<li><strong><span class="math-inline">\(\operatorname{Hom}_{\mathcal{C}}(-,X)\)</span> 与 <span class="math-inline">\(\operatorname{Hom}_{\mathcal{C}}(X,-)\)</span> 记忆口诀</strong>：空位在前是逆变（前复合反转），空位在后是协变（后复合保向）。</li>
+</ol>
+<hr>
+<h2 id="8-本讲核心公式速查"><a href="#8-本讲核心公式速查" class="headerlink" title="8. 本讲核心公式速查"></a>8. 本讲核心公式速查</h2><table>
 <thead>
 <tr>
-<th>Derivation</th>
-<th>Lecture 11 slides</th>
-<th>Supplement</th>
+<th align="left">概念 &#x2F; 结论</th>
+<th align="left">核心公式 &#x2F; 刻画</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Graph Laplacian relaxation and embedding</td>
-<td>3</td>
-<td><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2303.15103">Tan et al., Definition 3.6</a></td>
+<td align="left">范畴公理</td>
+<td align="left"><span class="math-inline">\((h\circ g)\circ f = h\circ(g\circ f)\)</span>；<span class="math-inline">\(f\circ\operatorname{id}_X = f = \operatorname{id}_Y\circ f\)</span></td>
 </tr>
 <tr>
-<td>RKHS, subgraph partition functions, InfoNCE, and repulsion</td>
-<td>4–7, 10–15</td>
-<td><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2303.15103">Tan et al., Lemmas 3.3–3.5 and Theorem 4.1</a></td>
+<td align="left">对偶范畴 <span class="math-inline">\(\mathcal{C}^{\mathrm{op}}\)</span></td>
+<td align="left"><span class="math-inline">\(\operatorname{Hom}_{\mathcal{C}^{\mathrm{op}}}(X,Y)=\operatorname{Hom}_{\mathcal{C}}(Y,X)\)</span>；<span class="math-inline">\(g\circ^{\mathrm{op}} f = f\circ g\)</span></td>
 </tr>
 <tr>
-<td>Bipartite contrastive objective</td>
-<td>16</td>
-<td><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2303.15103">Tan et al., Theorem 5.2</a></td>
+<td align="left">同构 <span class="math-inline">\(X\simeq Y\)</span></td>
+<td align="left"><span class="math-inline">\(\exists g:Y\to X\)</span> 使 <span class="math-inline">\(f\circ g=\operatorname{id}_Y,\ g\circ f=\operatorname{id}_X\)</span>（逆唯一）</td>
 </tr>
 <tr>
-<td>Perplexity, crowding, and symmetric KL gradient</td>
-<td>18–25</td>
-<td><a target="_blank" rel="noopener" href="https://jmlr.org/papers/v9/vandermaaten08a.html">van der Maaten and Hinton, Sections 2–3</a></td>
+<td align="left">协变 &#x2F; 逆变函子</td>
+<td align="left">协变 <span class="math-inline">\(F(g\circ f)=F(g)\circ F(f)\)</span>；逆变 <span class="math-inline">\(F(g\circ f)=F(f)\circ F(g)\)</span></td>
 </tr>
 <tr>
-<td>Complex rotations and relative offsets</td>
-<td>26–33</td>
-<td><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2104.09864">Su et al., Sections 3.2–3.4</a></td>
+<td align="left">自然变换 <span class="math-inline">\(\alpha:F\Rightarrow G\)</span></td>
+<td align="left"><span class="math-inline">\(\forall f:X\to Y,\ G(f)\circ\alpha_X = \alpha_Y\circ F(f)\)</span></td>
 </tr>
 <tr>
-<td>Large-negative asymptotics</td>
-<td>Paper exercise</td>
-<td><a target="_blank" rel="noopener" href="https://proceedings.mlr.press/v119/wang20k/wang20k.pdf">Wang and Isola, Theorem 1 and Appendix A.1</a></td>
+<td align="left">垂直复合</td>
+<td align="left"><span class="math-inline">\((\beta\circ\alpha)_X = \beta_X\circ\alpha_X\)</span></td>
+</tr>
+<tr>
+<td align="left">预层 &#x2F; 余预层对偶范畴</td>
+<td align="left"><span class="math-inline">\(\widehat{\mathcal{C}}=\operatorname{Fct}(\mathcal{C}^{\mathrm{op}},\mathrm{Set})\)</span>；<span class="math-inline">\(\mathcal{C}^{\vee}=(\operatorname{Fct}(\mathcal{C},\mathrm{Set}))^{\mathrm{op}}\)</span></td>
+</tr>
+<tr>
+<td align="left">双向 Yoneda 引理</td>
+<td align="left"><span class="math-inline">\(\operatorname{Hom}_{\widehat{\mathcal{C}}}(h_{\mathcal{C}}(X),A)\simeq A(X)\)</span>；<span class="math-inline">\(\operatorname{Hom}_{\mathcal{C}^{\vee}}(B,k_{\mathcal{C}}(X))\simeq B(X)\)</span></td>
+</tr>
+<tr>
+<td align="left">完全忠实性</td>
+<td align="left"><span class="math-inline">\(\operatorname{Hom}_{\widehat{\mathcal{C}}}(h_{\mathcal{C}}(X),h_{\mathcal{C}}(Y))\simeq\operatorname{Hom}_{\mathcal{C}}(X,Y)\)</span></td>
+</tr>
+<tr>
+<td align="left">智能即定位</td>
+<td align="left"><span class="math-inline">\(p_X=f_{W_t}(x)\approx\operatorname{Hom}_{\mathcal{C}}(X,-)\)</span>；<span class="math-inline">\(k(p_X,p_Y)\approx\operatorname{Hom}_{\mathcal{C}}(X,Y)\)</span></td>
 </tr>
 </tbody></table>
-<p>Yang Yuan, <em>Machine Learning</em>, Lecture 11, slides 3–16 (SimCLR and CLIP), 18–25 (SNE and t-SNE), and 26–33 (RoPE). <a target="_blank" rel="noopener" href="https://proceedings.mlr.press/v119/chen20j.html">SimCLR, Section 2</a>, <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2303.15103">Tan et al., Lemmas 3.3–3.5 and Theorems 4.1 and 5.2</a>, <a target="_blank" rel="noopener" href="https://jmlr.org/papers/v9/vandermaaten08a.html">t-SNE, Sections 2–3</a>, and <a target="_blank" rel="noopener" href="https://arxiv.org/abs/2104.09864">RoFormer, Sections 3.2–3.4</a>.</p>
-<p><a href="/notes/ml/10/">Previous lecture</a> · <a href="/notes/">Course notes</a> · <a href="/notes/ml/12/">Next lecture</a></p>
 
       
     </div>
     <footer class="article-footer">
-      <button type="button" data-url="https://mars-dingdang.github.io/notes/ml/11/" data-id="cuidb4Ky2GCm058sm3K-dwkA5" data-title="ML 11: SimCLR, t-SNE, and Rotary Position Embeddings" class="article-share-link"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#arrow-up-right"></use></svg>
+      <button type="button" data-url="https://mars-dingdang.github.io/notes/ml/11/" data-id="cuid-tN7Aih66M5ogwNWEgNTa" data-title="ML 11: 范畴论基础（一）：范畴、函子与自然变换" class="article-share-link"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#arrow-up-right"></use></svg>
 <span>Share</span></button>
       
       
       
-  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Contrastive-Learning/" rel="tag">Contrastive Learning</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Lecture-Notes/" rel="tag">Lecture Notes</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Representation-Learning/" rel="tag">Representation Learning</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Transformers/" rel="tag">Transformers</a></li></ul>
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Category-Theory/" rel="tag">Category Theory</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Functors/" rel="tag">Functors</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Lecture-Notes/" rel="tag">Lecture Notes</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Natural-Transformations/" rel="tag">Natural Transformations</a></li></ul>
 
     </footer>
   </div>
@@ -381,7 +479,7 @@ p_{ij}=\frac{p_{j\mid i}+p_{i\mid j}}{2n}.\]</div>
       <strong class="article-nav-caption">Newer</strong>
       <div class="article-nav-title">
         
-          ML 12: Robust Learning and Randomized Smoothing
+          ML 12: 范畴论基础（二）：预层、Yoneda 引理与泛化视角
         
       </div>
     </a>
@@ -389,7 +487,7 @@ p_{ij}=\frac{p_{j\mid i}+p_{i\mid j}}{2n}.\]</div>
   
     <a href="/notes/ml/10/" id="article-nav-older" class="article-nav-link-wrap">
       <strong class="article-nav-caption">Older</strong>
-      <div class="article-nav-title">ML 10: K-means and Spectral Clustering</div>
+      <div class="article-nav-title">ML 10: K-Means 与谱聚类 (Spectral Clustering)</div>
     </a>
   
 </nav>

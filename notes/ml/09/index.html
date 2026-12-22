@@ -4,23 +4,24 @@
   <meta charset="utf-8">
   
   
-  <title>ML 09: PCA, Nearest Neighbors, and Metric Learning | Mars Dingdang</title>
+  <title>ML 09: PCA、最近邻搜索、局部敏感哈希与 t-SNE | Mars Dingdang</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-  <meta name="description" content="Prove the equivalence of PCA’s variance and reconstruction objectives, derive locality-sensitive hashing guarantees, and learn distances from labels.">
+  <meta name="description" content="系统梳理 PCA 幂法、最近邻与维度灾难、局部敏感哈希（LSH &#x2F; MinHash &#x2F; SimHash &#x2F; FlyHash）放大机制与 t-SNE 梯度推导，含 HW7 Q1-Q2 详解与解题技巧。">
 <meta property="og:type" content="article">
-<meta property="og:title" content="ML 09: PCA, Nearest Neighbors, and Metric Learning">
+<meta property="og:title" content="ML 09: PCA、最近邻搜索、局部敏感哈希与 t-SNE">
 <meta property="og:url" content="https://mars-dingdang.github.io/notes/ml/09/index.html">
 <meta property="og:site_name" content="Mars Dingdang">
-<meta property="og:description" content="Prove the equivalence of PCA’s variance and reconstruction objectives, derive locality-sensitive hashing guarantees, and learn distances from labels.">
-<meta property="og:locale" content="en_US">
+<meta property="og:description" content="系统梳理 PCA 幂法、最近邻与维度灾难、局部敏感哈希（LSH &#x2F; MinHash &#x2F; SimHash &#x2F; FlyHash）放大机制与 t-SNE 梯度推导，含 HW7 Q1-Q2 详解与解题技巧。">
+<meta property="og:locale">
 <meta property="og:image" content="https://mars-dingdang.github.io/images/posts/ml-09/figure.png">
-<meta property="article:published_time" content="2026-11-13T16:09:00.000Z">
-<meta property="article:modified_time" content="2026-11-14T03:15:15.310Z">
+<meta property="article:published_time" content="2026-12-22T17:09:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T18:09:17.692Z">
 <meta property="article:author" content="Mars Dingdang">
+<meta property="article:tag" content="LSH">
 <meta property="article:tag" content="Lecture Notes">
-<meta property="article:tag" content="Metric Learning">
 <meta property="article:tag" content="Nearest Neighbors">
 <meta property="article:tag" content="PCA">
+<meta property="article:tag" content="t-SNE">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://mars-dingdang.github.io/images/posts/ml-09/figure.png">
   
@@ -94,9 +95,9 @@
           <div class="rail-username">Mars-Dingdang</div>
           <div class="rail-tagline">Learning in public. Notes on code, systems, and building.</div>
           <div class="rail-stats">
-            <a href="/archives/"><strong>26</strong><span>Posts</span></a>
-            <a href="/tags/"><strong>47</strong><span>Tags</span></a>
-            <a href="/categories/"><strong>6</strong><span>Categories</span></a>
+            <a href="/archives/"><strong>33</strong><span>Posts</span></a>
+            <a href="/tags/"><strong>68</strong><span>Tags</span></a>
+            <a href="/categories/"><strong>7</strong><span>Categories</span></a>
           </div>
           <div class="rail-profile" aria-label="Profile details">
             <div><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#school"></use></svg>
@@ -205,7 +206,7 @@
   
   <div class="article-meta">
     <a href="/notes/ml/09/" class="article-date">
-  <time class="dt-published" datetime="2026-11-13T16:09:00.000Z" itemprop="datePublished">2026-11-14</time>
+  <time class="dt-published" datetime="2026-12-22T17:09:00.000Z" itemprop="datePublished">2026-12-23</time>
 </a>
     
   <div class="article-category">
@@ -217,90 +218,299 @@
   <div class="article-inner">
     
     
-      <header class="article-header" lang="en">
+      <header class="article-header" lang="zh">
         
   
     <h1 class="p-name article-title" itemprop="headline name">
-      ML 09: PCA, Nearest Neighbors, and Metric Learning
+      ML 09: PCA、最近邻搜索、局部敏感哈希与 t-SNE
     </h1>
   
 
       </header>
     
-    <div class="e-content article-entry" itemprop="articleBody" lang="en">
+    <div class="e-content article-entry" itemprop="articleBody" lang="zh">
       
-        <p>Prove the equivalence of PCA’s variance and reconstruction objectives, derive locality-sensitive hashing guarantees, and learn distances from labels.</p>
+        <p>本讲进入无监督学习与高维几何结构分析，完整涵盖主成分分析（PCA）及其幂法求解、最近邻（k-NN）分类与维度灾难、局部敏感哈希（LSH）AND–OR 放大定理与常见构造（Hamming、l2 高斯投影、l1 柯西投影、MinHash、SimHash 与果蝇哈希 FlyHash）、度量学习以及 SNE 与 t-SNE 梯度推导，并附 HW7 Q1–Q2 完整解答。</p>
 <span id="more"></span>
 
-<p><img src="/images/posts/ml-09/figure.png" alt="Centered points projected orthogonally onto their first principal component"></p>
-<p><em>Each thin segment represents a reconstruction residual. Squaring and averaging its length gives the reconstruction loss of the chosen direction.</em></p>
-<h2 id="PCA-and-orthogonal-reconstruction"><a href="#PCA-and-orthogonal-reconstruction" class="headerlink" title="PCA and orthogonal reconstruction"></a>PCA and orthogonal reconstruction</h2><p>Center the columns of <span class="math-inline">\(X=[x_1,\ldots,x_n]\in\mathbb R^{d\times n}\)</span> and form <span class="math-inline">\(C=XX^\top/n\)</span>. A unit vector <span class="math-inline">\(v\)</span> maximizes retained variance <span class="math-inline">\(v^\top Cv\)</span> exactly when it minimizes the mean squared reconstruction error. By orthogonality,</p>
-<div class="math-display">\[n^{-1}\sum_i\|x_i-vv^\top x_i\|^2=\operatorname{tr}(C)-v^\top Cv.\]</div>
-<p>Writing <span class="math-inline">\(v=\sum_j a_j u_j\)</span> in the eigenbasis gives <span class="math-inline">\(v^\top Cv=\sum_j\lambda_j a_j^2\)</span> with <span class="math-inline">\(\sum_j a_j^2=1\)</span>. The maximum is the largest eigenvalue. More generally, for <span class="math-inline">\(k\)</span> orthonormal columns <span class="math-inline">\(V\)</span>, the retained variance is <span class="math-inline">\(\sum_j\lambda_j\|V^\top u_j\|^2\)</span>. Each weight is in <span class="math-inline">\([0,1]\)</span> and their sum is <span class="math-inline">\(k\)</span>, so the largest <span class="math-inline">\(k\)</span> eigenvalues give the best possible total. The omitted eigenvalues sum to the minimum residual.</p>
-<p>For <span class="math-inline">\(\lambda_1&gt;\lambda_2\)</span> and initial <span class="math-inline">\(v_0\)</span> with nonzero first eigencoordinate, the normalized power iteration gives a vector parallel to <span class="math-inline">\(C^tv_0\)</span>. Each eigencoordinate relative to the first is multiplied by <span class="math-inline">\((\lambda_j/\lambda_1)^t\)</span>, establishing convergence to the leading eigendirection. Orthogonal projection away from an exactly known leading eigenvector preserves the other eigendirections, which permits orthogonal deflation. Scaling features changes the covariance geometry, so the units of the data affect the principal directions.</p>
-<p>More quantitatively, write <span class="math-inline">\(v_0=\sum_j a_j u_j\)</span> with <span class="math-inline">\(a_1\ne0\)</span>. The tangent of the angle from <span class="math-inline">\(u_1\)</span> to the <span class="math-inline">\(t\)</span>th iterate, ignoring its sign, is at most <span class="math-inline">\((\lambda_2/\lambda_1)^t\sqrt{\sum_{j\ge2}a_j^2}/|a_1|\)</span>. This follows by taking the ratio between the perpendicular component and the <span class="math-inline">\(u_1\)</span> projection of <span class="math-inline">\(C^tv_0\)</span>. If <span class="math-inline">\(a_1=0\)</span> and <span class="math-inline">\(a_2\ne0\)</span>, the iteration remains in <span class="math-inline">\(u_1^\perp\)</span> and can converge to <span class="math-inline">\(u_2\)</span> when <span class="math-inline">\(\lambda_2\)</span> is the simple largest eigenvalue in that subspace. With a repeated top eigenvalue it converges to the direction of the initial projection onto the whole top eigenspace, assuming that projection is nonzero.</p>
-<p>Slides 12–23 illustrate compression using <span class="math-inline">\(12\times12\)</span> image patches. Treat each patch as a vector in <span class="math-inline">\(\mathbb R^{144}\)</span>, subtract the mean patch, and keep coefficients along the chosen <span class="math-inline">\(k\)</span> principal directions. At reconstruction, multiply the coefficients by the basis and add back the mean. The relative squared reconstruction error is <span class="math-inline">\(\sum_{j&gt;k}\lambda_j/\sum_j\lambda_j\)</span>, provided total centered variance is positive. The displayed PCA basis resembles several low-frequency cosine patterns, whereas a DCT basis is fixed before seeing the image. Gaussian Johnson–Lindenstrauss projection, discussed in <a href="/notes/ml/06/">Lecture 6</a>, instead preserves a finite set’s pairwise distances with high probability at dimension <span class="math-inline">\(O(\varepsilon^{-2}\log n)\)</span>.</p>
-<h2 id="From-neighbor-search-to-locality-sensitive-hashing"><a href="#From-neighbor-search-to-locality-sensitive-hashing" class="headerlink" title="From neighbor search to locality-sensitive hashing"></a>From neighbor search to locality-sensitive hashing</h2><p>The <span class="math-inline">\(k\)</span> nearest labeled examples vote in a kNN classifier. Search is the separate problem of finding candidates quickly. In the <span class="math-inline">\((R,cR)\)</span> decision version, if there is an item within <span class="math-inline">\(R\)</span> of a query, an item within <span class="math-inline">\(cR\)</span> qualifies. Every returned candidate can be checked using its actual distance.</p>
-<p>The slide sequences on Iris data (26–45) and overlapping Gaussian classes (46–68) vary <span class="math-inline">\(k\)</span> while holding the training sample fixed. With a small neighborhood, a single unusual point can create a separate decision region. A larger neighborhood stabilizes the votes in these examples, but it can also erase a small genuine cluster. A simple model explains the variance side: if the <span class="math-inline">\(k\)</span> selected labels were conditionally independent Bernoulli draws with common probability <span class="math-inline">\(p\)</span>, their class proportion would have variance <span class="math-inline">\(p(1-p)/k\)</span>. The common-<span class="math-inline">\(p\)</span> approximation gets worse as the neighborhood crosses regions where the true class probabilities differ.</p>
-<p>Exact nearest-neighbor search answers an exact radius query by one distance comparison. In the other direction, suppose positive nearest distance <span class="math-inline">\(r_\star\)</span> is bracketed by known positive scales. Query independent approximate radius structures at a geometric sequence with ratio <span class="math-inline">\(1+\zeta&gt;1\)</span> and return the smallest-distance verified answer. The first tested radius <span class="math-inline">\(R\)</span> with <span class="math-inline">\(R\ge r_\star\)</span> is at most <span class="math-inline">\((1+\zeta)r_\star\)</span>, so successful analysis at that radius yields a <span class="math-inline">\(c(1+\zeta)\)</span> approximation. An earlier valid return after testing increasing radii has the same guarantee. An exact point lookup handles distance zero. The radius search in slide 72 uses doubling, which gives a factor <span class="math-inline">\(2c\)</span>. Repetition over independently drawn structures reduces the per-query failure probability geometrically.</p>
-<p>An <span class="math-inline">\((R,cR,p_1,p_2)\)</span>-sensitive hash family offers collision probability at least <span class="math-inline">\(p_1\)</span> for near points and at most <span class="math-inline">\(p_2&lt;p_1\)</span> for far points. For Hamming distance, a uniformly chosen coordinate agrees with probability <span class="math-inline">\(1-d_H(x,y)/d\)</span>. Concatenate <span class="math-inline">\(k\)</span> independent hashes so the near and far collision probabilities become at least <span class="math-inline">\(p_1^k\)</span> and at most <span class="math-inline">\(p_2^k\)</span>. Then use <span class="math-inline">\(L\)</span> independent tables. A fixed near point is missed with probability at most <span class="math-inline">\((1-p_1^k)^L\le e^{-Lp_1^k}\)</span>.</p>
-<p>The tables store <span class="math-inline">\(O(nL)\)</span> point references. The success proof combines the probability of seeing a distinguished near neighbor with a budget on how many far collisions the query can examine.</p>
-<h2 id="Learning-a-useful-metric"><a href="#Learning-a-useful-metric" class="headerlink" title="Learning a useful metric"></a>Learning a useful metric</h2><p>A linear representation <span class="math-inline">\(Ax\)</span> gives squared distance <span class="math-inline">\((x_i-x_j)^\top A^\top A(x_i-x_j)\)</span>. Neighborhood Components Analysis (NCA) replaces a hard neighbor choice by</p>
-<div class="math-display">\[p_{ij}=\frac{e^{-\|A(x_i-x_j)\|^2}}{\sum_{k\ne i}e^{-\|A(x_i-x_k)\|^2}},\quad j\ne i,\qquad p_{ii}=0.\]</div>
-<p>The expected number of correct leave-one-out predictions is <span class="math-inline">\(\sum_i\sum_{j:y_j=y_i}p_{ij}\)</span>. Excluding self-neighbors ensures that training fits relationships between distinct examples. Another approach uses a triplet objective to prefer a positive neighbor over a negative one by a margin. Under a matrix metric <span class="math-inline">\(M\succeq0\)</span>, a fixed triplet yields the hinge of an affine function of <span class="math-inline">\(M\)</span>, hence a convex penalty in that variable.</p>
-<h3 id="Euclidean-locality-sensitive-hashing"><a href="#Euclidean-locality-sensitive-hashing" class="headerlink" title="Euclidean locality-sensitive hashing"></a>Euclidean locality-sensitive hashing</h3><p>For the <span class="math-inline">\(p\)</span>-stable construction at <span class="math-inline">\(p=2\)</span>, let <span class="math-inline">\(a\sim N(0,I_d)\)</span> and <span class="math-inline">\(b\)</span> be uniform on <span class="math-inline">\([0,w)\)</span>, independently, and hash <span class="math-inline">\(h_{a,b}(x)=\lfloor(a^\top x+b)/w\rfloor\)</span>. Conditional on projection separation <span class="math-inline">\(t=|a^\top(x-z)|\)</span>, the random shift places a bin boundary between the projections with probability <span class="math-inline">\(\min(1,t/w)\)</span>. This follows because a boundary lies between them for exactly <span class="math-inline">\(t\)</span> out of <span class="math-inline">\(w\)</span> shift values when <span class="math-inline">\(t&lt;w\)</span>, and at least one boundary always lies between them when <span class="math-inline">\(t\ge w\)</span>. The variance of <span class="math-inline">\(a^\top(x-z)\)</span> is <span class="math-inline">\(\sum_i(x_i-z_i)^2\)</span>, so <span class="math-inline">\(t\overset{d}{=}\|x-z\|_2|Z|\)</span> for <span class="math-inline">\(Z\sim N(0,1)\)</span>. The collision probability at distance <span class="math-inline">\(r&gt;0\)</span> is</p>
-<div class="math-display">\[p(r)=\mathbb E\!\left[(1-r|Z|/w)_+\right]
-=\int_0^w \left(1-\frac tw\right)\frac2r\,\phi(t/r)\,dt,\]</div>
-<p>where <span class="math-inline">\(\phi\)</span> is the standard Gaussian density. The second expression is the scaling calculation from slides 86–87. The same offset proof works with a symmetric <span class="math-inline">\(p\)</span>-stable random projection and <span class="math-inline">\(r=\|x-z\|_p\)</span>, replacing the Gaussian density by its <span class="math-inline">\(p\)</span>-stable counterpart.<br>For <span class="math-inline">\(0\le r_1&lt;r_2\)</span>, use the same <span class="math-inline">\(|Z|\)</span> in both expectations. The integrand for <span class="math-inline">\(r_1\)</span> is larger on the positive-probability event <span class="math-inline">\(0&lt;|Z|&lt;w/r_2\)</span>, and never smaller. Thus the <span class="math-inline">\((R,cR)\)</span> near and far probabilities satisfy <span class="math-inline">\(p(R)&gt;p(cR)\)</span> for <span class="math-inline">\(R&gt;0,c&gt;1\)</span>.</p>
-<h3 id="Why-the-LMNN-objective-is-convex-in-the-metric"><a href="#Why-the-LMNN-objective-is-convex-in-the-metric" class="headerlink" title="Why the LMNN objective is convex in the metric"></a>Why the LMNN objective is convex in the metric</h3><p>Fix the same-class target neighbors in advance and put <span class="math-inline">\(D_{ij}=(x_i-x_j)(x_i-x_j)^\top\)</span>. A positive semidefinite matrix <span class="math-inline">\(M\)</span> gives squared distance <span class="math-inline">\(d_M(i,j)=\operatorname{tr}(MD_{ij})\)</span>. The large-margin nearest neighbor objective combines the sum of target-neighbor distances and a hinge penalty <span class="math-inline">\(\max(0,1+d_M(i,j)-d_M(i,k))\)</span> on differently labeled <span class="math-inline">\(k\)</span>. Both distance expressions are affine in <span class="math-inline">\(M\)</span>. The maximum of two affine functions is convex, sums with nonnegative weights preserve convexity, and the positive semidefinite cone is convex since each inequality <span class="math-inline">\(z^\top Mz\ge0\)</span> is linear in <span class="math-inline">\(M\)</span>. Factoring <span class="math-inline">\(M=T^\top T\)</span> gives the resulting Euclidean embedding.</p>
-<h3 id="A-bounded-work-query-guarantee"><a href="#A-bounded-work-query-guarantee" class="headerlink" title="A bounded-work query guarantee"></a>A bounded-work query guarantee</h3><p>For a fixed query, suppose at least one data point is within <span class="math-inline">\(R\)</span>. Let <span class="math-inline">\(k=\lceil\log n/\log(1/p_2)\rceil\)</span>, concatenate <span class="math-inline">\(k\)</span> independent hashes per table, and let <span class="math-inline">\(\rho=\log(1/p_1)/\log(1/p_2)\)</span>. A far point collides in one table with probability at most <span class="math-inline">\(p_2^k\le1/n\)</span>. Linearity of expectation bounds the number of far candidate occurrences across <span class="math-inline">\(L\)</span> tables by <span class="math-inline">\(L\)</span>, whether or not different data points collide independently. With <span class="math-inline">\(L=\lceil p_1^{-k}\rceil=O(n^\rho/p_1)\)</span>, independence across tables makes the distinguished near point absent with probability at most <span class="math-inline">\(e^{-1}\)</span>. By Markov, the probability of more than <span class="math-inline">\(2L\)</span> far occurrences is at most <span class="math-inline">\(1/2\)</span>. On the complement of both bad events, testing <span class="math-inline">\(2L+1\)</span> candidates suffices to return a point within <span class="math-inline">\(cR\)</span>. A union bound gives the lecture’s <span class="math-inline">\(1/2-e^{-1}\)</span> success rate. For success at least <span class="math-inline">\(1/2\)</span>, use <span class="math-inline">\(L=\lceil p_1^{-k}\log 4\rceil\)</span> and a budget <span class="math-inline">\(4L+1\)</span>: each of the two failure probabilities is now at most <span class="math-inline">\(1/4\)</span>. Duplicates can count as occurrences in this argument. Any scanned point within <span class="math-inline">\(cR\)</span> already qualifies, whether it is the designated near point or another candidate.</p>
-<h2 id="Challenge"><a href="#Challenge" class="headerlink" title="Challenge"></a>Challenge</h2><p>Find the behavior of Gaussian bucket hashing when the projected spacing parameter <span class="math-inline">\(w\)</span> is tiny compared with the original distance <span class="math-inline">\(d=\|x-y\|\)</span>. Show <span class="math-inline">\(P(h(x)=h(y))\sim w/(d\sqrt{2\pi})\)</span>.</p>
-<details>
-<summary>Show solution</summary>
-
-<p>The density of <span class="math-inline">\(t=d|Z|\)</span> is <span class="math-inline">\(\sqrt{2/\pi}\exp(-t^2/(2d^2))/d\)</span> for <span class="math-inline">\(t\ge0\)</span>. Thus</p>
-<div class="math-display">\[P=\sqrt{\frac2\pi}\frac wd\int_0^1(1-u)e^{-w^2u^2/(2d^2)}\,du.\]</div>
-<p>As <span class="math-inline">\(w/d\to0\)</span>, dominated convergence gives an integral tending to <span class="math-inline">\(1/2\)</span>, proving the result.</p>
-</details>
-
-<p><strong>Second challenge.</strong> Suppose each query uses <span class="math-inline">\(L\)</span> independent tables from the proved constant-success LSH construction. How many independent copies are required to answer <span class="math-inline">\(Q\)</span> fixed queries with total failure probability at most <span class="math-inline">\(\delta\)</span>?</p>
-<details>
-<summary>Show solution to the second challenge</summary>
-
-<p>For a query with a near neighbor, each fresh copy fails with probability at most <span class="math-inline">\(1/2\)</span>. Trying <span class="math-inline">\(r\)</span> copies independently reduces this to <span class="math-inline">\(2^{-r}\)</span>. A union bound over queries gives at most <span class="math-inline">\(Q2^{-r}\)</span> even though different queries reuse the copies. It suffices to take <span class="math-inline">\(r=\lceil\log_2(Q/\delta)\rceil\)</span>. This argument assumes the queries are fixed independently of the randomized tables.</p>
-</details>
-
-<h3 id="Paper-challenge-·-Derive-NCA’s-gradient-and-test-a-collapse"><a href="#Paper-challenge-·-Derive-NCA’s-gradient-and-test-a-collapse" class="headerlink" title="Paper challenge · Derive NCA’s gradient and test a collapse"></a>Paper challenge · Derive NCA’s gradient and test a collapse</h3><p>For the NCA objective <span class="math-inline">\(F(A)=\sum_i p_i\)</span>, where <span class="math-inline">\(p_i=\sum_{j:y_j=y_i}p_{ij}\)</span>, derive the exact matrix gradient. Show that the fully collapsed map <span class="math-inline">\(A=0\)</span> is stationary by parameterization. Then suppose there is a feature direction along which all examples in each class project to their class constant and all class constants are distinct. If there are two or more classes and at least one class has more than one point, prove that collapse is locally improvable. <a target="_blank" rel="noopener" href="https://proceedings.neurips.cc/paper/2004/file/42fe880812925e520249e808937738d2-Paper.pdf">Goldberger et al., “Neighbourhood Components Analysis,” §2</a></p>
-<details>
-<summary>Show paper solution</summary>
-
-<p>Let <span class="math-inline">\(D_{ij}=(x_i-x_j)(x_i-x_j)^\top\)</span>, <span class="math-inline">\(s_{ij}=-\operatorname{tr}(A D_{ij}A^\top)\)</span>, and <span class="math-inline">\(C_i=\{j\ne i:y_j=y_i\}\)</span>. Differentiating the softmax gives <span class="math-inline">\(dp_{ij}=p_{ij}(ds_{ij}-\sum_{k\ne i}p_{ik}ds_{ik})\)</span>. The score derivative is <span class="math-inline">\(\nabla_A s_{ij}=-2AD_{ij}\)</span>. Summing first over <span class="math-inline">\(j\in C_i\)</span>, then over <span class="math-inline">\(i\)</span>, yields</p>
-<div class="math-display">\[\nabla_A F=
-2A\sum_i\left(
-p_i\sum_{j\ne i}p_{ij}D_{ij}-\sum_{j\in C_i}p_{ij}D_{ij}
-\right).\]</div>
-<p>In particular it vanishes at <span class="math-inline">\(A=0\)</span>. This conclusion does not say whether the point optimizes the objective.</p>
-<p>Let <span class="math-inline">\(v\)</span> be the stated feature direction and choose <span class="math-inline">\(A=t v^\top\)</span> in one embedding dimension. For anchor <span class="math-inline">\(i\)</span> in class <span class="math-inline">\(c\)</span>, the numerator of <span class="math-inline">\(p_i\)</span> is <span class="math-inline">\(|C_i|\)</span> because all its correct neighbors are at zero distance. The denominator is <span class="math-inline">\(|C_i|+\sum_{j:y_j\ne c}\exp(-t^2(\mu_c-\mu_{y_j})^2)\)</span> with distinct class constants <span class="math-inline">\(\mu\)</span>. At any nonzero <span class="math-inline">\(t\)</span>, each cross-class term strictly decreases relative to <span class="math-inline">\(t=0\)</span>. Thus <span class="math-inline">\(p_i\)</span> strictly increases for every anchor with at least one correct neighbor, while the singleton-class probabilities remain zero. Arbitrarily small nonzero <span class="math-inline">\(t\)</span> therefore improves <span class="math-inline">\(F\)</span>. The claim in slide 91 relies on a separable perturbation of this kind. With identical features and conflicting labels, such a direction need not exist.</p>
-</details>
-
-<p>The metric-learning references also discuss learned search embeddings. A spherical embedding can separate relevant pairs while spreading all items across directions to reduce crowding in an index. A triplet margin, a leave-one-out classification score, and an embedding-uniformity term optimize different objectives. <a target="_blank" rel="noopener" href="https://arxiv.org/abs/1806.03198">Sablayrolles et al., “Spreading Vectors for Similarity Search”</a></p>
-<h2 id="Sources"><a href="#Sources" class="headerlink" title="Sources"></a>Sources</h2><ul>
-<li>Yang Yuan, <em>Machine Learning</em>, legacy Lecture 9, slides 4–11 for PCA and power iteration, 12–23 for patch compression, 24–69 for nearest-neighbor classification examples, 70–84 for the search reduction and LSH query proof, 85–87 for Gaussian collision probabilities, and 88–94 for NCA and LMNN.</li>
-<li>Piotr Indyk and Rajeev Motwani, <em>Approximate Nearest Neighbors</em>, and Alexandr Andoni and Piotr Indyk, <em>Near-Optimal Hashing Algorithms for Approximate Nearest Neighbor in High Dimensions</em>. <a target="_blank" rel="noopener" href="https://doi.org/10.1145/276698.276876">Original ANN paper</a></li>
-<li>Mayur Datar, Nicole Immorlica, Piotr Indyk, and Vahab Mirrokni, <em>Locality-Sensitive Hashing Scheme Based on p-Stable Distributions</em>, §3. <a target="_blank" rel="noopener" href="https://immorlica.com/pubs/pstable.pdf">Paper</a></li>
-<li>Jacob Goldberger, Sam Roweis, Geoff Hinton, and Ruslan Salakhutdinov, <em>Neighbourhood Components Analysis</em>, §2. Kilian Weinberger and Lawrence Saul, <em>Distance Metric Learning for Large Margin Nearest Neighbor Classification</em>, §3. <a target="_blank" rel="noopener" href="https://proceedings.neurips.cc/paper/2004/file/42fe880812925e520249e808937738d2-Paper.pdf">NCA</a> · <a target="_blank" rel="noopener" href="https://www.jmlr.org/papers/volume10/weinberger09a/weinberger09a.pdf">LMNN</a></li>
+<p><img src="/images/posts/ml-09/figure.png" alt="LSH 放大曲线与 t-SNE 重尾分布"></p>
+<p><em>左图：LSH 的 AND–OR 放大 S 型曲线 <span class="math-inline">\(1-(1-p^k)^L\)</span>，将近点与远点的碰撞概率差距急剧拉开；右图：t-SNE 中自由度为 1 的 Student-<span class="math-inline">\(t\)</span>（Cauchy）核与高斯核的尾部对比，重尾特性有效缓解高维到低维映射的拥挤问题。</em></p>
+<h2 id="1-降维与主成分分析（PCA）"><a href="#1-降维与主成分分析（PCA）" class="headerlink" title="1. 降维与主成分分析（PCA）"></a>1. 降维与主成分分析（PCA）</h2><h3 id="1-1-从-JL-随机投影到方差最大化与重构误差最小化"><a href="#1-1-从-JL-随机投影到方差最大化与重构误差最小化" class="headerlink" title="1.1 从 JL 随机投影到方差最大化与重构误差最小化"></a>1.1 从 JL 随机投影到方差最大化与重构误差最小化</h3><p>给定高维数据 <span class="math-inline">\(x_1,\dots,x_n\in\mathbb{R}^d\)</span>，<strong>Johnson–Lindenstrauss（JL）引理</strong>表明仅需 <span class="math-inline">\(\Theta(\frac{\log n}{\epsilon^2})\)</span> 维随机投影即可在 <span class="math-inline">\(1\pm\epsilon\)</span> 相对精度内近似保持所有点对欧氏距离。如果我们希望找到保留数据最大变异信息的主方向，则使用<strong>主成分分析（PCA）</strong>。</p>
+<p>首先对数据<strong>中心化</strong>（<span class="math-inline">\(x_i \leftarrow x_i - \bar{x}\)</span>），构造矩阵 <span class="math-inline">\(X = [x_1,\dots,x_n]\in\mathbb{R}^{d\times n}\)</span>，则样本协方差矩阵为 <span class="math-inline">\(S = \frac{1}{n}XX^\top\)</span>。第一主成分方向（单位向量 <span class="math-inline">\(\|v\|_2=1\)</span>）有两种完全等价的表述：</p>
+<ol>
+<li><strong>最大方差视角</strong>：</li>
+</ol>
+<div class="math-display">\[\max_{\|v\|_2=1} \frac{1}{n}\sum_{i=1}^{n}(v^\top x_i)^2 = \max_{v^\top v=1}\frac{1}{n}v^\top XX^\top v.\]</div>
+<ol start="2">
+<li><strong>最小重构误差视角</strong>：</li>
+</ol>
+<div class="math-display">\[\min_{\|v\|_2=1} \frac{1}{n}\sum_{i=1}^{n}\big\|x_i - (v^\top x_i)v\big\|_2^2.\]</div>
+<p><strong>等价性证明（勾股定理）</strong>：因为 <span class="math-inline">\(v^\top v=1\)</span>，残差 <span class="math-inline">\(x_i-(v^\top x_i)v\)</span> 与投影 <span class="math-inline">\((v^\top x_i)v\)</span> 正交：</p>
+<div class="math-display">\[\big\langle x_i - (v^\top x_i)v,\; (v^\top x_i)v\big\rangle = (v^\top x_i)^2 - (v^\top x_i)^2\|v\|_2^2 = 0.\]</div>
+<p>由勾股定理展开并求平均：</p>
+<div class="math-display">\[\frac{1}{n}\sum_{i=1}^{n}\big\|x_i-(v^\top x_i)v\big\|_2^2
+= \underbrace{\frac{1}{n}\sum_{i=1}^{n}\|x_i\|_2^2}_{\text{与 }v\text{ 无关的常数}} - \frac{1}{n}v^\top XX^\top v.\]</div>
+<p>对拉格朗日函数 <span class="math-inline">\(\mathcal{L}(v,\lambda) = v^\top(XX^\top)v - \lambda(v^\top v - 1)\)</span> 求梯度置零，得 <span class="math-inline">\((XX^\top)v=\lambda v\)</span> 且目标值为 <span class="math-inline">\(\lambda\)</span>。因此第一主成分为 <span class="math-inline">\(XX^\top\)</span> 最大特征值对应的单位特征向量 <span class="math-inline">\(v_1\)</span>；推广到 <span class="math-inline">\(k\)</span> 维正交基 <span class="math-inline">\(V_k\in\mathbb{R}^{d\times k}\)</span>（<span class="math-inline">\(V_k^\top V_k=I_k\)</span>），最优子空间由 <span class="math-inline">\(XX^\top\)</span> 前 <span class="math-inline">\(k\)</span> 大特征值对应的标准正交特征向量张成。</p>
+<h3 id="1-2-幂法（Power-Method）及其收敛性"><a href="#1-2-幂法（Power-Method）及其收敛性" class="headerlink" title="1.2 幂法（Power Method）及其收敛性"></a>1.2 幂法（Power Method）及其收敛性</h3><p>当 <span class="math-inline">\(d\)</span> 很大时，完整特征分解 <span class="math-inline">\(O(d^3)\)</span> 代价过高。设 <span class="math-inline">\(A = XX^\top\)</span> 的特征值为 <span class="math-inline">\(\lambda_1 &gt; \lambda_2 \ge \dots \ge \lambda_d \ge 0\)</span>、单位特征向量为 <span class="math-inline">\(v_1,\dots,v_d\)</span>。随机初始化 <span class="math-inline">\(b_0\in\mathbb{R}^d\)</span> 并反复迭代：</p>
+<div class="math-display">\[b_{t+1} = \frac{(XX^\top)b_t}{\|XX^\top b_t\|_2}.\]</div>
+<p>将 <span class="math-inline">\(b_0\)</span> 展开为 <span class="math-inline">\(b_0 = \sum_{i=1}^d a_i v_i\)</span>，则未归一化向量满足</p>
+<div class="math-display">\[A^t b_0 = \sum_{i=1}^{d}\lambda_i^t a_i v_i = \lambda_1^t\left(a_1 v_1 + \sum_{i=2}^{d} a_i\left(\frac{\lambda_i}{\lambda_1}\right)^t v_i\right).\]</div>
+<p>只要 <span class="math-inline">\(a_1 = v_1^\top b_0 \ne 0\)</span> 且 <span class="math-inline">\(\lambda_1 &gt; \lambda_2\)</span>，其余分量以几何速率 <span class="math-inline">\((\lambda_2/\lambda_1)^t \to 0\)</span> 指数衰减，归一化后 <span class="math-inline">\(b_t \to \operatorname{sign}(a_1)v_1\)</span>。求得 <span class="math-inline">\(v_1\)</span> 后，将 <span class="math-inline">\(b_0\)</span> 剔除 <span class="math-inline">\(v_1\)</span> 方向分量（或对 <span class="math-inline">\(A-\lambda_1 v_1 v_1^\top\)</span> 做消去并每步重新正交化）即可依次求得 <span class="math-inline">\(v_2,\dots,v_k\)</span>。</p>
+<blockquote>
+<p><strong>课堂测验（Slide 11）</strong>：<span class="math-inline">\(b_T\)</span> 有没有可能收敛到 <span class="math-inline">\(v_2\)</span> 而不是 <span class="math-inline">\(v_1\)</span>？**有可能！**若初始化恰好满足 <span class="math-inline">\(v_1^\top b_0 = 0\)</span>（零测度事件）且 <span class="math-inline">\(a_2\ne 0\)</span>，或者最大特征值重根 <span class="math-inline">\(\lambda_1=\lambda_2\)</span>，迭代就可能收敛到 <span class="math-inline">\(v_2\)</span>。</p>
+</blockquote>
+<hr>
+<h2 id="2-最近邻分类（k-NN）与维度灾难"><a href="#2-最近邻分类（k-NN）与维度灾难" class="headerlink" title="2. 最近邻分类（k-NN）与维度灾难"></a>2. 最近邻分类（k-NN）与维度灾难</h2><p>最近邻在机器学习中有三重角色：（1）监督分类算法 <span class="math-inline">\(k\)</span>-NN；（2）高维检索底层原语（LSH）；（3）度量空间学习（NCA、LMNN）。</p>
+<ul>
+<li><strong><span class="math-inline">\(k\)</span>-NN 的非参数特性</strong>：模型不学习固定参数，而是直接保存数据集本身做邻居多数投票。<span class="math-inline">\(k=1\)</span> 对应 Voronoi 划分，在无重样本时训练误差为 <span class="math-inline">\(0\)</span> 但对噪声极敏感；增大 <span class="math-inline">\(k\)</span> 使决策边界更光滑（方差下降、偏差上升）。Cover–Hart 渐近定理指出，当 <span class="math-inline">\(n\to\infty\)</span> 时二分类 1-NN 的渐近误差满足 <span class="math-inline">\(R^*\le R_{\text{1-NN}}\le 2R^*(1-R^*)\le 2R^*\)</span>（<span class="math-inline">\(R^*\)</span> 为贝叶斯最优错误率）。</li>
+<li><strong>维度灾难（Curse of Dimensionality）</strong>：在低维空间中，<span class="math-inline">\(k\)</span>-d 树等空间划分树可做到 <span class="math-inline">\(O(\log n)\)</span> 精确搜索；但当维度较高（如 <span class="math-inline">\(d\gtrsim 20\)</span>）时，超球体积按 <span class="math-inline">\(r^d\)</span> 爆炸，查询球会与指数多个树节点相交，剪枝失效，精确搜索退化为 <span class="math-inline">\(O(dn)\)</span> 暴力扫描。因此高维检索转向<strong>近似最近邻搜索（ANN）</strong>。</li>
 </ul>
-<p><a href="/notes/ml/08/">Previous lecture</a> · <a href="/notes/">Course notes</a> · <a href="/notes/ml/10/">Next lecture</a></p>
+<hr>
+<h2 id="3-局部敏感哈希（LSH）"><a href="#3-局部敏感哈希（LSH）" class="headerlink" title="3. 局部敏感哈希（LSH）"></a>3. 局部敏感哈希（LSH）</h2><h3 id="3-1-问题归约与敏感哈希族定义"><a href="#3-1-问题归约与敏感哈希族定义" class="headerlink" title="3.1 问题归约与敏感哈希族定义"></a>3.1 问题归约与敏感哈希族定义</h3><ul>
+<li><strong>最近邻 <span class="math-inline">\(\Leftrightarrow\)</span> <span class="math-inline">\(R\)</span>-近邻</strong>：最近邻推出 <span class="math-inline">\(R\)</span>-近邻是平凡的；反之可通过倍增半径 <span class="math-inline">\(R=1,2,4,8,\dots\)</span> 在 <span class="math-inline">\(O(\log\Delta)\)</span> 步内由 <span class="math-inline">\(R\)</span>-近邻求解最近邻。</li>
+<li><strong>概率放大（Probability Boosting）</strong>：独立运行 <span class="math-inline">\(t\)</span> 次并验证返回点距离，可将失败概率从 <span class="math-inline">\(\delta\)</span> 压低至 <span class="math-inline">\(\delta^t\)</span>。</li>
+<li><strong>随机化 <span class="math-inline">\((c,R)\)</span>-近邻问题</strong>：若存在 <span class="math-inline">\(p^*\in P\)</span> 满足 <span class="math-inline">\(\|p^*-q\|\le R\)</span>，要求以至少 <span class="math-inline">\(1-\delta\)</span> 概率返回某个满足 <span class="math-inline">\(\|p-q\|\le cR\)</span> 的点 <span class="math-inline">\(p\in P\)</span>。</li>
+</ul>
+<p><strong>定义（<span class="math-inline">\((R,cR,P_1,P_2)\)</span>-敏感 LSH 族）</strong>：若哈希族 <span class="math-inline">\(\mathcal{H}\)</span> 对任意 <span class="math-inline">\(p,q\)</span> 满足：</p>
+<ol>
+<li><span class="math-inline">\(d(p,q)\le R \implies \Pr_{h\sim\mathcal{H}}[h(p)=h(q)] \ge P_1\)</span>；</li>
+<li><span class="math-inline">\(d(p,q)\ge cR \implies \Pr_{h\sim\mathcal{H}}[h(p)=h(q)] \le P_2\)</span>；</li>
+</ol>
+<p>且 <span class="math-inline">\(P_1 &gt; P_2\)</span>，则称 <span class="math-inline">\(\mathcal{H}\)</span> 为 <span class="math-inline">\((R,cR,P_1,P_2)\)</span>-局部敏感哈希族。</p>
+<h3 id="3-2-AND–OR-放大与亚线性查询定理证明"><a href="#3-2-AND–OR-放大与亚线性查询定理证明" class="headerlink" title="3.2 AND–OR 放大与亚线性查询定理证明"></a>3.2 AND–OR 放大与亚线性查询定理证明</h3><p>为了拉开 <span class="math-inline">\(P_1\)</span> 与 <span class="math-inline">\(P_2\)</span> 的差距，构造 <span class="math-inline">\(L\)</span> 张独立哈希表，第 <span class="math-inline">\(i\)</span> 张表采用 <span class="math-inline">\(k\)</span> 个独立基哈希的拼接（AND）：</p>
+<div class="math-display">\[g_i(x) = \big(h_{i,1}(x),\, h_{i,2}(x),\, \dots,\, h_{i,k}(x)\big), \qquad i = 1,\dots,L.\]</div>
+<p>仅存储非空桶（空间 <span class="math-inline">\(O(nL)\)</span> 指针）。对基础碰撞概率 <span class="math-inline">\(p\)</span>，单表碰撞概率为 <span class="math-inline">\(p^k\)</span>（AND），至少在一张表碰撞的概率为 S 型曲线（OR）：</p>
+<div class="math-display">\[P_{\mathrm{amp}}(p) = 1 - \big(1 - p^k\big)^L.\]</div>
+<p><strong>查询算法</strong>：依次扫描桶 <span class="math-inline">\(g_1(q),\dots,g_L(q)\)</span>，计算桶内点到 <span class="math-inline">\(q\)</span> 的真实距离；遇到首个 <span class="math-inline">\(cR\)</span>-近邻即返回；<strong>若已检查超过 <span class="math-inline">\(L' = 2L+1\)</span> 个点则立即停止</strong>。</p>
+<p><strong>定理（LSH 正确性与亚线性复杂度）</strong>：令 <span class="math-inline">\(\rho = \frac{\ln(1/P_1)}{\ln(1/P_2)} \in (0,1)\)</span>，取 <span class="math-inline">\(k = \log_{1/P_2}(n)\)</span>、<span class="math-inline">\(L = n^\rho\)</span>、停止预算 <span class="math-inline">\(L' = 2L+1\)</span>。若存在 <span class="math-inline">\(p^*\in P\cap B(q,R)\)</span>，算法以至少 <span class="math-inline">\(\frac{1}{2}-\frac{1}{e}\approx 0.132\)</span> 的概率返回某个 <span class="math-inline">\(cR\)</span>-近邻点。独立重复 <span class="math-inline">\(O(\log(1/\delta))\)</span> 份可将成功率提升至 <span class="math-inline">\(1-\delta\)</span>；空间 <span class="math-inline">\(O(dn+n^{1+\rho})\)</span>，查询时间 <span class="math-inline">\(O(dn^\rho\log n)\)</span>（关于 <span class="math-inline">\(n\)</span> 严格亚线性）。</p>
+<p><strong>完整证明</strong>：记所有远点集合 <span class="math-inline">\(P' = P\setminus B(q,cR)\)</span>（<span class="math-inline">\(|P'|\le n\)</span>），定义事件 <span class="math-inline">\(E_1=\{\text{全部 }L\text{ 个桶中来自 }P'\text{ 的远点总数}\le 2L\}\)</span>、<span class="math-inline">\(E_2=\{\exists i,\,g_i(p^*)=g_i(q)\}\)</span>。</p>
+<ol>
+<li><strong>Markov 不等式控误报（<span class="math-inline">\(E_1\)</span>）</strong>：对任意 <span class="math-inline">\(p'\in P'\)</span> 和表 <span class="math-inline">\(i\)</span>，</li>
+</ol>
+<div class="math-display">\[\Pr[g_i(p')=g_i(q)] \le P_2^k = P_2^{\log_{1/P_2}(n)} = \frac{1}{n}.\]</div>
+<p>   故单张表期望远点数 <span class="math-inline">\(\le n\cdot\frac{1}{n}=1\)</span>，全部 <span class="math-inline">\(L\)</span> 张表总远点数 <span class="math-inline">\(W\)</span> 满足 <span class="math-inline">\(\mathbb{E}[W]\le L\)</span>。由 Markov 不等式：</p>
+<div class="math-display">\[\Pr[W &gt; 2L] \le \frac{\mathbb{E}[W]}{2L} \le \frac{1}{2} \implies \Pr[E_1] \ge \frac{1}{2}.\]</div>
+<ol start="2">
+<li><strong>真近邻命中概率（<span class="math-inline">\(E_2\)</span>）</strong>：对单张表 <span class="math-inline">\(i\)</span>，</li>
+</ol>
+<div class="math-display">\[\Pr[g_i(p^*)=g_i(q)] \ge P_1^k = P_1^{\frac{\ln n}{\ln(1/P_2)}} = n^{-\frac{\ln(1/P_1)}{\ln(1/P_2)}} = n^{-\rho}.\]</div>
+<p>   由 <span class="math-inline">\(L=n^\rho\)</span> 张表的独立性及 <span class="math-inline">\(1-u\le e^{-u}\)</span>：</p>
+<div class="math-display">\[\Pr[\neg E_2] \le \big(1 - n^{-\rho}\big)^{n^\rho} \le \frac{1}{e} \implies \Pr[E_2] \ge 1 - \frac{1}{e}.\]</div>
+<ol start="3">
+<li><strong>Union Bound</strong>：</li>
+</ol>
+<div class="math-display">\[\Pr[E_1\cap E_2] \ge 1 - \Pr[\neg E_1] - \Pr[\neg E_2] \ge 1 - \frac{1}{2} - \frac{1}{e} = \frac{1}{2} - \frac{1}{e}.\]</div>
+<p>   当 <span class="math-inline">\(E_1\cap E_2\)</span> 成立时，<span class="math-inline">\(p^*\)</span> 位于某桶内且所有桶中远点总数 <span class="math-inline">\(\le 2L\)</span>，因此在触及 <span class="math-inline">\(2L+1\)</span> 的检查上限前，算法必能遇到 <span class="math-inline">\(p^*\)</span> 或先遇到另一个 <span class="math-inline">\(cR\)</span>-近邻点并返回！<span class="math-inline">\(\square\)</span></p>
+<blockquote>
+<p><strong>课堂测验（Slide 87）</strong>：在至少 <span class="math-inline">\(\frac{1}{2}-\frac{1}{e}\)</span> 的成功事件中，算法总能找到 <span class="math-inline">\(p^*\)</span> 本人吗？**不一定！**如果在扫描到 <span class="math-inline">\(p^*\)</span> 之前先遇到另一个 <span class="math-inline">\(cR\)</span>-近邻点，算法会直接返回那个点并提前结束。</p>
+</blockquote>
+<h3 id="3-3-常见度量空间的-LSH-族构造"><a href="#3-3-常见度量空间的-LSH-族构造" class="headerlink" title="3.3 常见度量空间的 LSH 族构造"></a>3.3 常见度量空间的 LSH 族构造</h3><table>
+<thead>
+<tr>
+<th align="left">空间与度量</th>
+<th align="left">哈希函数 <span class="math-inline">\(h(x)\)</span></th>
+<th align="left">单哈希碰撞概率 <span class="math-inline">\(\Pr[h(p)=h(q)]\)</span></th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">Hamming（<span class="math-inline">\(\{0,1\}^d\)</span>）</td>
+<td align="left">随机抽坐标 <span class="math-inline">\(h_i(p)=p_i\)</span></td>
+<td align="left"><span class="math-inline">\(1 - \frac{d_H(p,q)}{d}\)</span></td>
+</tr>
+<tr>
+<td align="left">Jaccard（集合，MinHash）</td>
+<td align="left">随机排列最小元 <span class="math-inline">\(h_\pi(A)=\min_{x\in A}\pi(x)\)</span></td>
+<td align="left"><span class="math-inline">\(J(A,B)=\frac{|A\cap B|}{|A\cup B|}\)</span></td>
+</tr>
+<tr>
+<td align="left">余弦&#x2F;夹角（SimHash）</td>
+<td align="left"><span class="math-inline">\(h_r(x)=\operatorname{sign}(\langle r,x\rangle),\; r\sim\mathcal{N}(0,I_d)\)</span></td>
+<td align="left"><span class="math-inline">\(1 - \frac{\theta(x,y)}{\pi}\)</span></td>
+</tr>
+<tr>
+<td align="left"><span class="math-inline">\(\ell_2\)</span> 距离（2-稳定）</td>
+<td align="left"><span class="math-inline">\(h_{r,b}(x)=\lfloor\frac{\langle r,x\rangle+b}{w}\rfloor,\; r\sim\mathcal{N}(0,I_d),\; b\sim\mathrm{Unif}[0,w)\)</span></td>
+<td align="left"><span class="math-inline">\(\int_0^w \frac{2}{c}f_2(\frac{t}{c})(1-\frac{t}{w})\,\mathrm{d}t\)</span>，<span class="math-inline">\(c=\|p-q\|_2\)</span></td>
+</tr>
+<tr>
+<td align="left"><span class="math-inline">\(\ell_1\)</span> 距离（1-稳定）</td>
+<td align="left">同上，但 <span class="math-inline">\(a_j\stackrel{\text{i.i.d.}}{\sim}\mathrm{Cauchy}(0,1)\)</span></td>
+<td align="left"><span class="math-inline">\(\frac{2}{\pi}\arctan\frac{w}{r}-\frac{r}{\pi w}\ln(1+\frac{w^2}{r^2})\)</span>，<span class="math-inline">\(r=\|p-q\|_1\)</span></td>
+</tr>
+</tbody></table>
+<p>对 <span class="math-inline">\(\ell_2\)</span> 的高斯随机投影，记 <span class="math-inline">\(c=\|p-q\|_2\)</span>，由 <span class="math-inline">\(\langle r,p-q\rangle\sim\mathcal{N}(0,c^2)\)</span> 且固定 <span class="math-inline">\(r\)</span> 时间距 <span class="math-inline">\(t=|\langle r,p-q\rangle|&lt;w\)</span> 落入同桶的条件概率为 <span class="math-inline">\(1-t/w\)</span>，做换元 <span class="math-inline">\(u=t/c\)</span> 即得</p>
+<div class="math-display">\[P(c) = \int_0^{w/c} 2 f_2(u)\left(1 - \frac{cu}{w}\right)\mathrm{d}u, \qquad f_2(u)=\frac{1}{\sqrt{2\pi}}e^{-u^2/2},\]</div>
+<p>积分上限与被积函数均随 <span class="math-inline">\(c\)</span> 严格递减，故构成合法的 <span class="math-inline">\(\ell_2\)</span> LSH 族。</p>
+<hr>
+<h2 id="4-度量学习（Metric-Learning）：NCA-与-LMNN"><a href="#4-度量学习（Metric-Learning）：NCA-与-LMNN" class="headerlink" title="4. 度量学习（Metric Learning）：NCA 与 LMNN"></a>4. 度量学习（Metric Learning）：NCA 与 LMNN</h2><p>在原始欧氏空间做 <span class="math-inline">\(k\)</span>-NN 往往无法反映语义相似性。度量学习寻找特征映射 <span class="math-inline">\(f:\mathbb{R}^d\to\mathbb{R}^k\)</span>（线性映射 <span class="math-inline">\(f(x)=Ax\)</span> 对应马氏距离 <span class="math-inline">\((x_i-x_j)^\top M(x_i-x_j)\)</span>，<span class="math-inline">\(M=A^\top A\succeq 0\)</span>；也可取深度网络），由于硬最近邻不可微，常用两类可微替代目标：</p>
+<ol>
+<li><strong>NCA（Neighborhood Components Analysis）</strong>：用 Softmax 定义软邻域分布（<span class="math-inline">\(p_{ii}=0\)</span>）</li>
+</ol>
+<div class="math-display">\[p_{ij} = \frac{\exp(-\|f(x_i)-f(x_j)\|_2^2)}{\sum_{k\ne i}\exp(-\|f(x_i)-f(x_k)\|_2^2)}, \qquad L(f) = -\sum_{i=1}^{n}\sum_{j\in C_i} p_{ij},\]</div>
+<p>   其中 <span class="math-inline">\(C_i=\{j\ne i: c_j=c_i\}\)</span> 为同类集合。**为何不会坍缩到同一点？**因为全部重合时 <span class="math-inline">\(p_{ij}=\frac{1}{n-1}\)</span>，只要将任一类稍微拉离其他类，同类 <span class="math-inline">\(p_{ij}\)</span> 增大、损失严格下降，因此坍缩点不是极小点。<br>2. <strong>LMNN &#x2F; Triplet Loss</strong>：对锚点 <span class="math-inline">\(x\)</span>、同类正样本 <span class="math-inline">\(x^+\)</span>、异类负样本 <span class="math-inline">\(x^-\)</span> 与间隔 <span class="math-inline">\(r&gt;0\)</span>：</p>
+<div class="math-display">\[L_{\mathrm{rank}} = \max\Big(0,\; \|f(x)-f(x^+)\|_2 - \|f(x)-f(x^-)\|_2 + r\Big).\]</div>
+<p>   实践中必须做<strong>难样本挖掘（Hard &#x2F; Semi-hard Negative Mining）</strong>，否则大多数随机三元组已满足间隔，损失为 <span class="math-inline">\(0\)</span> 导致梯度消失。</p>
+<hr>
+<h2 id="5-SNE-与-t-SNE：非线性降维与可视化"><a href="#5-SNE-与-t-SNE：非线性降维与可视化" class="headerlink" title="5. SNE 与 t-SNE：非线性降维与可视化"></a>5. SNE 与 t-SNE：非线性降维与可视化</h2><h3 id="5-1-SNE、困惑度与拥挤问题"><a href="#5-1-SNE、困惑度与拥挤问题" class="headerlink" title="5.1 SNE、困惑度与拥挤问题"></a>5.1 SNE、困惑度与拥挤问题</h3><p>SNE 在高维与低维空间分别定义条件相似度（<span class="math-inline">\(p_{i|i}=q_{i|i}=0\)</span>）：</p>
+<div class="math-display">\[p_{j|i} = \frac{\exp(-\|x_i-x_j\|_2^2/(2\sigma_i^2))}{\sum_{k\ne i}\exp(-\|x_i-x_k\|_2^2/(2\sigma_i^2))},
+\qquad
+q_{j|i} = \frac{\exp(-\|y_i-y_j\|_2^2)}{\sum_{k\ne i}\exp(-\|y_i-y_k\|_2^2)},\]</div>
+<p>最小化 <span class="math-inline">\(\sum_i D_{\mathrm{KL}}(P_i\|Q_i)\)</span>。带宽 <span class="math-inline">\(\sigma_i\)</span> 通过用户指定的**困惑度（Perplexity）**二分查找确定：</p>
+<div class="math-display">\[\mathrm{Perp}(P_i) = 2^{H(P_i)}, \qquad H(P_i) = -\sum_{j\ne i} p_{j|i}\log_2 p_{j|i}.\]</div>
+<p><strong>拥挤问题（Crowding Problem）</strong>：<span class="math-inline">\(d\)</span> 维球体积按 <span class="math-inline">\(r^d\)</span> 增长（从 <span class="math-inline">\(r=2\)</span> 到 <span class="math-inline">\(r=4\)</span>，2D 面积从 <span class="math-inline">\(4\)</span> 增至 <span class="math-inline">\(16\)</span>，而 10D 体积从 <span class="math-inline">\(1024\)</span> 暴涨至 <span class="math-inline">\(1048576\)</span>）。高维中大量中等距离的邻居在 2D 中根本没有足够面积容纳；若低维仍用轻尾高斯分布，这些点会被强引力全部挤向中心。</p>
+<h3 id="5-2-t-SNE-改进与精确梯度推导"><a href="#5-2-t-SNE-改进与精确梯度推导" class="headerlink" title="5.2 t-SNE 改进与精确梯度推导"></a>5.2 t-SNE 改进与精确梯度推导</h3><p>t-SNE 提出两大改进：（1）高维对称化联合分布 <span class="math-inline">\(p_{ij}=\frac{p_{j|i}+p_{i|j}}{2n}\)</span>（<span class="math-inline">\(p_{ii}=0\)</span>）；（2）低维采用<strong>自由度为 1 的 Student-<span class="math-inline">\(t\)</span>（Cauchy）重尾分布</strong>（常数 <span class="math-inline">\(1\)</span> 防止 <span class="math-inline">\(d_{ij}\to 0\)</span> 发散）：</p>
+<div class="math-display">\[q_{ij} = \frac{(1+\|y_i-y_j\|_2^2)^{-1}}{\sum_{k\ne l}(1+\|y_k-y_l\|_2^2)^{-1}} \quad (i\ne j), \qquad q_{ii} = 0.\]</div>
+<p>重尾 <span class="math-inline">\(O(d^{-2})\)</span> 允许高维中等距离的点在低维被推到更远处同时维持相同概率，从而彻底缓解拥挤。</p>
+<p><strong>定理（t-SNE 精确梯度）</strong>：对目标函数 <span class="math-inline">\(C = D_{\mathrm{KL}}(P\|Q) = \sum_{k\ne l} p_{kl}\ln\frac{p_{kl}}{q_{kl}}\)</span>，有</p>
+<div class="math-display">\[\frac{\partial C}{\partial y_i} = 4\sum_{j\ne i}(p_{ij}-q_{ij})(y_i-y_j)\big(1+\|y_i-y_j\|_2^2\big)^{-1}.\]</div>
+<p><strong>完整证明</strong>：记 <span class="math-inline">\(d_{kl}=\|y_k-y_l\|_2\)</span>、<span class="math-inline">\(w_{kl}=(1+d_{kl}^2)^{-1}\)</span>、<span class="math-inline">\(Z=\sum_{k\ne l}w_{kl}\)</span>，则 <span class="math-inline">\(q_{kl}=w_{kl}/Z\)</span>。利用 <span class="math-inline">\(\sum_{k\ne l}p_{kl}=1\)</span> 化简：</p>
+<div class="math-display">\[C = \mathrm{const} - \sum_{k\ne l}p_{kl}\ln\frac{w_{kl}}{Z} = \mathrm{const} + \sum_{k\ne l}p_{kl}\ln(1+d_{kl}^2) + \ln Z.\]</div>
+<p>由于 <span class="math-inline">\(y_i\)</span> 同时出现在 <span class="math-inline">\((k=i,l\ne i)\)</span> 与 <span class="math-inline">\((k\ne i,l=i)\)</span> 两个对称位置，且 <span class="math-inline">\(\frac{\partial (d_{ij}^2)}{\partial y_i}=2(y_i-y_j)\)</span>：</p>
+<div class="math-display">\[\frac{\partial}{\partial y_i}\sum_{k\ne l}p_{kl}\ln(1+d_{kl}^2)
+= 2\sum_{j\ne i} p_{ij}\frac{2(y_i-y_j)}{1+d_{ij}^2}
+= 4\sum_{j\ne i} p_{ij}(y_i-y_j)(1+d_{ij}^2)^{-1},\]</div>
+<div class="math-display">\[\frac{\partial \ln Z}{\partial y_i}
+= \frac{2}{Z}\sum_{j\ne i}-(1+d_{ij}^2)^{-2}\cdot 2(y_i-y_j)
+= -4\sum_{j\ne i} q_{ij}(y_i-y_j)(1+d_{ij}^2)^{-1}.\]</div>
+<p>两项相加即得 <span class="math-inline">\(\frac{\partial C}{\partial y_i} = 4\sum_{j\ne i}(p_{ij}-q_{ij})(y_i-y_j)(1+\|y_i-y_j\|_2^2)^{-1}\)</span>。<span class="math-inline">\(\square\)</span></p>
+<blockquote>
+<p><strong>课堂测验（Slide 106）</strong>：t-SNE 只能用于 2D 可视化吗？**不是！**其定义与梯度对任意低维 <span class="math-inline">\(\mathbb{R}^{d'}\)</span>（2D、3D 等）均成立。</p>
+</blockquote>
+<hr>
+<h2 id="6-作业详解（HW7-Q1–Q2）"><a href="#6-作业详解（HW7-Q1–Q2）" class="headerlink" title="6. 作业详解（HW7 Q1–Q2）"></a>6. 作业详解（HW7 Q1–Q2）</h2><h3 id="Question-1：Science-2017-果蝇哈希（FlyHash）与传统-LSH-对比"><a href="#Question-1：Science-2017-果蝇哈希（FlyHash）与传统-LSH-对比" class="headerlink" title="Question 1：Science 2017 果蝇哈希（FlyHash）与传统 LSH 对比"></a>Question 1：<em>Science</em> 2017 果蝇哈希（FlyHash）与传统 LSH 对比</h3><p>阅读 Dasgupta, Stevens &amp; Navlakha (<em>Science</em> 2017) 论文，对比果蝇嗅觉启发的哈希算法（FlyHash）与传统 LSH 的异同。</p>
+<details>
+<summary>展开解答</summary>
+
+<p><strong>共同点</strong>：两者都借助随机投影实现局部敏感哈希，使相似输入映射到相似的二进制哈希码，用于近似最近邻搜索。</p>
+<p><strong>核心差异</strong>：</p>
+<table>
+<thead>
+<tr>
+<th align="left">比较维度</th>
+<th align="left">传统 LSH（如 SimHash）</th>
+<th align="left">FlyHash（<em>Science</em> 2017）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">维度变换</td>
+<td align="left"><strong>降维</strong>（<span class="math-inline">\(m \ll d\)</span>）</td>
+<td align="left"><strong>大幅升维</strong>（<span class="math-inline">\(m \gg d\)</span>，如 <span class="math-inline">\(20\text{--}40\times\)</span>）</td>
+</tr>
+<tr>
+<td align="left">投影矩阵</td>
+<td align="left"><strong>稠密高斯</strong>随机矩阵</td>
+<td align="left"><strong>稀疏二元</strong> <span class="math-inline">\(\{0,1\}\)</span> 矩阵（每行仅约 6 个 1）</td>
+</tr>
+<tr>
+<td align="left">编码稀疏性</td>
+<td align="left">逐维取符号（稠密二值码）</td>
+<td align="left"><strong>Winner-Take-All</strong> 仅保留最大的 Top-<span class="math-inline">\(k\)</span> 分量置 1（极稀疏码）</td>
+</tr>
+<tr>
+<td align="left">计算代价</td>
+<td align="left">稠密矩阵乘加</td>
+<td align="left">仅需少量加法，计算更高效</td>
+</tr>
+</tbody></table>
+<p>FlyHash 模拟果蝇嗅觉神经环路（中心化输入 <span class="math-inline">\(\to\)</span> 稀疏二元随机扩展到高维 Kenyon 细胞 <span class="math-inline">\(\to\)</span> APL 全局侧抑制 Winner-Take-All 仅留前 <span class="math-inline">\(k\)</span> 激活），在相同编码长度 <span class="math-inline">\(k\)</span> 的预算下往往比稠密高斯 LSH 取得更高的近邻检索精度。</p>
+</details>
+
+<h3 id="Question-2：构造-R-d-上-l1-距离的-LSH-族"><a href="#Question-2：构造-R-d-上-l1-距离的-LSH-族" class="headerlink" title="Question 2：构造 R^d 上 l1 距离的 LSH 族"></a>Question 2：构造 R^d 上 l1 距离的 LSH 族</h3><p>在 <span class="math-inline">\(\mathbb{R}^d\)</span> 上针对 <span class="math-inline">\(\ell_1\)</span> 距离构造 <span class="math-inline">\((R,cR,P_1,P_2)\)</span>-敏感 LSH 族并证明。</p>
+<details>
+<summary>展开解答</summary>
+
+<p>取固定桶宽 <span class="math-inline">\(w&gt;0\)</span>。采样 <span class="math-inline">\(a_1,\dots,a_d \stackrel{\text{i.i.d.}}{\sim} \mathrm{Cauchy}(0,1)\)</span>（密度 <span class="math-inline">\(f_1(x)=\frac{1}{\pi(1+x^2)}\)</span>）及独立平移 <span class="math-inline">\(b\sim\mathrm{Unif}[0,w)\)</span>，定义</p>
+<div class="math-display">\[h_{a,b}(x) = \left\lfloor \frac{\langle a,x\rangle + b}{w} \right\rfloor.\]</div>
+<p><strong>第一步（1-稳定性证明）</strong>：对 <span class="math-inline">\(X\sim\mathrm{Cauchy}(0,1)\)</span>，直接计算 Fourier 积分：</p>
+<div class="math-display">\[\frac{1}{2\pi}\int_{-\infty}^{\infty} e^{-|t|}e^{-itx}\,\mathrm{d}t
+= \frac{1}{2\pi}\left(\frac{1}{1+ix}+\frac{1}{1-ix}\right)
+= \frac{1}{\pi(1+x^2)} = f_1(x).\]</div>
+<p>由 Fourier 逆变换得特征函数 <span class="math-inline">\(\mathbb{E}[e^{itX}] = e^{-|t|}\)</span>。记 <span class="math-inline">\(r=\|x-y\|_1\)</span>，由 <span class="math-inline">\(a_j\)</span> 独立性：</p>
+<div class="math-display">\[\mathbb{E}\big[e^{it\langle a,x-y\rangle}\big]
+= \prod_{j=1}^{d}\mathbb{E}\big[e^{it(x_j-y_j)a_j}\big]
+= \prod_{j=1}^{d} e^{-|t|\,|x_j-y_j|}
+= e^{-|t|r} = \mathbb{E}\big[e^{it(rX)}\big].\]</div>
+<p>故 <span class="math-inline">\(\langle a,x-y\rangle \stackrel{d}{=} rX\)</span>。</p>
+<p><strong>第二步（碰撞概率闭式解与严格单调性）</strong>：固定 <span class="math-inline">\(a\)</span>，两投影点间距为 <span class="math-inline">\(s=|\langle a,x-y\rangle|\)</span>，加上均匀平移 <span class="math-inline">\(b\)</span> 后落入同桶的条件概率为 <span class="math-inline">\(\max(0, 1 - s/w)\)</span>。对 <span class="math-inline">\(r&gt;0\)</span> 积分：</p>
+<div class="math-display">\[\begin{aligned}
+P(r) &amp;= \Pr\big[h_{a,b}(x)=h_{a,b}(y)\big]
+= \mathbb{E}\!\left[\max\!\left(0,\, 1 - \frac{r|X|}{w}\right)\right] \\
+&amp;= \int_{0}^{w/r}\left(1 - \frac{rz}{w}\right)\frac{2}{\pi(1+z^2)}\,\mathrm{d}z \\
+&amp;= \frac{2}{\pi}\arctan\!\left(\frac{w}{r}\right) - \frac{r}{\pi w}\ln\!\left(1 + \frac{w^2}{r^2}\right).
+\end{aligned}\]</div>
+<p>对 <span class="math-inline">\(r&gt;0\)</span> 求导（两项有理分式恰好相消）：</p>
+<div class="math-display">\[P'(r) = -\frac{2w}{\pi(r^2+w^2)} - \frac{1}{\pi w}\ln\!\left(1+\frac{w^2}{r^2}\right) + \frac{2w}{\pi(r^2+w^2)} = -\frac{1}{\pi w}\ln\!\left(1+\frac{w^2}{r^2}\right) &lt; 0.\]</div>
+<p>且 <span class="math-inline">\(P(0)=1&gt;P(r)\)</span>，故 <span class="math-inline">\(P(r)\)</span> 严格单调递减。</p>
+<p><strong>第三步（结论）</strong>：对任意 <span class="math-inline">\(R&gt;0\)</span>、<span class="math-inline">\(c&gt;1\)</span>，令 <span class="math-inline">\(P_1=P(R) &gt; P_2=P(cR)\)</span>，则 <span class="math-inline">\(\|x-y\|_1\le R \Rightarrow P(\|x-y\|_1)\ge P_1\)</span>，且 <span class="math-inline">\(\|x-y\|_1\ge cR \Rightarrow P(\|x-y\|_1)\le P_2\)</span>，证毕。</p>
+</details>
+
+<hr>
+<h2 id="7-常见解题技巧与易错点"><a href="#7-常见解题技巧与易错点" class="headerlink" title="7. 常见解题技巧与易错点"></a>7. 常见解题技巧与易错点</h2><ol>
+<li><strong>PCA 先中心化</strong>：<span class="math-inline">\(\frac{1}{n}v^\top XX^\top v\)</span> 仅对零均值数据才等于投影方差，未中心化直接分解会把均值方向误当成第一主成分。</li>
+<li><strong><span class="math-inline">\(\ell_p\)</span> LSH 的三步标准证明模板</strong>：（i）特征函数证 <span class="math-inline">\(p\)</span>-稳定性（<span class="math-inline">\(\ell_2\)</span> 用高斯 <span class="math-inline">\(\mathbb{E}[e^{itX}]=e^{-t^2/2}\)</span>，<span class="math-inline">\(\ell_1\)</span> 用 Cauchy <span class="math-inline">\(\mathbb{E}[e^{itX}]=e^{-|t|}\)</span>）；（ii）固定随机向量得同桶条件概率 <span class="math-inline">\(\max(0,1-s/w)\)</span>；（iii）积分并通过换元或求导证 <span class="math-inline">\(P(r)\)</span> 严格递减。</li>
+<li><strong>LSH 参数与概率界别记混</strong>：<span class="math-inline">\(\rho=\frac{\ln(1/P_1)}{\ln(1/P_2)}\)</span>，<span class="math-inline">\(k=\log_{1/P_2}n\)</span> 使远点碰撞率 <span class="math-inline">\(P_2^k=1/n\)</span>（配 Markov 得 <span class="math-inline">\(\ge 1/2\)</span>），<span class="math-inline">\(L=n^\rho\)</span> 使真近邻命中率 <span class="math-inline">\(\ge 1-1/e\)</span>，联合界得 <span class="math-inline">\(\frac{1}{2}-\frac{1}{e}\)</span>。</li>
+<li><strong>t-SNE 梯度系数 <span class="math-inline">\(4\)</span> 的由来</strong>：对称求和 <span class="math-inline">\(\sum_{k\ne l}\)</span> 中 <span class="math-inline">\((i,j)\)</span> 与 <span class="math-inline">\((j,i)\)</span> 各贡献一次（因子 <span class="math-inline">\(2\)</span>），再乘以 <span class="math-inline">\(\nabla_{y_i}\|y_i-y_j\|_2^2 = 2(y_i-y_j)\)</span> 得系数 <span class="math-inline">\(4\)</span>。</li>
+<li><strong>t-SNE 可视化解读陷阱</strong>：KL 非对称性与重尾分布使 t-SNE 主要忠实保留<strong>局部邻域结构</strong>，图上簇的面积大小和簇间绝对距离不应过度解读。</li>
+</ol>
+<hr>
+<h2 id="8-本讲核心公式速查"><a href="#8-本讲核心公式速查" class="headerlink" title="8. 本讲核心公式速查"></a>8. 本讲核心公式速查</h2><table>
+<thead>
+<tr>
+<th align="left">主题</th>
+<th align="left">核心公式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">PCA 等价目标</td>
+<td align="left"><span class="math-inline">\(\min_{\|v\|=1}\frac{1}{n}\sum_i\|x_i-(v^\top x_i)v\|^2 \Leftrightarrow \max_{\|v\|=1}\frac{1}{n}v^\top XX^\top v\)</span></td>
+</tr>
+<tr>
+<td align="left">幂法迭代与收敛率</td>
+<td align="left"><span class="math-inline">\(b_{t+1}=\frac{(XX^\top)b_t}{\|XX^\top b_t\|_2}\)</span>，收敛速率 <span class="math-inline">\(O((\lambda_2/\lambda_1)^t)\)</span></td>
+</tr>
+<tr>
+<td align="left">LSH AND–OR 放大</td>
+<td align="left"><span class="math-inline">\(P_{\mathrm{amp}}(p)=1-(1-p^k)^L\)</span></td>
+</tr>
+<tr>
+<td align="left">LSH 复杂度参数</td>
+<td align="left"><span class="math-inline">\(\rho=\frac{\ln(1/P_1)}{\ln(1/P_2)},\; k=\log_{1/P_2}n,\; L=n^\rho,\; L'=2L+1\)</span></td>
+</tr>
+<tr>
+<td align="left">LSH 成功率下界</td>
+<td align="left"><span class="math-inline">\(\Pr[E_1\cap E_2]\ge \frac{1}{2}-\frac{1}{e}\)</span>；查询时间 <span class="math-inline">\(O(dn^\rho\log n)\)</span></td>
+</tr>
+<tr>
+<td align="left"><span class="math-inline">\(\ell_2/\ell_1\)</span> LSH 模板</td>
+<td align="left"><span class="math-inline">\(h_{a,b}(x)=\lfloor\frac{\langle a,x\rangle+b}{w}\rfloor\)</span>（<span class="math-inline">\(\ell_2\)</span>: Gaussian；<span class="math-inline">\(\ell_1\)</span>: Cauchy）</td>
+</tr>
+<tr>
+<td align="left">NCA 与 LMNN</td>
+<td align="left"><span class="math-inline">\(L_{\mathrm{NCA}}=-\sum_i\sum_{j\in C_i}p_{ij}\)</span>；<span class="math-inline">\(L_{\mathrm{rank}}=\max(0,\|f(x)-f(x^+)\|_2-\|f(x)-f(x^-)\|_2+r)\)</span></td>
+</tr>
+<tr>
+<td align="left">t-SNE 分布</td>
+<td align="left"><span class="math-inline">\(p_{ij}=\frac{p_{j|i}+p_{i|j}}{2n},\; q_{ij}=\frac{(1+\|y_i-y_j\|_2^2)^{-1}}{\sum_{k\ne l}(1+\|y_k-y_l\|_2^2)^{-1}}\)</span></td>
+</tr>
+<tr>
+<td align="left">Perplexity</td>
+<td align="left"><span class="math-inline">\(\mathrm{Perp}(P_i)=2^{H(P_i)},\; H(P_i)=-\sum_{j\ne i}p_{j|i}\log_2 p_{j|i}\)</span></td>
+</tr>
+<tr>
+<td align="left">t-SNE 梯度</td>
+<td align="left"><span class="math-inline">\(\frac{\partial C}{\partial y_i}=4\sum_{j\ne i}(p_{ij}-q_{ij})(y_i-y_j)(1+\|y_i-y_j\|_2^2)^{-1}\)</span></td>
+</tr>
+</tbody></table>
 
       
     </div>
     <footer class="article-footer">
-      <button type="button" data-url="https://mars-dingdang.github.io/notes/ml/09/" data-id="cuidhWuna4t0P51FyJVDlT1ZN" data-title="ML 09: PCA, Nearest Neighbors, and Metric Learning" class="article-share-link"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#arrow-up-right"></use></svg>
+      <button type="button" data-url="https://mars-dingdang.github.io/notes/ml/09/" data-id="cuidT0Hy3smizCIEZTUpcXEAQ" data-title="ML 09: PCA、最近邻搜索、局部敏感哈希与 t-SNE" class="article-share-link"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#arrow-up-right"></use></svg>
 <span>Share</span></button>
       
       
       
-  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Lecture-Notes/" rel="tag">Lecture Notes</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Metric-Learning/" rel="tag">Metric Learning</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Nearest-Neighbors/" rel="tag">Nearest Neighbors</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/PCA/" rel="tag">PCA</a></li></ul>
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/LSH/" rel="tag">LSH</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Lecture-Notes/" rel="tag">Lecture Notes</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Nearest-Neighbors/" rel="tag">Nearest Neighbors</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/PCA/" rel="tag">PCA</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/t-SNE/" rel="tag">t-SNE</a></li></ul>
 
     </footer>
   </div>
@@ -312,7 +522,7 @@ p_i\sum_{j\ne i}p_{ij}D_{ij}-\sum_{j\in C_i}p_{ij}D_{ij}
       <strong class="article-nav-caption">Newer</strong>
       <div class="article-nav-title">
         
-          ML 10: K-means and Spectral Clustering
+          ML 10: K-Means 与谱聚类 (Spectral Clustering)
         
       </div>
     </a>
@@ -320,7 +530,7 @@ p_i\sum_{j\ne i}p_{ij}D_{ij}-\sum_{j\in C_i}p_{ij}D_{ij}
   
     <a href="/notes/ml/08/" id="article-nav-older" class="article-nav-link-wrap">
       <strong class="article-nav-caption">Older</strong>
-      <div class="article-nav-title">ML 08: Decision Trees, Random Forests, and Boosting</div>
+      <div class="article-nav-title">ML 08: 决策树、随机森林与 Boosting</div>
     </a>
   
 </nav>

@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>PHYS2 15: 波导与同轴电缆 (Waveguides &amp; Coaxial Cables) | Mars Dingdang</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="系统推导矩形与圆形波导 TE&#x2F;TM 导行模式、截止频率与色散关系，对比单导体波导与多导体传输线，并解析优化同轴电缆最大功率容量（30 Ω）与最小趋肤衰减（77 Ω）得出 50 Ω 折中标准，含 HW15 完整解答。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="PHYS2 15: 波导与同轴电缆 (Waveguides &amp; Coaxial Cables)">
+<meta property="og:url" content="https://mars-dingdang.github.io/notes/phys2/15/index.html">
+<meta property="og:site_name" content="Mars Dingdang">
+<meta property="og:description" content="系统推导矩形与圆形波导 TE&#x2F;TM 导行模式、截止频率与色散关系，对比单导体波导与多导体传输线，并解析优化同轴电缆最大功率容量（30 Ω）与最小趋肤衰减（77 Ω）得出 50 Ω 折中标准，含 HW15 完整解答。">
+<meta property="og:locale">
+<meta property="og:image" content="https://mars-dingdang.github.io/images/posts/phys2-15/figure.png">
+<meta property="og:image" content="https://mars-dingdang.github.io/images/posts/phys2-15/figure.png">
+<meta property="article:published_time" content="2026-12-22T18:15:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T18:09:34.942Z">
+<meta property="article:author" content="Mars Dingdang">
+<meta property="article:tag" content="Coaxial Cable">
+<meta property="article:tag" content="Electromagnetism">
+<meta property="article:tag" content="Lecture Notes">
+<meta property="article:tag" content="Waveguides">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://mars-dingdang.github.io/images/posts/phys2-15/figure.png">
+  
+  
+    <link rel="icon" href="data:,">
+  
+  <script>
+    (function(){
+      try {
+        var saved = localStorage.getItem('theme-mode');
+        var mode = saved || 'dark';
+        document.documentElement.setAttribute('data-theme', mode);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+    <script>
+      window.MathJax = {
+        loader: {
+          load: ['[tex]/ams']
+        },
+        tex: {
+          packages: {'[+]': ['ams']},
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          displayMath: [['$$', '$$'], ['\\[', '\\]']],
+          processEscapes: true,
+          processEnvironments: true,
+          tags: 'all'
+        },
+        options: {
+          skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+        },
+        svg: {
+          displayAlign: 'center',
+          fontCache: 'global'
+        }
+      };
+    </script>
+    <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+<body class="is-inner is-post">
+  
+  <div id="container">
+    <div id="wrap">
+      <button class="mobile-rail-toggle" type="button" aria-label="Open sidebar menu" aria-controls="site-rail" aria-expanded="false">
+        <span class="rail-open-icon"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#menu"></use></svg>
+</span>
+        <span class="rail-close-icon"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#close"></use></svg>
+</span>
+        <span class="mobile-rail-toggle-text">Menu</span>
+      </button>
+      <div class="mobile-rail-backdrop" hidden></div>
+      <div class="site-shell">
+        <aside id="site-rail" class="site-rail">
+          <a class="rail-avatar" href="/" aria-label="Mars Dingdang">
+            <img src="/images/avatar.jpg" alt="">
+          </a>
+          <div class="rail-username">Mars-Dingdang</div>
+          <div class="rail-tagline">Learning in public. Notes on code, systems, and building.</div>
+          <div class="rail-stats">
+            <a href="/archives/"><strong>33</strong><span>Posts</span></a>
+            <a href="/tags/"><strong>68</strong><span>Tags</span></a>
+            <a href="/categories/"><strong>7</strong><span>Categories</span></a>
+          </div>
+          <div class="rail-profile" aria-label="Profile details">
+            <div><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#school"></use></svg>
+<span>IIIS, Tsinghua University</span></div>
+            <div><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#clock"></use></svg>
+<span id="rail-time" data-timezone-label="UTC +8"></span></div>
+            <a href="mailto:dst25@mails.tsinghua.edu.cn"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#mail"></use></svg>
+<span>dst25@mails.tsinghua.edu.cn</span></a>
+          </div>
+          <nav class="rail-nav" aria-label="Primary">
+            
+            
+              
+              <a class="rail-nav-link" href="/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#home"></use></svg>
+
+                <span>Home</span>
+              </a>
+            
+              
+              <a class="rail-nav-link is-active" href="/notes/" aria-current="location">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#notes"></use></svg>
+
+                <span>Notes</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/research/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#research"></use></svg>
+
+                <span>Research</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/projects/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#code"></use></svg>
+
+                <span>Projects</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/archives/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#archive"></use></svg>
+
+                <span>Archives</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/tags/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#tag"></use></svg>
+
+                <span>Tags</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/categories/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#layers"></use></svg>
+
+                <span>Categories</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/friends/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#users"></use></svg>
+
+                <span>Friends</span>
+              </a>
+            
+              
+              <a class="rail-nav-link" href="/about/">
+                <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#user"></use></svg>
+
+                <span>About</span>
+              </a>
+            
+          </nav>
+          <div class="rail-controls">
+            <a class="rail-github" target="_blank" rel="noopener" href="https://github.com/Mars-Dingdang"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#github"></use></svg>
+<span>GitHub</span></a>
+            <button class="theme-toggle" type="button" aria-label="Light mode" aria-pressed="false" title="Switch to light mode">
+              <span class="theme-icon-sun"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#sun"></use></svg>
+</span>
+              <span class="theme-icon-moon"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#moon"></use></svg>
+</span>
+            </button>
+          </div>
+          <div class="rail-search">
+            <form class="search-form" action="/search/" role="search">
+              <input class="search-form-input" type="search" name="q" placeholder="Search posts" aria-label="Search posts from sidebar" required>
+              <button class="search-form-submit" type="submit" aria-label="Search"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#search"></use></svg>
+</button>
+            </form>
+          </div>
+        </aside>
+        <main class="site-main">
+          <div class="outer">
+            <div id="main"><div class="article-reader" data-article-reader>
+  <div class="article-reader-body">
+    <article id="post-phys2-15" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  
+  
+    <nav class="course-breadcrumb" aria-label="Course">
+      <a href="/notes/#phys2">General Physics II</a>
+      <span aria-hidden="true">/</span><span>Lecture 15</span>
+    </nav>
+  
+  <div class="article-meta">
+    <a href="/notes/phys2/15/" class="article-date">
+  <time class="dt-published" datetime="2026-12-22T18:15:00.000Z" itemprop="datePublished">2026-12-23</time>
+</a>
+    
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/General-Physics-II/">General Physics II</a>
+  </div>
+
+
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header" lang="zh">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      PHYS2 15: 波导与同轴电缆 (Waveguides &amp; Coaxial Cables)
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody" lang="zh">
+      
+        <p>本讲对应 General Physics II Week 15（课件第 1–10 页，参考 Pozar Microwave Engineering Ch. 3）与 HW15，系统涵盖矩形与圆形波导导行模式、截止频率与相速&#x2F;群速色散关系、单导体与多导体传输结构对比，以及同轴电缆 50 Ω 标准阻抗的解析优化推导。</p>
+<span id="more"></span>
+
+<p><img src="/images/posts/phys2-15/figure.png" alt="矩形波导色散关系与同轴电缆衰减功率权衡"></p>
+<hr>
+<h2 id="1-矩形波导模式、截止频率与色散关系（Slides-p-1-4）"><a href="#1-矩形波导模式、截止频率与色散关系（Slides-p-1-4）" class="headerlink" title="1. 矩形波导模式、截止频率与色散关系（Slides p. 1, 4）"></a>1. 矩形波导模式、截止频率与色散关系（Slides p. 1, 4）</h2><p>将封闭矩形谐振腔沿 <span class="math-inline">\(z\)</span> 方向无限延伸，去掉 <span class="math-inline">\(z\)</span> 端壁，即得截面为 <span class="math-inline">\(0\le x\le a,\; 0\le y\le b\)</span>（通常 <span class="math-inline">\(a&gt;b\)</span>）的空心金属波导。设行波沿 <span class="math-inline">\(+z\)</span> 方向传播：</p>
+<div class="math-display">\[\mathbf{E}(x,y,z,t) = \mathbf{E}(x,y) e^{i(\omega t - \beta z)}, \qquad \mathbf{B}(x,y,z,t) = \mathbf{B}(x,y) e^{i(\omega t - \beta z)}\]</div>
+<p>纵向场 <span class="math-inline">\(\psi\in\{E_z, B_z\}\)</span> 满足二维横向亥姆霍兹方程：</p>
+<div class="math-display">\[\left(\frac{\partial^2}{\partial x^2} + \frac{\partial^2}{\partial y^2} + k_c^2\right)\psi(x,y) = 0, \qquad k_c^2 = k^2 - \beta^2 = \left(\frac{m\pi}{a}\right)^2 + \left(\frac{n\pi}{b}\right)^2\]</div>
+<h3 id="1-1-TEmn-与-TMmn-模式"><a href="#1-1-TEmn-与-TMmn-模式" class="headerlink" title="1.1 TEmn 与 TMmn 模式"></a>1.1 TEmn 与 TMmn 模式</h3><ul>
+<li><strong>横电模（<span class="math-inline">\(\mathrm{TE}_{mn}\)</span>，<span class="math-inline">\(E_z\equiv 0\)</span>）</strong>：<span class="math-inline">\(B_z = B_0\cos\frac{m\pi x}{a}\cos\frac{n\pi y}{b} e^{i(\omega t-\beta z)}\)</span>，<span class="math-inline">\(m,n\ge 0\)</span> 且 <span class="math-inline">\((m,n)\neq (0,0)\)</span>。当 <span class="math-inline">\(a&gt;b\)</span> 时主模为 <span class="math-inline">\(\mathrm{TE}_{10}\)</span>。</li>
+<li><strong>横磁模（<span class="math-inline">\(\mathrm{TM}_{mn}\)</span>，<span class="math-inline">\(B_z\equiv 0\)</span>）</strong>：<span class="math-inline">\(E_z = E_0\sin\frac{m\pi x}{a}\sin\frac{n\pi y}{b} e^{i(\omega t-\beta z)}\)</span>，必须 <span class="math-inline">\(m\ge 1\)</span> 且 <span class="math-inline">\(n\ge 1\)</span>，最低模为 <span class="math-inline">\(\mathrm{TM}_{11}\)</span>。</li>
+</ul>
+<p>由麦克斯韦旋度方程，所有横向分量可由纵向场 <span class="math-inline">\((E_z, B_z)\)</span> 唯一表示：</p>
+<div class="math-display">\[E_x = -\frac{i}{k_c^2}\left(\beta\frac{\partial E_z}{\partial x} + \omega\frac{\partial B_z}{\partial y}\right), \qquad E_y = \frac{i}{k_c^2}\left(-\beta\frac{\partial E_z}{\partial y} + \omega\frac{\partial B_z}{\partial x}\right)\]</div>
+<div class="math-display">\[B_x = \frac{i}{k_c^2}\left(\frac{\omega}{c^2}\frac{\partial E_z}{\partial y} - \beta\frac{\partial B_z}{\partial x}\right), \qquad B_y = -\frac{i}{k_c^2}\left(\frac{\omega}{c^2}\frac{\partial E_z}{\partial x} + \beta\frac{\partial B_z}{\partial y}\right)\]</div>
+<h3 id="1-2-截止频率、波导波长与相速度-群速度"><a href="#1-2-截止频率、波导波长与相速度-群速度" class="headerlink" title="1.2 截止频率、波导波长与相速度&#x2F;群速度"></a>1.2 截止频率、波导波长与相速度&#x2F;群速度</h3><p>截止波数与截止频率为：</p>
+<div class="math-display">\[k_c = \sqrt{\left(\frac{m\pi}{a}\right)^2 + \left(\frac{n\pi}{b}\right)^2}, \qquad f_c = \frac{c}{2\pi}k_c = \frac{c}{2}\sqrt{\left(\frac{m}{a}\right)^2 + \left(\frac{n}{b}\right)^2}\]</div>
+<ul>
+<li><strong>高于截止频率（<span class="math-inline">\(f &gt; f_c\)</span>，传播波）</strong>：传播常数 <span class="math-inline">\(\beta = \frac{2\pi}{c}\sqrt{f^2 - f_c^2}\)</span> 为正实数，波导波长（guide wavelength）大于自由空间波长 <span class="math-inline">\(\lambda_0 = c/f\)</span>：</li>
+</ul>
+<div class="math-display">\[\lambda_g = \frac{2\pi}{\beta} = \frac{c}{\sqrt{f^2 - f_c^2}} = \frac{\lambda_0}{\sqrt{1 - (f_c/f)^2}} &gt; \lambda_0\]</div>
+<ul>
+<li><strong>低于截止频率（<span class="math-inline">\(f &lt; f_c\)</span>，凋落波 &#x2F; evanescent wave）</strong>：<span class="math-inline">\(\beta = -i\alpha\)</span>（<span class="math-inline">\(\alpha = \frac{2\pi}{c}\sqrt{f_c^2 - f^2} &gt; 0\)</span>），场振幅按 <span class="math-inline">\(e^{-\alpha z}\)</span> 指数衰减，无净能量传播。</li>
+</ul>
+<p>对色散关系 <span class="math-inline">\(\omega^2 = \omega_c^2 + c^2\beta^2\)</span> 求相速度 <span class="math-inline">\(v_p\)</span> 与群速度 <span class="math-inline">\(v_g\)</span>：</p>
+<div class="math-display">\[v_p = \frac{\omega}{\beta} = \frac{c}{\sqrt{1 - (f_c/f)^2}} &gt; c, \qquad v_g = \frac{\mathrm{d}\omega}{\mathrm{d}\beta} = c\sqrt{1 - (f_c/f)^2} &lt; c, \qquad v_p v_g = c^2\]</div>
+<blockquote>
+<p><strong>课件第 1 页数值仿真实例</strong>：取方形波导 <span class="math-inline">\(a = b = 25\,\text{mm}\)</span>，<span class="math-inline">\(\mathrm{TE}_{10}\)</span> 模截止频率 <span class="math-inline">\(f_c = \frac{c}{2a} = 6.0\,\text{GHz}\)</span>。</p>
+<ul>
+<li>当 <span class="math-inline">\(f = 5.9\,\text{GHz} &lt; f_c\)</span> 时，衰减常数 <span class="math-inline">\(\alpha \approx 22.9\,\text{m}^{-1}\)</span>（<span class="math-inline">\(1/e\)</span> 深度约 <span class="math-inline">\(4.4\,\text{cm}\)</span>），为倏逝波，无法传播；</li>
+<li>当 <span class="math-inline">\(f = 6.1\,\text{GHz} &gt; f_c\)</span> 时，正常传播，波导波长 <span class="math-inline">\(\lambda_g = \frac{0.3}{\sqrt{6.1^2-6.0^2}} \approx 0.27\,\text{m}\)</span>，相邻波腹间距 <span class="math-inline">\(\lambda_g/2 \approx 0.13\,\text{m}\)</span>。</li>
+</ul>
+</blockquote>
+<p><img src="/images/posts/phys2-15/figure.png" alt="矩形波导 TE_mn 模色散关系曲线与同轴电缆损耗&#x2F;功率容量随 b&#x2F;a 的权衡"></p>
+<hr>
+<h2 id="2-单导体波导与多导体传输线的对比（Slides-p-2–5）"><a href="#2-单导体波导与多导体传输线的对比（Slides-p-2–5）" class="headerlink" title="2. 单导体波导与多导体传输线的对比（Slides p. 2–5）"></a>2. 单导体波导与多导体传输线的对比（Slides p. 2–5）</h2><table>
+<thead>
+<tr>
+<th align="left">结构类型</th>
+<th align="center">导体数</th>
+<th align="center">截止频率</th>
+<th align="center">支持模式</th>
+<th align="left">优点</th>
+<th align="left">缺点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>传输线</strong>（同轴线等）</td>
+<td align="center"><span class="math-inline">\(\ge 2\)</span></td>
+<td align="center">无（TEM 模）</td>
+<td align="center">TEM, TE, TM</td>
+<td align="left">高带宽、无截止、便于测试</td>
+<td align="left">难以加工复杂微波器件、损耗较大</td>
+</tr>
+<tr>
+<td align="left"><strong>空心波导</strong></td>
+<td align="center"><span class="math-inline">\(1\)</span></td>
+<td align="center">有（<span class="math-inline">\(f_c &gt; 0\)</span>）</td>
+<td align="center">仅 TE, TM</td>
+<td align="left">高功率容量、低损耗</td>
+<td align="left">体积笨重、成本高</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>为何空心单导体波导无 TEM 模</strong>：TEM 模的横向电场满足 <span class="math-inline">\(\mathbf{E}_t = -\nabla_t\phi\)</span> 与 <span class="math-inline">\(\nabla_t^2\phi = 0\)</span>。单连通导体内壁是单一等势面，故腔内 <span class="math-inline">\(\phi\equiv\text{const} \implies \mathbf{E}_t\equiv\mathbf{0}\)</span>。只有 <span class="math-inline">\(\ge 2\)</span> 根相互绝缘的导体才能建立电位差并支持无色散 TEM 波。</li>
+<li><strong>圆波导模式排序</strong>：<span class="math-inline">\(\mathrm{TE}_{11}\;(p'_{11}=1.841) &lt; \mathrm{TM}_{01}\;(p_{01}=2.405) &lt; \mathrm{TE}_{21}\;(p'_{21}=3.054) &lt; \mathrm{TE}_{01}\;(p'_{01}=3.832)\)</span>，即主模为 <span class="math-inline">\(\mathrm{TE}_{11}\)</span>，且 <span class="math-inline">\(\mathrm{TE}_{11} &lt; \mathrm{TE}_{21} &lt; \mathrm{TE}_{01}\)</span>、<span class="math-inline">\(\mathrm{TM}_{01} &gt; \mathrm{TE}_{11}\)</span>。</li>
+</ul>
+<hr>
+<h2 id="3-同轴电缆的单模上限与-50-Ω-优化设计（Slides-p-3-6–10）"><a href="#3-同轴电缆的单模上限与-50-Ω-优化设计（Slides-p-3-6–10）" class="headerlink" title="3. 同轴电缆的单模上限与 50 Ω 优化设计（Slides p. 3, 6–10）"></a>3. 同轴电缆的单模上限与 50 Ω 优化设计（Slides p. 3, 6–10）</h2><p>考虑内半径 <span class="math-inline">\(a\)</span>、外半径 <span class="math-inline">\(b\)</span>、填充媒质 <span class="math-inline">\((\varepsilon,\mu)\)</span> 的同轴电缆。媒质本征波阻抗 <span class="math-inline">\(\eta = \sqrt{\mu/\varepsilon}\)</span>（空气中 <span class="math-inline">\(\eta_0 = \sqrt{\mu_0/\varepsilon_0}\approx 377\,\Omega\)</span>），特征阻抗为：</p>
+<div class="math-display">\[Z_0 = \frac{\eta}{2\pi}\ln\frac{b}{a}\]</div>
+<h3 id="3-1-高阶模-TE11-截止上限"><a href="#3-1-高阶模-TE11-截止上限" class="headerlink" title="3.1 高阶模 TE11 截止上限"></a>3.1 高阶模 TE11 截止上限</h3><p>TEM 模在任意频率无色散传播；但一旦频率超过第一高阶模 <span class="math-inline">\(\mathrm{TE}_{11}\)</span> 的截止频率，微小的弯折或加工缺陷都会激发 <span class="math-inline">\(\mathrm{TE}_{11}\)</span> 模，以不同相速度干扰主模并恶化损耗与驻波比（VSWR）。<span class="math-inline">\(\mathrm{TE}_{11}\)</span> 模截止条件的工程近似为<strong>介质中点平均周长等于一个波长</strong>：</p>
+<div class="math-display">\[2\pi\left(\frac{a+b}{2}\right) = \pi(a+b) \approx \lambda_c \implies k_c = \frac{2\pi}{\lambda_c} \approx \frac{2}{a+b}, \qquad f_{c,\mathrm{TE}_{11}} \approx \frac{1}{\pi(a+b)\sqrt{\mu\varepsilon}}\]</div>
+<ul>
+<li>为在更高频段保持单模纯净传输，精密空气同轴连接器外径从 X 波段至 W 波段逐步缩小：<span class="math-inline">\(3.5\,\text{mm} \to 2.9\,\text{mm} \to 2.4\,\text{mm} \to 1.85\,\text{mm} \to 1\,\text{mm}\)</span>；</li>
+<li>为减小趋肤损耗，应在<strong>不激发 <span class="math-inline">\(\mathrm{TE}_{11}\)</span> 模的前提下选用最大直径的同轴电缆</strong>。</li>
+</ul>
+<h3 id="3-2-最大功率容量优化（30-Ω）"><a href="#3-2-最大功率容量优化（30-Ω）" class="headerlink" title="3.2 最大功率容量优化（30 Ω）"></a>3.2 最大功率容量优化（30 Ω）</h3><p>由高斯定律，径向电场 <span class="math-inline">\(E(r) = \frac{\rho_l}{2\pi\varepsilon r}\)</span>，电势差 <span class="math-inline">\(V_0 = \frac{\rho_l}{2\pi\varepsilon}\ln\frac{b}{a}\)</span>，最强场强位于内导体表面 <span class="math-inline">\(r=a\)</span>：<span class="math-inline">\(E_{\max} = \frac{V_0}{a\ln(b/a)}\)</span>。若介质击穿场强为 <span class="math-inline">\(E_d\)</span>，则 <span class="math-inline">\(V_{\max} = E_d a\ln(b/a)\)</span>，最大平均传输功率为：</p>
+<div class="math-display">\[P_{\max} = \frac{V_{\max}^2}{2 Z_0} = \frac{\left(E_d a\ln\frac{b}{a}\right)^2}{2\cdot\frac{\eta}{2\pi}\ln\frac{b}{a}} = \frac{\pi a^2 E_d^2}{\eta}\ln\frac{b}{a}\]</div>
+<p>固定外半径 <span class="math-inline">\(b\)</span>，令 <span class="math-inline">\(x = \ln(b/a)\)</span>，则 <span class="math-inline">\(a = b e^{-x}\)</span>：</p>
+<div class="math-display">\[P_{\max} = \frac{\pi b^2 E_d^2}{\eta}\, x e^{-2x} \propto \frac{\ln(b/a)}{(b/a)^2}\]</div>
+<p>求导 <span class="math-inline">\((x e^{-2x})' = (1-2x)e^{-2x} = 0 \implies x = \frac{1}{2}\)</span>，即 <span class="math-inline">\(\frac{b}{a} = \sqrt{e} \approx 1.65\)</span>。在空气中对应特征阻抗：</p>
+<div class="math-display">\[Z_0\big|_{P_{\max}} = \frac{377}{2\pi}\cdot\frac{1}{2} \approx 30\,\Omega\]</div>
+<h3 id="3-3-最小趋肤衰减优化（77-Ω）与-50-Ω-的折中由来"><a href="#3-3-最小趋肤衰减优化（77-Ω）与-50-Ω-的折中由来" class="headerlink" title="3.3 最小趋肤衰减优化（77 Ω）与 50 Ω 的折中由来"></a>3.3 最小趋肤衰减优化（77 Ω）与 50 Ω 的折中由来</h3><p>有限电导率引起功率沿程衰减 <span class="math-inline">\(P(z) = P_0 e^{-2\alpha_c z}\)</span>，导体衰减常数为（Pozar, p. 90）：</p>
+<div class="math-display">\[\alpha_c = \frac{R_s}{2\eta\ln(b/a)}\left(\frac{1}{a} + \frac{1}{b}\right), \qquad R_s = \sqrt{\frac{\omega\mu}{2\sigma}}\]</div>
+<p>固定外半径 <span class="math-inline">\(b\)</span>，令 <span class="math-inline">\(x = b/a &gt; 1\)</span>，则 <span class="math-inline">\(\alpha_c = \frac{R_s}{2\eta b}\cdot\frac{1+x}{\ln x}\)</span>。极小化 <span class="math-inline">\(\alpha_c\)</span> 等价于极大化 <span class="math-inline">\(\frac{\ln x}{1+x}\)</span>：</p>
+<div class="math-display">\[\frac{\mathrm{d}}{\mathrm{d}x}\left(\frac{\ln x}{1+x}\right) = \frac{\frac{1+x}{x} - \ln x}{(1+x)^2} = 0 \implies \ln x = 1 + \frac{1}{x}\]</div>
+<p>数值解得 <span class="math-inline">\(x = b/a \approx 3.591\ (\approx 3.60)\)</span>，<span class="math-inline">\(\ln x \approx 1.278\ (\approx 1.28)\)</span>。在空气中对应特征阻抗：</p>
+<div class="math-display">\[Z_0\big|_{\alpha_{c,\min}} = \frac{377}{2\pi}\times 1.28 \approx 77\,\Omega\]</div>
+<ul>
+<li><strong><span class="math-inline">\(50\,\Omega\)</span> 标准的物理起源</strong>：<span class="math-inline">\(30\,\Omega\)</span>（最大功率）与 <span class="math-inline">\(77\,\Omega\)</span>（最小损耗）的算术平均为 <span class="math-inline">\(53.5\,\Omega\)</span>、几何平均为 <span class="math-inline">\(48.1\,\Omega\)</span>。<span class="math-inline">\(50\,\Omega\)</span> 恰好处于两者最佳折中点——衰减仅比极小值高约 <span class="math-inline">\(7\%\)</span>，同时保留超过 <span class="math-inline">\(75\%\)</span> 的峰值功率容量；在聚四氟乙烯（<span class="math-inline">\(\varepsilon_r \approx 2.1\)</span>）介质电缆中，<span class="math-inline">\(50\,\Omega\)</span> 对应的 <span class="math-inline">\(b/a \approx 3.5\)</span> 几乎正好落在最小损耗点！</li>
+<li><strong><span class="math-inline">\(75\,\Omega\)</span> 标准</strong>：用于有线电视与视频信号接收（低功率、重长距离低损耗），直接逼近 <span class="math-inline">\(77\,\Omega\)</span> 极小衰减点。</li>
+</ul>
+<hr>
+<h2 id="4-第-15-周作业详解（HW15）"><a href="#4-第-15-周作业详解（HW15）" class="headerlink" title="4. 第 15 周作业详解（HW15）"></a>4. 第 15 周作业详解（HW15）</h2><h3 id="题目-1：矩形波导-TE10-模电场与四壁面电流"><a href="#题目-1：矩形波导-TE10-模电场与四壁面电流" class="headerlink" title="题目 1：矩形波导 TE10 模电场与四壁面电流"></a>题目 1：矩形波导 TE10 模电场与四壁面电流</h3><p>真空矩形波导（<span class="math-inline">\(0\le x\le a,\; 0\le y\le b\)</span>，沿 <span class="math-inline">\(+z\)</span> 传播）：(1) 求 <span class="math-inline">\(\mathrm{TE}_{10}\)</span> 模的电场分布（仅含一个自由常数）；(2) 计算四个壁面上的面电流密度。</p>
+<details>
+<summary>展开解答</summary>
+
+<p><strong>(1)</strong> 对 <span class="math-inline">\(\mathrm{TE}_{10}\)</span> 模（<span class="math-inline">\(m=1, n=0\)</span>），<span class="math-inline">\(k_c = \pi/a\)</span>，<span class="math-inline">\(\beta = \sqrt{\omega^2/c^2 - (\pi/a)^2}\)</span>，纵向磁场 <span class="math-inline">\(B_z = B_0\cos(\frac{\pi x}{a}) e^{i(\omega t - \beta z)}\)</span>，电场仅有 <span class="math-inline">\(y\)</span> 分量：</p>
+<div class="math-display">\[\mathbf{E}(x,y,z,t) = E_0\sin\!\left(\frac{\pi x}{a}\right) e^{i(\omega t - \beta z)}\hat{\mathbf{y}}\]</div>
+<p>（其中单一自由常数 <span class="math-inline">\(E_0 = -\frac{i\omega a}{\pi} B_0\)</span>）。</p>
+<p><strong>(2)</strong> 由 <span class="math-inline">\(\mathbf{B} = \frac{i}{\omega}\nabla\times\mathbf{E}\)</span> 求完整磁场：</p>
+<div class="math-display">\[B_x = -\frac{\beta}{\omega} E_0\sin\!\left(\frac{\pi x}{a}\right) e^{i(\omega t - \beta z)}, \qquad B_y = 0, \qquad B_z = \frac{i\pi}{\omega a} E_0\cos\!\left(\frac{\pi x}{a}\right) e^{i(\omega t - \beta z)}\]</div>
+<p>取内法向 <span class="math-inline">\(\hat{\mathbf{n}}\)</span> 指向真空腔内，由 <span class="math-inline">\(\boldsymbol{\alpha} = \frac{1}{\mu_0}\hat{\mathbf{n}}\times\mathbf{B}\)</span> 分别计算四壁电流：</p>
+<ul>
+<li><strong>下底壁（<span class="math-inline">\(y=0,\; \hat{\mathbf{n}} = +\hat{\mathbf{y}}\)</span>）</strong>：</li>
+</ul>
+<div class="math-display">\[\boldsymbol{\alpha}\big|_{y=0} = \frac{E_0}{\mu_0\omega}\left[\frac{i\pi}{a}\cos\!\left(\frac{\pi x}{a}\right)\hat{\mathbf{x}} + \beta\sin\!\left(\frac{\pi x}{a}\right)\hat{\mathbf{z}}\right] e^{i(\omega t - \beta z)}\]</div>
+<ul>
+<li><strong>上顶壁（<span class="math-inline">\(y=b,\; \hat{\mathbf{n}} = -\hat{\mathbf{y}}\)</span>）</strong>：</li>
+</ul>
+<div class="math-display">\[\boldsymbol{\alpha}\big|_{y=b} = -\boldsymbol{\alpha}\big|_{y=0} = \frac{E_0}{\mu_0\omega}\left[-\frac{i\pi}{a}\cos\!\left(\frac{\pi x}{a}\right)\hat{\mathbf{x}} - \beta\sin\!\left(\frac{\pi x}{a}\right)\hat{\mathbf{z}}\right] e^{i(\omega t - \beta z)}\]</div>
+<ul>
+<li><strong>左侧壁（<span class="math-inline">\(x=0,\; \hat{\mathbf{n}} = +\hat{\mathbf{x}}\)</span>）</strong>：<span class="math-inline">\(B_x=0\)</span>，<span class="math-inline">\(\hat{\mathbf{x}}\times\hat{\mathbf{z}}=-\hat{\mathbf{y}}\)</span>，</li>
+</ul>
+<div class="math-display">\[\boldsymbol{\alpha}\big|_{x=0} = -\frac{i\pi E_0}{\mu_0\omega a} e^{i(\omega t - \beta z)}\hat{\mathbf{y}}\]</div>
+<ul>
+<li><strong>右侧壁（<span class="math-inline">\(x=a,\; \hat{\mathbf{n}} = -\hat{\mathbf{x}}\)</span>）</strong>：<span class="math-inline">\(B_x=0\)</span>，<span class="math-inline">\(B_z\)</span> 反号而法向也反号，</li>
+</ul>
+<div class="math-display">\[\boldsymbol{\alpha}\big|_{x=a} = -\frac{i\pi E_0}{\mu_0\omega a} e^{i(\omega t - \beta z)}\hat{\mathbf{y}}\]</div>
+<p><strong>电荷守恒检验</strong>：下壁面电荷 <span class="math-inline">\(\sigma = \varepsilon_0 E_y\)</span>，易验证 <span class="math-inline">\(\frac{\partial\alpha_x}{\partial x} + \frac{\partial\alpha_z}{\partial z} = -\frac{i E_0}{\mu_0\omega}(\frac{\pi^2}{a^2}+\beta^2)\sin(\frac{\pi x}{a})e^{i(\omega t-\beta z)} = -i\omega\varepsilon_0 E_y = -\frac{\partial\sigma}{\partial t}\)</span>，完全自洽。</p>
+</details>
+
+<h3 id="题目-2：半填充同轴传输线的静电势与准-TEM-场分布"><a href="#题目-2：半填充同轴传输线的静电势与准-TEM-场分布" class="headerlink" title="题目 2：半填充同轴传输线的静电势与准 TEM 场分布"></a>题目 2：半填充同轴传输线的静电势与准 TEM 场分布</h3><p>同轴传输线内半径 <span class="math-inline">\(a\)</span>、外半径 <span class="math-inline">\(c\)</span>；<span class="math-inline">\(a&lt;r&lt;b\)</span> 填充介电常数 <span class="math-inline">\(\varepsilon_0\varepsilon_r\)</span> 的介质，<span class="math-inline">\(b&lt;r&lt;c\)</span> 为真空 <span class="math-inline">\(\varepsilon_0\)</span>。(1) 静电情形下给定 <span class="math-inline">\(U(a) - U(c) = U_0\)</span>，求电势分布；(2) 求轴对称（与 <span class="math-inline">\(\theta\)</span> 无关）TEM 模的 <span class="math-inline">\(E_r, E_\theta\)</span> 分布，并讨论严格纯 TEM 模的存在性。</p>
+<details>
+<summary>展开解答</summary>
+
+<p><strong>(1)</strong> 轴对称拉普拉斯方程给出 <span class="math-inline">\(U_1(r) = A_1\ln r + B_1\)</span>（<span class="math-inline">\(a\le r\le b\)</span>）与 <span class="math-inline">\(U_2(r) = A_2\ln r + B_2\)</span>（<span class="math-inline">\(b\le r\le c\)</span>）。在 <span class="math-inline">\(r=b\)</span> 处：</p>
+<ul>
+<li>电势连续：<span class="math-inline">\(U_1(b) = U_2(b)\)</span>；</li>
+<li><span class="math-inline">\(D_r\)</span> 连续（<span class="math-inline">\(\sigma_f=0\)</span>）：<span class="math-inline">\(-\varepsilon_r\frac{A_1}{b} = -\frac{A_2}{b} \implies A_2 = \varepsilon_r A_1\)</span>。</li>
+</ul>
+<p>由总电压降 <span class="math-inline">\(U_0 = [U_1(a)-U_1(b)] + [U_2(b)-U_2(c)] = -A_1\left[\ln(b/a) + \varepsilon_r\ln(c/b)\right]\)</span>，解得 <span class="math-inline">\(A_1 = -\frac{U_0}{\ln(b/a)+\varepsilon_r\ln(c/b)}\)</span>。取 <span class="math-inline">\(U_2(c)=0\)</span>：</p>
+<div class="math-display">\[U(r) = \begin{cases} \dfrac{U_0\left[\ln(b/r) + \varepsilon_r\ln(c/b)\right]}{\ln(b/a) + \varepsilon_r\ln(c/b)}, &amp; a \le r \le b, \\[10pt] \dfrac{\varepsilon_r U_0\ln(c/r)}{\ln(b/a) + \varepsilon_r\ln(c/b)}, &amp; b \le r \le c. \end{cases}\]</div>
+<p><strong>(2)</strong> 在横向静电（准 TEM）近似下，<span class="math-inline">\(\mathbf{E}_t = -\nabla_t U\)</span>，得 <span class="math-inline">\(E_\theta = 0\)</span> 且：</p>
+<div class="math-display">\[E_r(r,z,t) = \begin{cases} \dfrac{U_0}{\left[\ln(b/a)+\varepsilon_r\ln(c/b)\right] r}\, e^{i(\omega t - \beta_{\text{eff}} z)}, &amp; a &lt; r &lt; b, \\[10pt] \dfrac{\varepsilon_r U_0}{\left[\ln(b/a)+\varepsilon_r\ln(c/b)\right] r}\, e^{i(\omega t - \beta_{\text{eff}} z)}, &amp; b &lt; r &lt; c, \end{cases}\]</div>
+<p>其中有效传播常数 <span class="math-inline">\(\beta_{\text{eff}} = \frac{\omega}{c}\sqrt{\varepsilon_{\text{eff}}}\)</span>，等效介电常数 <span class="math-inline">\(\varepsilon_{\text{eff}} = \frac{\varepsilon_r\ln(c/a)}{\ln(b/a)+\varepsilon_r\ln(c/b)}\)</span>。</p>
+<p><strong>严格性注记</strong>：当 <span class="math-inline">\(\varepsilon_r\neq 1\)</span> 时，严格的纯 TEM 模（<span class="math-inline">\(E_z\equiv 0, B_z\equiv 0\)</span>）无法以单一传播常数 <span class="math-inline">\(\beta\)</span> 同时满足两区域的麦克斯韦方程（介质区要求 <span class="math-inline">\(\beta = \sqrt{\varepsilon_r}\omega/c\)</span> 而真空区要求 <span class="math-inline">\(\beta = \omega/c\)</span>）。实际主模是含微小纵向电场 <span class="math-inline">\(E_z\)</span> 的<strong>准 TEM 混合模</strong>，在低频极限下其横向分量 <span class="math-inline">\((E_r, E_\theta)\)</span> 精确退化为上述静电结果。</p>
+</details>
+
+<h3 id="题目-3：矩形波导（2-28-cm-×-1-01-cm）传播模式与单模频段"><a href="#题目-3：矩形波导（2-28-cm-×-1-01-cm）传播模式与单模频段" class="headerlink" title="题目 3：矩形波导（2.28 cm × 1.01 cm）传播模式与单模频段"></a>题目 3：矩形波导（2.28 cm × 1.01 cm）传播模式与单模频段</h3><p>矩形波导截面 <span class="math-inline">\(a=2.28\,\text{cm},\; b=1.01\,\text{cm}\)</span>。(1) 驱动频率 <span class="math-inline">\(f = 1.7\times 10^{10}\,\text{Hz}\)</span> 时，哪些 <span class="math-inline">\(\mathrm{TE}\)</span> 模式可以传播？(2) 若仅激励单个 <span class="math-inline">\(\mathrm{TE}\)</span> 模式，频率范围和对应自由空间波长范围分别是多少？</p>
+<details>
+<summary>展开解答</summary>
+
+<p><strong>(1)</strong> 取 <span class="math-inline">\(c = 3.00\times 10^8\,\text{m/s}\)</span>，计算基准截止频率：</p>
+<div class="math-display">\[f_{10} = \frac{c}{2a} = \frac{3.00\times 10^8}{2\times 0.0228} \approx 6.58\,\text{GHz}, \qquad f_{01} = \frac{c}{2b} = \frac{3.00\times 10^8}{2\times 0.0101} \approx 14.85\,\text{GHz}\]</div>
+<p>逐一计算各 <span class="math-inline">\(\mathrm{TE}_{mn}\)</span> 截止频率 <span class="math-inline">\(f_{c,mn} = \sqrt{(m f_{10})^2 + (n f_{01})^2}\)</span> 并与 <span class="math-inline">\(17.0\,\text{GHz}\)</span> 比较：</p>
+<ul>
+<li><span class="math-inline">\(\mathrm{TE}_{10}\)</span>：<span class="math-inline">\(6.58\,\text{GHz} &lt; 17.0\,\text{GHz}\)</span>（传播）</li>
+<li><span class="math-inline">\(\mathrm{TE}_{20}\)</span>：<span class="math-inline">\(13.16\,\text{GHz} &lt; 17.0\,\text{GHz}\)</span>（传播）</li>
+<li><span class="math-inline">\(\mathrm{TE}_{30}\)</span>：<span class="math-inline">\(19.74\,\text{GHz} &gt; 17.0\,\text{GHz}\)</span>（截止）</li>
+<li><span class="math-inline">\(\mathrm{TE}_{01}\)</span>：<span class="math-inline">\(14.85\,\text{GHz} &lt; 17.0\,\text{GHz}\)</span>（传播）</li>
+<li><span class="math-inline">\(\mathrm{TE}_{11}\)</span>：<span class="math-inline">\(\sqrt{6.58^2 + 14.85^2} = 16.24\,\text{GHz} &lt; 17.0\,\text{GHz}\)</span>（传播）</li>
+<li><span class="math-inline">\(\mathrm{TE}_{21}\)</span>：<span class="math-inline">\(\sqrt{13.16^2 + 14.85^2} = 19.84\,\text{GHz} &gt; 17.0\,\text{GHz}\)</span>（截止）</li>
+</ul>
+<p>故共有 <strong>4 个</strong> <span class="math-inline">\(\mathrm{TE}\)</span> 模式可以传播：<span class="math-inline">\(\mathrm{TE}_{10},\; \mathrm{TE}_{20},\; \mathrm{TE}_{01},\; \mathrm{TE}_{11}\)</span>。</p>
+<p><strong>(2)</strong> 单模工作区（仅 <span class="math-inline">\(\mathrm{TE}_{10}\)</span> 传播）位于 <span class="math-inline">\(f_{c,10}\)</span> 与次低截止频率 <span class="math-inline">\(\min(f_{c,20}, f_{c,01}) = f_{c,20}\)</span> 之间：</p>
+<div class="math-display">\[6.58\,\text{GHz} &lt; f &lt; 13.16\,\text{GHz}\]</div>
+<p>对应的自由空间波长 <span class="math-inline">\(\lambda_0 = c/f\)</span> 满足（因 <span class="math-inline">\(a &gt; 2b\)</span>）：</p>
+<div class="math-display">\[a = 2.28\,\text{cm} &lt; \lambda_0 &lt; 2a = 4.56\,\text{cm}\]</div>
+</details>
+
+<h3 id="题目-4：柱坐标圆波导与同轴线中的-TEM-TE-TM-求解总结（Pozar-Ch-3）"><a href="#题目-4：柱坐标圆波导与同轴线中的-TEM-TE-TM-求解总结（Pozar-Ch-3）" class="headerlink" title="题目 4：柱坐标圆波导与同轴线中的 TEM&#x2F;TE&#x2F;TM 求解总结（Pozar Ch. 3）"></a>题目 4：柱坐标圆波导与同轴线中的 TEM&#x2F;TE&#x2F;TM 求解总结（Pozar Ch. 3）</h3><details>
+<summary>展开解答</summary>
+
+<p>在柱坐标 <span class="math-inline">\((\rho,\phi,z)\)</span> 中纵向场 <span class="math-inline">\(\psi\in\{E_z, B_z\}\)</span> 的一般解为 <span class="math-inline">\(\psi = [C_1 J_n(k_c\rho) + C_2 Y_n(k_c\rho)](A\sin n\phi + B\cos n\phi)e^{i(\omega t - \beta z)}\)</span>：</p>
+<ol>
+<li><strong>空心圆波导（<span class="math-inline">\(0\le\rho\le a\)</span>，<span class="math-inline">\(C_2=0\)</span>）</strong>：无 TEM 模；<span class="math-inline">\(\mathrm{TM}_{nm}\)</span> 满足 <span class="math-inline">\(J_n(k_c a)=0 \implies k_c = p_{nm}/a\)</span>；<span class="math-inline">\(\mathrm{TE}_{nm}\)</span> 满足 <span class="math-inline">\(J_n'(k_c a)=0 \implies k_c = p'_{nm}/a\)</span>（主模为 <span class="math-inline">\(\mathrm{TE}_{11}\)</span>，<span class="math-inline">\(p'_{11}=1.841\)</span>）。</li>
+<li><strong>同轴传输线（<span class="math-inline">\(a\le\rho\le b\)</span>，保留 <span class="math-inline">\(J_n, Y_n\)</span>）</strong>：<ul>
+<li>主模 <strong>TEM</strong>（<span class="math-inline">\(k_c=0,\;\beta=k\)</span>）：<span class="math-inline">\(E_\rho = \frac{V_0}{\rho\ln(b/a)}e^{i(\omega t-kz)}\)</span>，<span class="math-inline">\(B_\phi = \frac{\sqrt{\mu\varepsilon}\,V_0}{\rho\ln(b/a)}e^{i(\omega t-kz)}\)</span>；</li>
+<li>高阶 <strong><span class="math-inline">\(\mathrm{TE}_{nm}\)</span></strong>：<span class="math-inline">\(J_n'(k_c a)Y_n'(k_c b) - J_n'(k_c b)Y_n'(k_c a) = 0\)</span>，最低为 <span class="math-inline">\(\mathrm{TE}_{11}\)</span>（<span class="math-inline">\(k_c \approx \frac{2}{a+b}\)</span>）；</li>
+<li>高阶 <strong><span class="math-inline">\(\mathrm{TM}_{nm}\)</span></strong>：<span class="math-inline">\(J_n(k_c a)Y_n(k_c b) - J_n(k_c b)Y_n(k_c a) = 0\)</span>，最低为 <span class="math-inline">\(\mathrm{TM}_{01}\)</span>（<span class="math-inline">\(k_c \approx \frac{\pi}{b-a}\)</span>）。</li>
+</ul>
+</li>
+</ol>
+</details>
+
+<hr>
+<h2 id="5-常见解题技巧与易错点"><a href="#5-常见解题技巧与易错点" class="headerlink" title="5. 常见解题技巧与易错点"></a>5. 常见解题技巧与易错点</h2><ol>
+<li><strong>单模带宽上限取决于 <span class="math-inline">\(a/b\)</span> 比值</strong>：若 <span class="math-inline">\(a &gt; 2b\)</span>，次低模为 <span class="math-inline">\(\mathrm{TE}_{20}\)</span>（<span class="math-inline">\(a &lt; \lambda_0 &lt; 2a\)</span>）；若 <span class="math-inline">\(b &lt; a &lt; 2b\)</span>，次低模为 <span class="math-inline">\(\mathrm{TE}_{01}\)</span>（<span class="math-inline">\(2b &lt; \lambda_0 &lt; 2a\)</span>）。切忌不加比较直接用 <span class="math-inline">\(2 f_{c,10}\)</span>。</li>
+<li><strong>区分 <span class="math-inline">\(\lambda_g\)</span> 与 <span class="math-inline">\(\lambda_0\)</span></strong>：导行波中永远有 <span class="math-inline">\(\lambda_g &gt; \lambda_0\)</span>，且 <span class="math-inline">\(v_p &gt; c &gt; v_g\)</span>、<span class="math-inline">\(v_p v_g = c^2\)</span>。</li>
+<li><strong>壁面电流法向符号检验</strong>：算完四个壁面的 <span class="math-inline">\(\boldsymbol{\alpha} = \frac{1}{\mu_0}\hat{\mathbf{n}}\times\mathbf{B}\)</span> 后，用 <span class="math-inline">\(\nabla_s\cdot\boldsymbol{\alpha} + \partial_t\sigma = 0\)</span> 快速验算符号是否完全自洽。</li>
+<li><strong>同轴线最优化的前提条件</strong>：功率最大（<span class="math-inline">\(b/a = \sqrt{e}\approx 1.65 \Rightarrow 30\,\Omega\)</span>）与损耗最小（<span class="math-inline">\(b/a \approx 3.59 \Rightarrow 77\,\Omega\)</span>）均是在<strong>外导体半径 <span class="math-inline">\(b\)</span> 固定</strong>（受尺寸或 <span class="math-inline">\(\mathrm{TE}_{11}\)</span> 上限约束）的条件下对内半径 <span class="math-inline">\(a\)</span> 求极值。</li>
+</ol>
+<hr>
+<h2 id="6-本讲核心公式速查"><a href="#6-本讲核心公式速查" class="headerlink" title="6. 本讲核心公式速查"></a>6. 本讲核心公式速查</h2><table>
+<thead>
+<tr>
+<th align="left">物理量</th>
+<th align="left">核心公式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">矩形波导截止频率</td>
+<td align="left"><span class="math-inline">\(f_c = \frac{c}{2}\sqrt{(m/a)^2 + (n/b)^2},\quad k_c = \sqrt{(m\pi/a)^2 + (n\pi/b)^2}\)</span></td>
+</tr>
+<tr>
+<td align="left">传播常数与波导波长</td>
+<td align="left"><span class="math-inline">\(\beta = \frac{2\pi}{c}\sqrt{f^2 - f_c^2},\quad \lambda_g = \frac{\lambda_0}{\sqrt{1 - (f_c/f)^2}}\)</span></td>
+</tr>
+<tr>
+<td align="left">相速度与群速度</td>
+<td align="left"><span class="math-inline">\(v_p = \frac{c}{\sqrt{1-(f_c/f)^2}},\quad v_g = c\sqrt{1-(f_c/f)^2},\quad v_p v_g = c^2\)</span></td>
+</tr>
+<tr>
+<td align="left">同轴线特征阻抗</td>
+<td align="left"><span class="math-inline">\(Z_0 = \frac{\eta}{2\pi}\ln(b/a),\quad \eta_0 = \sqrt{\mu_0/\varepsilon_0}\approx 377\,\Omega\)</span></td>
+</tr>
+<tr>
+<td align="left">同轴 <span class="math-inline">\(\mathrm{TE}_{11}\)</span> 上限</td>
+<td align="left"><span class="math-inline">\(k_c = 2\pi/\lambda_c \approx 2/(a+b)\)</span></td>
+</tr>
+<tr>
+<td align="left">同轴最大功率容量</td>
+<td align="left"><span class="math-inline">\(P_{\max} = \frac{\pi a^2 E_d^2}{\eta}\ln(b/a)\)</span>；<span class="math-inline">\(b/a=\sqrt{e}\approx 1.65 \Rightarrow 30\,\Omega\)</span></td>
+</tr>
+<tr>
+<td align="left">同轴导体衰减常数</td>
+<td align="left"><span class="math-inline">\(\alpha_c = \frac{R_s}{2\eta\ln(b/a)}(\frac{1}{a}+\frac{1}{b})\)</span>；<span class="math-inline">\(b/a\approx 3.59 \Rightarrow 77\,\Omega\)</span></td>
+</tr>
+</tbody></table>
+
+      
+    </div>
+    <footer class="article-footer">
+      <button type="button" data-url="https://mars-dingdang.github.io/notes/phys2/15/" data-id="cuidx3ZryGFVTHKiavQNHD81A" data-title="PHYS2 15: 波导与同轴电缆 (Waveguides &amp; Coaxial Cables)" class="article-share-link"><svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#arrow-up-right"></use></svg>
+<span>Share</span></button>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Coaxial-Cable/" rel="tag">Coaxial Cable</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Electromagnetism/" rel="tag">Electromagnetism</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Lecture-Notes/" rel="tag">Lecture Notes</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Waveguides/" rel="tag">Waveguides</a></li></ul>
+
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+  
+    <a href="/notes/phys2/14/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">Older</strong>
+      <div class="article-nav-title">PHYS2 14: 电磁边界条件与矩形谐振腔 (Boundary Conditions &amp; Rectangular Cavity)</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+
+
+<section id="comments" class="giscus-comments">
+  <div class="comments-heading">
+    <span>Discussion</span>
+    <h2>Comments</h2>
+    <p>Sign in with GitHub to join the conversation.</p>
+  </div>
+  
+    <script src="https://giscus.app/client.js"
+      data-repo="Mars-Dingdang/Mars-Dingdang.github.io"
+      data-repo-id="R_kgDOTJkbMw"
+      data-category="Announcements"
+      data-category-id="DIC_kwDOTJkbM84DAxF_"
+      data-mapping="pathname"
+      data-strict="0"
+      data-reactions-enabled="1"
+      data-emit-metadata="0"
+      data-input-position="bottom"
+      data-theme="preferred_color_scheme"
+      data-lang="en"
+      data-loading="lazy"
+      crossorigin="anonymous"
+      async>
+    </script>
+  
+</section>
+
+
+  </div>
+  <aside class="article-reader-side" aria-label="Article navigation" hidden>
+    <div class="article-outline tex2jax_ignore" id="article-outline">
+      <header>
+        <h2>On this page</h2>
+        <button type="button" class="outline-collapse" aria-label="Collapse article navigation" aria-controls="article-outline-content" aria-expanded="true">
+          <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#arrow-right"></use></svg>
+
+        </button>
+        <button type="button" class="outline-close" aria-label="Close contents">
+          <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#close"></use></svg>
+
+        </button>
+      </header>
+      <div class="outline-jump" aria-label="Jump within article navigation" role="group" hidden></div>
+      <div class="article-outline-content" id="article-outline-content">
+        <nav aria-label="Section headings">
+          <ol class="outline-headings"></ol>
+        </nav>
+        <section class="outline-media" data-outline-media="figures" hidden>
+          <h3>Figures</h3>
+          <ol></ol>
+        </section>
+        <section class="outline-media" data-outline-media="tables" hidden>
+          <h3>Tables</h3>
+          <ol></ol>
+        </section>
+      </div>
+    </div>
+  </aside>
+  <button type="button" class="outline-trigger" aria-controls="article-outline-dialog" aria-expanded="false" hidden>
+    <svg class="site-icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="/icons/site.svg#notes"></use></svg>
+<span>Contents</span>
+  </button>
+  <dialog class="article-outline-dialog" id="article-outline-dialog" aria-label="Article contents"></dialog>
+</div>
+<script defer src="/js/article-outline.js"></script>
+</div>
+          </div>
+          <footer id="footer">
+  
+  <div class="outer footer-outer">
+    <div class="footer-card">
+      <div id="footer-info" class="inner">
+        
+        <span>&copy; 2026 Mars Dingdang</span>
+        <span>Powered by <a href="https://hexo.io/" target="_blank">Hexo</a></span>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        
+          <a href="/">Home</a>
+        
+          <a href="/notes/">Notes</a>
+        
+          <a href="/research/">Research</a>
+        
+          <a href="/projects/">Projects</a>
+        
+          <a href="/archives/">Archives</a>
+        
+          <a href="/tags/">Tags</a>
+        
+          <a href="/categories/">Categories</a>
+        
+          <a href="/friends/">Friends</a>
+        
+          <a href="/about/">About</a>
+        
+      </nav>
+    </div>
+  </div>
+</footer>
+
+        </main>
+      </div>
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/notes/" class="mobile-nav-link">Notes</a>
+  
+    <a href="/research/" class="mobile-nav-link">Research</a>
+  
+    <a href="/projects/" class="mobile-nav-link">Projects</a>
+  
+    <a href="/archives/" class="mobile-nav-link">Archives</a>
+  
+    <a href="/tags/" class="mobile-nav-link">Tags</a>
+  
+    <a href="/categories/" class="mobile-nav-link">Categories</a>
+  
+    <a href="/friends/" class="mobile-nav-link">Friends</a>
+  
+    <a href="/about/" class="mobile-nav-link">About</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>
