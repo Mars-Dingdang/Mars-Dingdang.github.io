@@ -1785,6 +1785,28 @@ body.is-home #footer {
 .article-entry a {
   color: #8bb7ff;
 }
+.article-entry a code {
+  color: #a6cbff;
+}
+.article-entry code {
+  padding: 0.14em 0.42em;
+  border-radius: 5px;
+  background: rgba(124,172,255,0.14);
+  border: 1px solid rgba(160,181,215,0.22);
+  color: #e8f1ff;
+  font-size: 0.88em;
+  text-shadow: none;
+  overflow-wrap: break-word;
+}
+.article-entry pre code {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  text-shadow: none;
+}
 .article-entry img {
   max-width: 100%;
   height: auto;
@@ -3260,8 +3282,12 @@ html[data-theme="light"] .giscus-setup-note code {
 }
 html[data-theme="light"] .article-entry code {
   background: rgba(17,24,39,0.08);
+  border-color: rgba(82,104,138,0.2);
   color: #172033;
   text-shadow: none;
+}
+html[data-theme="light"] .article-entry a code {
+  color: #1d4ed8;
 }
 html[data-theme="light"] .article-entry mjx-container,
 html[data-theme="light"] .article-entry .math-inline {
@@ -3282,6 +3308,7 @@ html[data-theme="light"] .article-entry .highlight {
 html[data-theme="light"] .article-entry .highlight pre,
 html[data-theme="light"] .article-entry pre code {
   background: transparent;
+  border: none;
   color: #1f2937;
   text-shadow: none;
 }
